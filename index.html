@@ -1,109 +1,535 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的作品主页</title>
-  <meta name="description" content="个人介绍与作品导航：原型、3D 视图、笔记博客">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>飞翔的麦克斯 · 代码就是生命</title>
+  <meta name="description" content="前端开发，做原型、3D 视图与笔记。代码就是生命。">
   <style>
+    /* ===== 主题变量：黑 / 马卡龙 / 古典纸 ===== */
     :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --line: #262b36;
-      --text: #e8eaed;
-      --sub: #9aa3b2;
-      --accent: #6ea8fe;
+      --mono: "SF Mono", "Cascadia Code", Consolas, monospace;
+      --font-head: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
     }
-    * { box-sizing: border-box; }
+    [data-theme="dark"] {
+      --bg: #0b0d0c;
+      --text: #e8e6e1;
+      --sub: #9a9a93;
+      --faint: #66665f;
+      --line: rgba(255, 255, 255, 0.1);
+      --hover: rgba(255, 255, 255, 0.05);
+      --accent: #d4ff4f;
+    }
+    [data-theme="macaron"] {
+      --bg: #fdf4ef;
+      --text: #4c4560;
+      --sub: #837a99;
+      --faint: #aaa2bd;
+      --line: rgba(96, 80, 140, 0.16);
+      --hover: rgba(255, 255, 255, 0.55);
+      --accent: #ef6fa8;
+    }
+    [data-theme="classic"] {
+      --bg: #ece0c6;
+      --text: #3a2c1c;
+      --sub: #7c6849;
+      --faint: #a08c68;
+      --line: rgba(96, 72, 36, 0.22);
+      --hover: rgba(120, 90, 40, 0.08);
+      --accent: #a8402c;
+      --font-head: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; }
+    ::selection { background: var(--accent); color: #fff; }
     body {
-      margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-      line-height: 1.7;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      transition: color 0.6s ease, background-color 0.6s ease;
     }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 72px 24px 64px; }
+    h1, h2, h3 { font-family: var(--font-head); transition: font-family 0.4s ease; }
 
-    /* 自我介绍 */
-    .intro { text-align: center; margin-bottom: 56px; }
-    .avatar {
-      width: 96px; height: 96px; border-radius: 50%;
-      border: 2px solid var(--line); object-fit: cover;
-      background: var(--card);
+    /* ===== 三层背景：黑 / 马卡龙 / 古典纸 ===== */
+    .paper {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none;
+      opacity: 0; transition: opacity 0.7s ease;
     }
-    h1 { font-size: 32px; margin: 20px 0 8px; letter-spacing: 1px; }
-    .tagline { color: var(--sub); margin: 0 0 20px; }
-    .bio { max-width: 620px; margin: 0 auto 24px; color: var(--text); }
-    .links a {
-      display: inline-block; margin: 0 8px; padding: 6px 16px;
-      border: 1px solid var(--line); border-radius: 999px;
-      color: var(--sub); text-decoration: none; font-size: 14px;
-      transition: .2s;
+    [data-theme="dark"] .paper-1 { opacity: 1; }
+    [data-theme="macaron"] .paper-2 { opacity: 1; }
+    [data-theme="classic"] .paper-3 { opacity: 1; }
+    .paper::before {
+      content: ""; position: absolute; inset: 0;
+      box-shadow: inset 0 120px 160px rgba(0, 0, 0, 0.28),
+                  inset 0 -120px 160px rgba(0, 0, 0, 0.38);
+      transition: box-shadow 0.6s ease;
     }
-    .links a:hover { color: var(--accent); border-color: var(--accent); }
-
-    /* 三个分类 */
-    h2 { font-size: 18px; color: var(--sub); font-weight: 500; text-align: center; margin: 0 0 24px; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .card {
-      display: block; padding: 28px 24px;
-      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-      text-decoration: none; color: inherit; transition: .2s;
+    .paper > .edge {
+      position: absolute; inset: 0 0 auto 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
     }
-    .card:hover { transform: translateY(-4px); border-color: var(--accent); }
-    .icon { font-size: 28px; }
-    .card h3 { font-size: 18px; margin: 12px 0 6px; }
-    .card p { margin: 0; color: var(--sub); font-size: 14px; }
-    .count { display: block; margin-top: 16px; font-size: 13px; color: var(--accent); }
+    .paper::after {
+      content: ""; position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .paper-1 {
+      background: radial-gradient(120% 90% at 20% 0%, #16241c 0%, #0b100d 60%);
+    }
+    .paper-1::after { opacity: 0.1; mix-blend-mode: overlay; }
 
-    footer { margin-top: 56px; text-align: center; color: var(--sub); font-size: 13px; }
+    .paper-2 {
+      background:
+        radial-gradient(circle at 14% 18%, #ffd3e4 0%, transparent 46%),
+        radial-gradient(circle at 86% 14%, #c4f0df 0%, transparent 46%),
+        radial-gradient(circle at 82% 86%, #d8ccff 0%, transparent 48%),
+        radial-gradient(circle at 16% 84%, #ffefbe 0%, transparent 48%),
+        #fdf4ef;
+    }
+    .paper-2::before { box-shadow: inset 0 0 180px rgba(255, 255, 255, 0.5); }
+    .paper-2 > .edge { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent); }
+    .paper-2::after { opacity: 0.08; mix-blend-mode: soft-light; }
 
-    @media (max-width: 720px) {
-      .grid { grid-template-columns: 1fr; }
-      h1 { font-size: 26px; }
+    .paper-3 {
+      background:
+        radial-gradient(120% 90% at 25% 15%, #f4e9d2 0%, #e6d8ba 55%, #d9c8a4 100%);
+    }
+    .paper-3::before {
+      box-shadow: inset 0 0 200px rgba(120, 85, 40, 0.28),
+                  inset 0 -100px 150px rgba(120, 85, 40, 0.22);
+    }
+    .paper-3 > .edge { background: linear-gradient(90deg, transparent, rgba(120, 80, 30, 0.25), transparent); }
+    .paper-3::after { opacity: 0.2; mix-blend-mode: multiply; }
+
+    #bg-canvas {
+      position: fixed; inset: 0; z-index: 0;
+      width: 100%; height: 100%; pointer-events: none;
+    }
+
+    .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 0 28px; }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--line);
+      transition: border-color 0.6s ease;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 34px; height: 34px; border-radius: 50%;
+      object-fit: cover; border: 1px solid var(--line);
+    }
+    .brand span { font-family: var(--mono); font-size: 13px; color: var(--sub); letter-spacing: 0.5px; }
+    .status { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--faint); }
+    .status::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 8px var(--accent);
+    }
+
+    .hero { padding: 120px 0 96px; animation: rise 0.6s ease both; }
+    .hello { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 1px; }
+    h1 {
+      margin-top: 20px;
+      font-size: clamp(38px, 7vw, 56px);
+      font-weight: 700; line-height: 1.25; letter-spacing: 0.5px;
+    }
+    .slogan { margin-top: 20px; font-size: clamp(17px, 3vw, 20px); color: var(--sub); }
+    .slogan em { font-style: normal; color: var(--text); border-bottom: 2px solid var(--accent); padding-bottom: 2px; }
+    .meta {
+      margin-top: 36px; display: flex; flex-wrap: wrap; gap: 8px 24px;
+      font-family: var(--mono); font-size: 12px; color: var(--faint);
+    }
+    .meta a { color: var(--sub); text-decoration: none; transition: color 0.2s; }
+    .meta a:hover { color: var(--accent); }
+
+    .section { padding: 72px 0; border-top: 1px solid var(--line); transition: border-color 0.6s ease; }
+    .section-title { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+    .section-title h2 { font-size: 15px; font-weight: 600; letter-spacing: 0.5px; }
+    .section-title span { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+
+    .row {
+      display: flex; align-items: center; gap: 24px;
+      padding: 34px 12px; margin: 0 -12px;
+      text-decoration: none; color: inherit;
+      border-bottom: 1px solid var(--line);
+      border-radius: 8px;
+      transition: background 0.25s, border-color 0.6s ease;
+    }
+    .row:last-child { border-bottom: none; }
+    .row:hover { background: var(--hover); }
+    .num { font-family: var(--mono); font-size: 13px; color: var(--faint); min-width: 26px; transition: color 0.25s; }
+    .row:hover .num { color: var(--accent); }
+    .row-body { flex: 1; }
+    .row-body h3 { font-size: 19px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    .row-body h3 .tag {
+      font-family: var(--mono); font-size: 11px; font-weight: 400;
+      color: var(--faint); border: 1px solid var(--line);
+      padding: 1px 8px; border-radius: 999px;
+    }
+    .row-body p { margin-top: 4px; font-size: 14px; color: var(--sub); }
+    .arrow { font-size: 20px; color: var(--faint); transition: transform 0.25s, color 0.25s; }
+    .row:hover .arrow { transform: translateX(6px); color: var(--accent); }
+
+    footer {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 32px 0 48px; border-top: 1px solid var(--line);
+      font-family: var(--mono); font-size: 12px; color: var(--faint);
+      transition: border-color 0.6s ease;
+    }
+    footer a { color: var(--sub); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+
+    /* ===== 吸附小猫 ===== */
+    .cat-dock {
+      position: fixed; z-index: 5; left: 18px; top: 84px;
+      width: 72px; user-select: none; touch-action: none;
+      cursor: grab; -webkit-user-drag: none;
+    }
+    .cat-dock.snap { transition: left 0.35s cubic-bezier(0.34, 1.4, 0.5, 1), top 0.25s ease; }
+    .cat-dock.dragging { cursor: grabbing; }
+    .cat-dock.dragging .cat-inner { animation: none; }
+    .cat-inner { transform-origin: bottom center; animation: catIdle 3.6s ease-in-out infinite; }
+    .cat-btn {
+      cursor: pointer; border: none; background: none; padding: 0;
+      display: block; line-height: 0; width: 100%;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.28));
+      transition: transform 0.2s; -webkit-tap-highlight-color: transparent;
+    }
+    .cat-btn:hover { transform: scale(1.06); }
+    .cat-btn:active { transform: scale(0.94); }
+    .cat-btn.jump { animation: catJump 0.78s cubic-bezier(0.34, 0.7, 0.4, 1); }
+    .cat-btn svg { width: 100%; height: auto; display: block; }
+    .cat-shadow {
+      width: 46px; height: 8px; margin: -2px auto 0;
+      border-radius: 50%; background: rgba(0, 0, 0, 0.3);
+      filter: blur(3px); transform-origin: center;
+      animation: shadowPulse 3.6s ease-in-out infinite;
+    }
+    .cat-dock.dragging .cat-shadow { animation: none; }
+    .cat-bubble {
+      position: absolute; top: 50%; left: calc(100% + 8px);
+      transform: translateY(-50%) translateX(-4px);
+      padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+      border: 1px solid var(--line); background: var(--hover);
+      color: var(--sub); font-family: var(--mono); font-size: 12px;
+      backdrop-filter: blur(4px); opacity: 0; pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .cat-dock.edge-right .cat-bubble {
+      left: auto; right: calc(100% + 8px);
+      transform: translateY(-50%) translateX(4px);
+    }
+    .cat-bubble.show { opacity: 1; transform: translateY(-50%) translateX(0); }
+
+    @keyframes catIdle {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-2px) scaleY(1.03); }
+    }
+    @keyframes shadowPulse {
+      0%, 100% { transform: scaleX(1); opacity: 0.5; }
+      50% { transform: scaleX(0.82); opacity: 0.35; }
+    }
+    @keyframes catJump {
+      0%   { transform: translateY(0) scale(1, 1); }
+      32%  { transform: translateY(-54px) scale(0.96, 1.05); }
+      52%  { transform: translateY(-54px) scale(1, 1); }
+      70%  { transform: translateY(8px) scale(1.1, 0.88); }
+      82%  { transform: translateY(-5px) scale(0.97, 1.04); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 600px) {
+      .cat-dock { width: 58px; top: 70px; }
+      .hero { padding: 72px 0 64px; }
+      .row { gap: 16px; padding: 26px 8px; margin: 0 -8px; }
+      .row-body h3 { font-size: 17px; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="paper paper-1"><span class="edge"></span></div>
+  <div class="paper paper-2"><span class="edge"></span></div>
+  <div class="paper paper-3"><span class="edge"></span></div>
+  <canvas id="bg-canvas"></canvas>
 
-    <!-- ========== 1. 自我介绍：把下方占位内容换成你自己的 ========== -->
-    <section class="intro">
-      <img class="avatar" src="https://avatars.githubusercontent.com/u/28507298?v=4" alt="飞翔的麦克斯头像">
+  <div class="cat-dock" id="catDock">
+    <span class="cat-bubble" id="themeBubble">夜 · 黑</span>
+    <div class="cat-inner">
+      <button class="cat-btn" id="catBtn" type="button" aria-label="点小猫切换风格" title="点我换个风格">
+        <svg id="pixelCat" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"></svg>
+      </button>
+      <div class="cat-shadow"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="https://avatars.githubusercontent.com/u/28507298?v=4" alt="飞翔的麦克斯头像">
+        <span>coffeeCat007</span>
+      </div>
+      <span class="status">持续创作中</span>
+    </header>
+
+    <section class="hero">
+      <p class="hello">HELLO, I'M</p>
       <h1>飞翔的麦克斯</h1>
-      <p class="tagline">一句话定位，例如：前端开发 / 喜欢折腾原型与 3D</p>
-      <p class="bio">这里写两三句自我介绍：你做什么的、关注什么、这个站点收录了什么。</p>
-      <div class="links">
-        <a href="https://github.com/coffeeCat007" target="_blank" rel="noopener">GitHub</a>
-        <a href="mailto:你的邮箱">邮箱</a>
-        <a href="#">简历</a>
+      <p class="slogan">前端开发，<em>代码就是生命</em>。</p>
+      <div class="meta">
+        <a href="https://github.com/coffeeCat007" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="mailto:你的邮箱">Email ↗</a>
+        <span>Tianjin, CN</span>
       </div>
     </section>
 
-    <!-- ========== 2. 三个分类导航：href 换成对应页面地址 ========== -->
-    <h2>我做过什么</h2>
-    <section class="grid">
-      <a class="card" href="#">
-        <span class="icon">🧩</span>
-        <h3>原型</h3>
-        <p>用 Mock 数据做的原型页面，Web 端工具类小应用</p>
-        <span class="count">查看项目 →</span>
-      </a>
-      <a class="card" href="#">
-        <span class="icon">🧊</span>
-        <h3>3D 视图</h3>
-        <p>Three.js 视图类作品</p>
-        <span class="count">查看项目 →</span>
-      </a>
-      <a class="card" href="#">
-        <span class="icon">📝</span>
-        <h3>笔记博客</h3>
-        <p>Markdown 文档与博客文章</p>
-        <span class="count">查看文章 →</span>
-      </a>
+    <section class="section">
+      <div class="section-title">
+        <h2>我做过什么</h2>
+        <span>/ Selected Works</span>
+      </div>
+      <nav>
+        <a class="row" href="#">
+          <span class="num">01</span>
+          <div class="row-body">
+            <h3>原型 <span class="tag">Prototype</span></h3>
+            <p>Mock 数据原型页面，Web 端工具类小应用</p>
+          </div>
+          <span class="arrow">→</span>
+        </a>
+        <a class="row" href="#">
+          <span class="num">02</span>
+          <div class="row-body">
+            <h3>3D 视图 <span class="tag">Three.js</span></h3>
+            <p>Three.js 视图类作品</p>
+          </div>
+          <span class="arrow">→</span>
+        </a>
+        <a class="row" href="#">
+          <span class="num">03</span>
+          <div class="row-body">
+            <h3>笔记博客 <span class="tag">Writing</span></h3>
+            <p>Markdown 文档与博客文章</p>
+          </div>
+          <span class="arrow">→</span>
+        </a>
+      </nav>
     </section>
 
-    <footer>© 2026 飞翔的麦克斯 · 部署于 GitHub Pages</footer>
+    <footer>
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/coffeeCat007/coffeeCat007.github.io" target="_blank" rel="noopener">Source ↗</a>
+    </footer>
   </div>
+
+  <script>
+    document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+    document.addEventListener('gesturechange', function (e) { e.preventDefault(); });
+    document.addEventListener('wheel', function (e) {
+      if (e.ctrlKey) e.preventDefault();
+    }, { passive: false });
+
+    const PARTICLE_COLORS = [
+      { dot: '200,205,195', accent: '212,255,79', line: '200,210,190' },
+      { dot: '150,130,190', accent: '239,111,168', line: '150,130,190' },
+      { dot: '120,92,52',  accent: '168,64,44',  line: '120,90,50' }
+    ];
+    (function () {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let w, h, particles, theme = 0;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(80, Math.floor((w * h) / 18000));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
+          r: Math.random() * 1.4 + 0.6, hot: Math.random() < 0.22
+        }));
+      }
+
+      function draw() {
+        const c = PARTICLE_COLORS[theme];
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const a = particles[i], b = particles[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < 130) {
+              ctx.strokeStyle = 'rgba(' + c.line + ',' + (0.07 * (1 - dist / 130)) + ')';
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            }
+          }
+        }
+        for (const p of particles) {
+          ctx.fillStyle = p.hot
+            ? 'rgba(' + c.accent + ',0.55)'
+            : 'rgba(' + c.dot + ',0.35)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          if (!reduced) {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < -10) p.x = w + 10; if (p.x > w + 10) p.x = -10;
+            if (p.y < -10) p.y = h + 10; if (p.y > h + 10) p.y = -10;
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      window.__setParticleTheme = function (i) { theme = i; };
+      window.addEventListener('resize', resize);
+      resize(); draw();
+    })();
+
+    (function () {
+      const CAT = [
+        "kk............kk",
+        "kok..........kok",
+        "kook........kook",
+        "koookkkkkkkkoook",
+        "kooooooooooooook",
+        "kooeeooooooeeook",
+        "kooeeooooooeeook",
+        "kooooooppooooook",
+        "koowwwwwwwwwwook",
+        "koowwwwwwwwwwook",
+        "koowwwwwwwwwwook",
+        "kooooooooooooook",
+        ".kkkkkkkkkkkkkk."
+      ];
+      const COLORS = {
+        k: "#2e2118",
+        o: "#f4a95b",
+        w: "#ffe7cc",
+        e: "#2e2118",
+        p: "#e88aa5"
+      };
+      const svg = document.getElementById("pixelCat");
+      const NS = "http://www.w3.org/2000/svg";
+      CAT.forEach((row, y) => {
+        row.padEnd(16, ".").split("").forEach((ch, x) => {
+          if (ch === "." || !COLORS[ch]) return;
+          const rect = document.createElementNS(NS, "rect");
+          rect.setAttribute("x", x);
+          rect.setAttribute("y", y);
+          rect.setAttribute("width", 1);
+          rect.setAttribute("height", 1);
+          rect.setAttribute("fill", COLORS[ch]);
+          svg.appendChild(rect);
+        });
+      });
+    })();
+
+    (function () {
+      const THEMES = [
+        { name: "dark", label: "夜 · 黑" },
+        { name: "macaron", label: "糖 · 马卡龙" },
+        { name: "classic", label: "纸 · 古典" }
+      ];
+      let index = 0;
+      const root = document.documentElement;
+      const btn = document.getElementById("catBtn");
+      const bubble = document.getElementById("themeBubble");
+      const dock = document.getElementById("catDock");
+      let bubbleTimer = null;
+
+      function showBubble(text) {
+        bubble.textContent = text;
+        bubble.classList.add("show");
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => bubble.classList.remove("show"), 1500);
+      }
+      function setTheme(i) {
+        index = i;
+        root.setAttribute("data-theme", THEMES[i].name);
+        if (window.__setParticleTheme) window.__setParticleTheme(i);
+        showBubble(THEMES[i].label);
+      }
+      function jumpAndSwitch() {
+        if (btn.classList.contains("jump")) return;
+        btn.classList.add("jump");
+        setTimeout(() => setTheme((index + 1) % THEMES.length), 500);
+        setTimeout(() => btn.classList.remove("jump"), 800);
+      }
+
+      const MARGIN = 12;
+      let startX = 0, startY = 0, baseLeft = 0, baseTop = 0;
+      let moved = false, blockClick = false;
+
+      function clampTop(t) {
+        const max = window.innerHeight - dock.offsetHeight - MARGIN;
+        return Math.max(MARGIN, Math.min(t, max));
+      }
+      function snapToEdge() {
+        const rect = dock.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const toLeft = centerX < window.innerWidth / 2;
+        dock.classList.add("snap");
+        const left = toLeft ? MARGIN : window.innerWidth - rect.width - MARGIN;
+        const top = clampTop(rect.top);
+        dock.style.left = left + "px";
+        dock.style.top = top + "px";
+        dock.classList.toggle("edge-right", !toLeft);
+        try { localStorage.setItem("catDockPos", JSON.stringify({ left, top, edge: toLeft ? "l" : "r" })); } catch (e) {}
+        setTimeout(() => dock.classList.remove("snap"), 380);
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem("catDockPos") || "null");
+        if (saved && typeof saved.left === "number") {
+          dock.style.left = saved.left + "px";
+          dock.style.top = clampTop(saved.top) + "px";
+          dock.classList.toggle("edge-right", saved.edge === "r");
+        }
+      } catch (e) {}
+
+      dock.addEventListener("pointerdown", (e) => {
+        startX = e.clientX; startY = e.clientY;
+        baseLeft = dock.getBoundingClientRect().left;
+        baseTop = dock.getBoundingClientRect().top;
+        moved = false;
+        dock.classList.remove("snap");
+        dock.classList.add("dragging");
+        try { dock.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      dock.addEventListener("pointermove", (e) => {
+        if (!dock.classList.contains("dragging")) return;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) > 6) moved = true;
+        if (!moved) return;
+        const left = Math.max(-dock.offsetWidth * 0.3,
+          Math.min(baseLeft + dx, window.innerWidth - dock.offsetWidth * 0.7));
+        dock.style.left = left + "px";
+        dock.style.top = clampTop(baseTop + dy) + "px";
+      });
+      function endDrag() {
+        if (!dock.classList.contains("dragging")) return;
+        dock.classList.remove("dragging");
+        if (moved) {
+          blockClick = true;
+          setTimeout(() => { blockClick = false; }, 80);
+          snapToEdge();
+        }
+      }
+      dock.addEventListener("pointerup", endDrag);
+      dock.addEventListener("pointercancel", endDrag);
+
+      btn.addEventListener("click", (e) => {
+        if (blockClick) { e.preventDefault(); return; }
+        jumpAndSwitch();
+      });
+
+      window.addEventListener("resize", () => {
+        const rect = dock.getBoundingClientRect();
+        dock.style.top = clampTop(rect.top) + "px";
+      });
+    })();
+  </script>
 </body>
 </html>
