@@ -61,16 +61,19 @@
     [data-theme="dark"] .paper-1 { opacity: 1; }
     [data-theme="macaron"] .paper-2 { opacity: 1; }
     [data-theme="classic"] .paper-3 { opacity: 1; }
+    /* 纸张边缘暗角 */
     .paper::before {
       content: ""; position: absolute; inset: 0;
       box-shadow: inset 0 120px 160px rgba(0, 0, 0, 0.28),
                   inset 0 -120px 160px rgba(0, 0, 0, 0.38);
       transition: box-shadow 0.6s ease;
     }
+    /* 顶部高光线 */
     .paper > .edge {
       position: absolute; inset: 0 0 auto 0; height: 2px;
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
     }
+    /* 噪点纹理 */
     .paper::after {
       content: ""; position: absolute; inset: 0;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -110,6 +113,7 @@
 
     .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 0 28px; }
 
+    /* ===== 顶栏 ===== */
     header {
       display: flex; align-items: center; justify-content: space-between;
       padding: 28px 0;
@@ -128,6 +132,7 @@
       background: var(--accent); box-shadow: 0 0 8px var(--accent);
     }
 
+    /* ===== 首屏 ===== */
     .hero { padding: 120px 0 96px; animation: rise 0.6s ease both; }
     .hello { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 1px; }
     h1 {
@@ -144,11 +149,13 @@
     .meta a { color: var(--sub); text-decoration: none; transition: color 0.2s; }
     .meta a:hover { color: var(--accent); }
 
+    /* ===== 分区 ===== */
     .section { padding: 72px 0; border-top: 1px solid var(--line); transition: border-color 0.6s ease; }
     .section-title { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
     .section-title h2 { font-size: 15px; font-weight: 600; letter-spacing: 0.5px; }
     .section-title span { font-family: var(--mono); font-size: 12px; color: var(--faint); }
 
+    /* ===== 列表行 ===== */
     .row {
       display: flex; align-items: center; gap: 24px;
       padding: 34px 12px; margin: 0 -12px;
@@ -181,7 +188,7 @@
     footer a { color: var(--sub); text-decoration: none; }
     footer a:hover { color: var(--accent); }
 
-    /* ===== 吸附小猫 ===== */
+    /* ===== 吸附小猫（可拖动，松手贴左右边缘） ===== */
     .cat-dock {
       position: fixed; z-index: 5; left: 18px; top: 84px;
       width: 72px; user-select: none; touch-action: none;
@@ -190,7 +197,10 @@
     .cat-dock.snap { transition: left 0.35s cubic-bezier(0.34, 1.4, 0.5, 1), top 0.25s ease; }
     .cat-dock.dragging { cursor: grabbing; }
     .cat-dock.dragging .cat-inner { animation: none; }
-    .cat-inner { transform-origin: bottom center; animation: catIdle 3.6s ease-in-out infinite; }
+    .cat-inner {
+      transform-origin: bottom center;
+      animation: catIdle 3.6s ease-in-out infinite;
+    }
     .cat-btn {
       cursor: pointer; border: none; background: none; padding: 0;
       display: block; line-height: 0; width: 100%;
@@ -201,6 +211,8 @@
     .cat-btn:active { transform: scale(0.94); }
     .cat-btn.jump { animation: catJump 0.78s cubic-bezier(0.34, 0.7, 0.4, 1); }
     .cat-btn svg { width: 100%; height: auto; display: block; }
+
+    /* 落地阴影 */
     .cat-shadow {
       width: 46px; height: 8px; margin: -2px auto 0;
       border-radius: 50%; background: rgba(0, 0, 0, 0.3);
@@ -208,6 +220,8 @@
       animation: shadowPulse 3.6s ease-in-out infinite;
     }
     .cat-dock.dragging .cat-shadow { animation: none; }
+
+    /* 主题名气泡 */
     .cat-bubble {
       position: absolute; top: 50%; left: calc(100% + 8px);
       transform: translateY(-50%) translateX(-4px);
@@ -221,7 +235,9 @@
       left: auto; right: calc(100% + 8px);
       transform: translateY(-50%) translateX(4px);
     }
-    .cat-bubble.show { opacity: 1; transform: translateY(-50%) translateX(0); }
+    .cat-bubble.show {
+      opacity: 1; transform: translateY(-50%) translateX(0);
+    }
 
     @keyframes catIdle {
       0%, 100% { transform: translateY(0) scaleY(1); }
@@ -239,6 +255,7 @@
       82%  { transform: translateY(-5px) scale(0.97, 1.04); }
       100% { transform: translateY(0) scale(1, 1); }
     }
+
     @keyframes rise {
       from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
@@ -257,6 +274,7 @@
   <div class="paper paper-3"><span class="edge"></span></div>
   <canvas id="bg-canvas"></canvas>
 
+  <!-- 吸附小猫：可拖动贴边，点击跳跃切换风格 -->
   <div class="cat-dock" id="catDock">
     <span class="cat-bubble" id="themeBubble">夜 · 黑</span>
     <div class="cat-inner">
@@ -327,16 +345,18 @@
   </div>
 
   <script>
+    // 锁定移动端缩放：iOS 手势缩放 + 桌面/触控板 ctrl+滚轮缩放（不拦截单指滚动）
     document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
     document.addEventListener('gesturechange', function (e) { e.preventDefault(); });
     document.addEventListener('wheel', function (e) {
       if (e.ctrlKey) e.preventDefault();
     }, { passive: false });
 
+    // ===== 粒子：颜色随主题切换 =====
     const PARTICLE_COLORS = [
-      { dot: '200,205,195', accent: '212,255,79', line: '200,210,190' },
-      { dot: '150,130,190', accent: '239,111,168', line: '150,130,190' },
-      { dot: '120,92,52',  accent: '168,64,44',  line: '120,90,50' }
+      { dot: '200,205,195', accent: '212,255,79', line: '200,210,190' }, // 黑
+      { dot: '150,130,190', accent: '239,111,168', line: '150,130,190' }, // 马卡龙
+      { dot: '120,92,52',  accent: '168,64,44',  line: '120,90,50' }      // 古典纸
     ];
     (function () {
       const canvas = document.getElementById('bg-canvas');
@@ -387,6 +407,7 @@
       resize(); draw();
     })();
 
+    // ===== 像素小猫渲染（16 格矩阵） =====
     (function () {
       const CAT = [
         "kk............kk",
@@ -404,11 +425,11 @@
         ".kkkkkkkkkkkkkk."
       ];
       const COLORS = {
-        k: "#2e2118",
-        o: "#f4a95b",
-        w: "#ffe7cc",
-        e: "#2e2118",
-        p: "#e88aa5"
+        k: "#2e2118", // 描边
+        o: "#f4a95b", // 橘毛
+        w: "#ffe7cc", // 嘴套奶白
+        e: "#2e2118", // 眼睛
+        p: "#e88aa5"  // 鼻子
       };
       const svg = document.getElementById("pixelCat");
       const NS = "http://www.w3.org/2000/svg";
@@ -426,6 +447,7 @@
       });
     })();
 
+    // ===== 主题切换 + 小猫拖拽吸附 =====
     (function () {
       const THEMES = [
         { name: "dark", label: "夜 · 黑" },
@@ -445,19 +467,23 @@
         clearTimeout(bubbleTimer);
         bubbleTimer = setTimeout(() => bubble.classList.remove("show"), 1500);
       }
+
       function setTheme(i) {
         index = i;
         root.setAttribute("data-theme", THEMES[i].name);
         if (window.__setParticleTheme) window.__setParticleTheme(i);
         showBubble(THEMES[i].label);
       }
+
       function jumpAndSwitch() {
         if (btn.classList.contains("jump")) return;
         btn.classList.add("jump");
+        // 落到最低点时切换风格
         setTimeout(() => setTheme((index + 1) % THEMES.length), 500);
         setTimeout(() => btn.classList.remove("jump"), 800);
       }
 
+      /* ----- 拖拽 + 边缘吸附 ----- */
       const MARGIN = 12;
       let startX = 0, startY = 0, baseLeft = 0, baseTop = 0;
       let moved = false, blockClick = false;
@@ -480,6 +506,7 @@
         setTimeout(() => dock.classList.remove("snap"), 380);
       }
 
+      // 恢复上次位置（默认由 CSS 固定在左上）
       try {
         const saved = JSON.parse(localStorage.getItem("catDockPos") || "null");
         if (saved && typeof saved.left === "number") {
@@ -489,37 +516,46 @@
         }
       } catch (e) {}
 
+      let pointerId = null;
       dock.addEventListener("pointerdown", (e) => {
+        // 只记录起点，不立即捕获指针，避免吞掉按钮的 click
+        pointerId = e.pointerId;
         startX = e.clientX; startY = e.clientY;
         baseLeft = dock.getBoundingClientRect().left;
         baseTop = dock.getBoundingClientRect().top;
         moved = false;
         dock.classList.remove("snap");
-        dock.classList.add("dragging");
-        try { dock.setPointerCapture(e.pointerId); } catch (err) {}
       });
-      dock.addEventListener("pointermove", (e) => {
-        if (!dock.classList.contains("dragging")) return;
+      window.addEventListener("pointermove", (e) => {
+        if (pointerId === null || e.pointerId !== pointerId) return;
         const dx = e.clientX - startX, dy = e.clientY - startY;
-        if (!moved && Math.hypot(dx, dy) > 6) moved = true;
+        if (!moved && Math.hypot(dx, dy) > 6) {
+          moved = true;
+          dock.classList.add("dragging");
+          try { dock.setPointerCapture(pointerId); } catch (err) {}
+        }
         if (!moved) return;
         const left = Math.max(-dock.offsetWidth * 0.3,
           Math.min(baseLeft + dx, window.innerWidth - dock.offsetWidth * 0.7));
         dock.style.left = left + "px";
         dock.style.top = clampTop(baseTop + dy) + "px";
       });
-      function endDrag() {
-        if (!dock.classList.contains("dragging")) return;
+      function endDrag(e) {
+        if (pointerId === null || (e && e.pointerId !== pointerId)) return;
+        const wasMoved = moved;
+        pointerId = null;
         dock.classList.remove("dragging");
-        if (moved) {
+        try { dock.releasePointerCapture && dock.releasePointerCapture(e.pointerId); } catch (err) {}
+        if (wasMoved) {
           blockClick = true;
-          setTimeout(() => { blockClick = false; }, 80);
+          setTimeout(() => { blockClick = false; }, 120);
           snapToEdge();
         }
       }
-      dock.addEventListener("pointerup", endDrag);
-      dock.addEventListener("pointercancel", endDrag);
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
 
+      // 点击（非拖拽）才跳跃换肤；键盘 Enter/Space 同样触发
       btn.addEventListener("click", (e) => {
         if (blockClick) { e.preventDefault(); return; }
         jumpAndSwitch();
