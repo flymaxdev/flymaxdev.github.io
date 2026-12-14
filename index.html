@@ -5,6 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>飞翔的麦克斯 · 代码就是生命</title>
   <meta name="description" content="前端开发，做原型、3D 视图与笔记。代码就是生命。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="飞翔的麦克斯 · 代码就是生命">
+  <meta property="og:description" content="前端开发，做原型、3D 视图与笔记。代码就是生命。">
+  <meta property="og:url" content="https://flymaxdev.github.io/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     /* ===== 主题变量：黑 / 马卡龙 / 古典纸 ===== */
     :root {
@@ -178,6 +195,21 @@
     .row-body p { margin-top: 4px; font-size: 14px; color: var(--sub); }
     .arrow { font-size: 20px; color: var(--faint); transition: transform 0.25s, color 0.25s; }
     .row:hover .arrow { transform: translateX(6px); color: var(--accent); }
+    .row.is-soon { cursor: default; opacity: 0.68; }
+    .row.is-soon:hover { background: transparent; }
+    .row.is-soon .tag { flex: none; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
 
     footer {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
@@ -300,38 +332,38 @@
       <p class="slogan">前端开发，<em>代码就是生命</em>。</p>
       <div class="meta">
         <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="mailto:你的邮箱">Email ↗</a>
+        <a href="#works">作品导航 ↓</a>
         <span>Tianjin, CN</span>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="works">
       <div class="section-title">
         <h2>我做过什么</h2>
         <span>/ Selected Works</span>
       </div>
       <nav>
-        <a class="row" href="#">
+        <a class="row" href="./prototypes.html">
           <span class="num">01</span>
           <div class="row-body">
-            <h3>原型 <span class="tag">Prototype</span></h3>
-            <p>Mock 数据原型页面，Web 端工具类小应用</p>
+            <h3>原型卡片 <span class="tag">Prototype</span></h3>
+            <p>Mock 数据、Web 工具与交互实验的卡片列表</p>
           </div>
           <span class="arrow">→</span>
         </a>
-        <a class="row" href="#">
+        <a class="row" href="./blog.html">
           <span class="num">02</span>
           <div class="row-body">
-            <h3>3D 视图 <span class="tag">Three.js</span></h3>
-            <p>Three.js 视图类作品</p>
+            <h3>博客树 <span class="tag">Writing</span></h3>
+            <p>时间树与目录树双视图，按年月或主题归档</p>
           </div>
           <span class="arrow">→</span>
         </a>
-        <a class="row" href="#">
+        <a class="row" href="./three.html">
           <span class="num">03</span>
           <div class="row-body">
-            <h3>笔记博客 <span class="tag">Writing</span></h3>
-            <p>Markdown 文档与博客文章</p>
+            <h3>3D 展廊 <span class="tag">Three.js</span></h3>
+            <p>带实时预览、技术标签和 Demo 入口的三维作品展廊</p>
           </div>
           <span class="arrow">→</span>
         </a>
@@ -454,11 +486,13 @@
         { name: "macaron", label: "糖 · 马卡龙" },
         { name: "classic", label: "纸 · 古典" }
       ];
-      let index = 0;
+      const THEME_COLORS = ["#0b0d0c", "#fdf4ef", "#ece0c6"];
       const root = document.documentElement;
       const btn = document.getElementById("catBtn");
       const bubble = document.getElementById("themeBubble");
       const dock = document.getElementById("catDock");
+      const themeColor = document.getElementById("themeColor");
+      let index = Math.max(0, THEMES.findIndex(t => t.name === root.getAttribute("data-theme")));
       let bubbleTimer = null;
 
       function showBubble(text) {
@@ -468,12 +502,15 @@
         bubbleTimer = setTimeout(() => bubble.classList.remove("show"), 1500);
       }
 
-      function setTheme(i) {
+      function setTheme(i, silent) {
         index = i;
         root.setAttribute("data-theme", THEMES[i].name);
+        if (themeColor) themeColor.setAttribute("content", THEME_COLORS[i]);
         if (window.__setParticleTheme) window.__setParticleTheme(i);
-        showBubble(THEMES[i].label);
+        try { localStorage.setItem("homeTheme", THEMES[i].name); } catch (e) {}
+        if (!silent) showBubble(THEMES[i].label);
       }
+      setTheme(index, true);
 
       function jumpAndSwitch() {
         if (btn.classList.contains("jump")) return;

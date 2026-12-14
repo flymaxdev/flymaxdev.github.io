@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>3D 展廊 · flymaxdev</title>
+  <meta name="description" content="Three.js、WebGL 与交互式 3D 作品列表。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --mono: "SF Mono", "Cascadia Code", Consolas, monospace;
+      --font-head: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0b0d0c; --text: #e8e6e1; --sub: #9a9a93; --faint: #66665f;
+      --line: rgba(255,255,255,.1); --hover: rgba(255,255,255,.05);
+      --accent: #d4ff4f; --card: rgba(255,255,255,.045); --stage: rgba(255,255,255,.035);
+      --shadow: 0 22px 54px rgba(0,0,0,.34);
+    }
+    [data-theme="macaron"] {
+      --bg: #fdf4ef; --text: #4c4560; --sub: #837a99; --faint: #aaa2bd;
+      --line: rgba(96,80,140,.16); --hover: rgba(255,255,255,.55);
+      --accent: #ef6fa8; --card: rgba(255,255,255,.66); --stage: rgba(255,255,255,.42);
+      --shadow: 0 22px 50px rgba(126,91,130,.16);
+    }
+    [data-theme="classic"] {
+      --bg: #ece0c6; --text: #3a2c1c; --sub: #7c6849; --faint: #a08c68;
+      --line: rgba(96,72,36,.22); --hover: rgba(120,90,40,.08);
+      --accent: #a8402c; --card: rgba(255,250,238,.72); --stage: rgba(120,85,40,.07);
+      --shadow: 0 22px 50px rgba(91,61,25,.18);
+      --font-head: "Songti SC", "STSong", "SimSun", serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.7; transition: background-color .5s ease, color .5s ease; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    .site-header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px); }
+    .nav { max-width: 1120px; margin: 0 auto; padding: 13px 24px; display: flex; align-items: center; gap: 18px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; color: var(--sub); }
+    .brand img { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); object-fit: cover; }
+    .nav-links { margin-left: auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { padding: 6px 11px; border-radius: 999px; font-size: 13px; color: var(--sub); white-space: nowrap; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--text); background: var(--hover); }
+    .theme-btn { border: 1px solid var(--line); background: var(--card); color: var(--sub); border-radius: 999px; padding: 6px 11px; font-size: 12px; cursor: pointer; }
+    .theme-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px 72px; }
+    .hero { padding: 72px 0 30px; }
+    .eyebrow { font-family: var(--mono); color: var(--accent); font-size: 13px; letter-spacing: 1px; }
+    h1 { font-family: var(--font-head); font-size: clamp(34px, 6vw, 54px); line-height: 1.16; margin: 16px 0 14px; }
+    .hero p { max-width: 720px; color: var(--sub); font-size: 17px; margin: 0; }
+    .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 26px 0 30px; }
+    .principle { border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 15px 16px; }
+    .principle b { display: block; font-size: 14px; margin-bottom: 3px; }
+    .principle span { color: var(--sub); font-size: 13px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid var(--line); background: transparent; color: var(--sub); padding: 7px 13px; border-radius: 999px; font-size: 13px; cursor: pointer; }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #111; }
+    .count { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 20px; }
+    .card { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--card); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+    .card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); }
+    .stage { height: 190px; position: relative; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 58%), var(--stage); border-bottom: 1px solid var(--line); }
+    .stage::after { content: ""; position: absolute; inset: auto 12% 18px; height: 1px; background: linear-gradient(90deg, transparent, var(--line), transparent); }
+    .badge { position: absolute; top: 13px; left: 13px; z-index: 2; font-family: var(--mono); font-size: 11px; color: var(--sub); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; background: color-mix(in srgb, var(--bg) 58%, transparent); }
+    .shape { position: relative; z-index: 1; }
+    .cube { --size: 58px; width: var(--size); height: var(--size); transform-style: preserve-3d; animation: cubeSpin 11s linear infinite; }
+    .face { position: absolute; inset: 0; border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--line)); background: color-mix(in srgb, var(--accent) 13%, transparent); }
+    .f1 { transform: translateZ(29px); } .f2 { transform: rotateY(180deg) translateZ(29px); }
+    .f3 { transform: rotateY(90deg) translateZ(29px); } .f4 { transform: rotateY(-90deg) translateZ(29px); }
+    .f5 { transform: rotateX(90deg) translateZ(29px); } .f6 { transform: rotateX(-90deg) translateZ(29px); }
+    @keyframes cubeSpin { from { transform: rotateX(-22deg) rotateY(0); } to { transform: rotateX(-22deg) rotateY(360deg); } }
+    .sphere { width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff8, var(--accent) 34%, color-mix(in srgb, var(--accent) 28%, #0005) 72%); animation: float 3.4s ease-in-out infinite; box-shadow: 0 20px 34px color-mix(in srgb, var(--accent) 18%, transparent); }
+    .lattice { width: 76px; height: 76px; transform: rotateX(58deg) rotateZ(45deg); border: 1px solid var(--accent); background-image: linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px); background-size: 19px 19px; opacity: .72; animation: latticeMove 4s linear infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes latticeMove { from { background-position: 0 0; } to { background-position: 19px 19px; } }
+    .body { padding: 21px; }
+    .body h3 { margin: 0 0 7px; font-family: var(--font-head); font-size: 20px; }
+    .body p { margin: 0; color: var(--sub); font-size: 14px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0; }
+    .tag { font-family: var(--mono); font-size: 11px; color: var(--faint); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+    .actions { display: flex; gap: 9px; }
+    .btn { display: inline-flex; align-items: center; border-radius: 10px; padding: 8px 13px; font-size: 13px; border: 1px solid var(--line); color: var(--sub); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
+    .btn.is-off { opacity: .62; cursor: not-allowed; }
+    .empty { display: none; border: 1px dashed var(--line); border-radius: 18px; padding: 54px 20px; text-align: center; color: var(--sub); }
+    .empty.show { display: block; }
+    .site-footer { border-top: 1px solid var(--line); padding: 26px 24px 42px; color: var(--faint); font-family: var(--mono); font-size: 12px; }
+    .site-footer .inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    @media (max-width: 760px) { .principles { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .nav { padding: 11px 16px; gap: 10px; }
+      .wrap { padding: 0 16px 56px; }
+      .hero { padding: 50px 0 24px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav">
+      <a class="brand" href="./index.html">
+        <img src="https://avatars.githubusercontent.com/u/28507298?v=4" alt="flymaxdev 头像">
+        <span>flymaxdev</span>
+      </a>
+      <nav class="nav-links" aria-label="作品导航">
+        <a href="./index.html">首页</a>
+        <a href="./prototypes.html">原型</a>
+        <a href="./blog.html">博客</a>
+        <a href="./three.html" aria-current="page">3D</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">THREE.JS GALLERY</p>
+      <h1>3D 作品展廊</h1>
+      <p>3D 项目不适合普通文字表格：更适合用大预览卡片第一时间传达画面，再展示渲染技术、交互方式、性能指标和在线 Demo。</p>
+    </section>
+
+    <section class="principles" aria-label="列表设计要点">
+      <div class="principle"><b>视觉优先</b><span>封面、实时动画或模型预览占据卡片主要区域。</span></div>
+      <div class="principle"><b>技术可识别</b><span>标注 Three.js、WebGL、GLSL、模型格式与性能方案。</span></div>
+      <div class="principle"><b>体验路径短</b><span>优先放在线 Demo，其次源码、模型说明和实现文章。</span></div>
+    </section>
+
+    <div class="toolbar">
+      <div class="chips" id="chips" role="group" aria-label="按技术分类筛选"></div>
+      <span class="count" id="count"></span>
+    </div>
+    <section class="grid" id="grid" aria-live="polite"></section>
+    <div class="empty" id="empty">该分类下暂无作品。</div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    // 新增 3D 作品：preview 可选 cube / sphere / lattice；demo 与 repo 为空时显示待接入。
+    const WORKS = [
+      { title: '模型查看器', category: 'Three.js', preview: 'cube', desc: '支持模型加载、轨道控制、材质切换与自适应取景的 Web 3D 查看器。', tags: ['Three.js', 'GLTF', 'OrbitControls'], demo: '', repo: '' },
+      { title: '粒子交互场景', category: 'WebGL', preview: 'sphere', desc: '由粒子、着色器和指针交互构成的动态视觉场景，关注帧率与移动端降级。', tags: ['Points', 'GLSL', '性能优化'], demo: '', repo: '' },
+      { title: '数据三维可视化', category: '可视化', preview: 'lattice', desc: '把多维业务数据映射到空间坐标、颜色和动效，支持拾取与详情联动。', tags: ['DataViz', 'Raycaster', 'Vue'], demo: '', repo: '' }
+    ];
+
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      const color = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' }[theme];
+      document.getElementById('themeColor').setAttribute('content', color);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+    }
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    const grid = document.getElementById('grid');
+    const chipsBox = document.getElementById('chips');
+    const count = document.getElementById('count');
+    const empty = document.getElementById('empty');
+    let active = '全部';
+
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+    function preview(type) {
+      if (type === 'sphere') return '<div class="shape sphere" aria-hidden="true"></div>';
+      if (type === 'lattice') return '<div class="shape lattice" aria-hidden="true"></div>';
+      return `<div class="shape cube" aria-hidden="true">
+        <i class="face f1"></i><i class="face f2"></i><i class="face f3"></i>
+        <i class="face f4"></i><i class="face f5"></i><i class="face f6"></i>
+      </div>`;
+    }
+    function action(w) {
+      if (w.demo) return `<a class="btn primary" href="${esc(w.demo)}" target="_blank" rel="noopener">进入 Demo ↗</a>`;
+      if (w.repo) return `<a class="btn primary" href="${esc(w.repo)}" target="_blank" rel="noopener">查看源码 ↗</a>`;
+      return `<span class="btn is-off" aria-disabled="true">作品待接入</span>`;
+    }
+    function renderChips() {
+      const cats = ['全部', ...new Set(WORKS.map(w => w.category))];
+      chipsBox.innerHTML = cats.map(c =>
+        `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${c === active}">${esc(c)}</button>`
+      ).join('');
+    }
+    function render() {
+      const list = WORKS.filter(w => active === '全部' || w.category === active);
+      count.textContent = `${list.length} / ${WORKS.length} 个 3D 作品`;
+      empty.classList.toggle('show', list.length === 0);
+      grid.innerHTML = list.map(w => `
+        <article class="card">
+          <div class="stage">
+            <span class="badge">${esc(w.category)}</span>
+            ${preview(w.preview)}
+          </div>
+          <div class="body">
+            <h3>${esc(w.title)}</h3>
+            <p>${esc(w.desc)}</p>
+            <div class="tags">${w.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+            <div class="actions">${action(w)}</div>
+          </div>
+        </article>
+      `).join('');
+    }
+    chipsBox.addEventListener('click', e => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      active = btn.dataset.cat;
+      renderChips();
+      render();
+    });
+    renderChips();
+    render();
+  </script>
+</body>
+</html>
