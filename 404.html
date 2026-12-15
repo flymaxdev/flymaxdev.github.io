@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>页面不存在 · flymaxdev</title>
+  <meta name="description" content="这个地址没有页面。回到飞翔的麦克斯的主页，或去看原型作品、博客树与 3D 展廊。">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --mono: "SF Mono", "Cascadia Code", Consolas, monospace;
+      --font-head: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0b0d0c; --text: #e8e6e1; --sub: #9a9a93; --faint: #66665f;
+      --line: rgba(255, 255, 255, 0.1); --accent: #d4ff4f;
+    }
+    [data-theme="macaron"] {
+      --bg: #fdf4ef; --text: #4c4560; --sub: #837a99; --faint: #aaa2bd;
+      --line: rgba(96, 80, 140, 0.16); --accent: #ef6fa8;
+    }
+    [data-theme="classic"] {
+      --bg: #ece0c6; --text: #3a2c1c; --sub: #7c6849; --faint: #a08c68;
+      --line: rgba(96, 72, 36, 0.22); --accent: #a8402c;
+      --font-head: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      min-height: 100vh; display: grid; place-items: center; padding: 32px 24px;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { width: 100%; max-width: 520px; text-align: center; }
+    .code { font-family: var(--mono); font-size: 12.5px; letter-spacing: .2em; color: var(--faint); text-transform: uppercase; }
+    h1 { font-family: var(--font-head); font-size: clamp(34px, 8vw, 56px); line-height: 1.1; letter-spacing: -.01em; margin: 16px 0 14px; }
+    p { color: var(--sub); font-size: 15px; line-height: 1.75; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 30px; }
+    a {
+      display: inline-flex; align-items: center; height: 38px; padding: 0 16px;
+      border: 1px solid var(--line); border-radius: 999px;
+      color: var(--text); text-decoration: none; font-size: 14px;
+      transition: border-color .16s ease, color .16s ease;
+    }
+    a:hover { border-color: var(--accent); color: var(--accent); }
+    a.primary { border-color: var(--accent); color: var(--accent); }
+    @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="code">404 · Not Found</p>
+    <h1>这个页面不在这里</h1>
+    <p>地址可能改过，或者链接输错了。回到主页，或者直接去看作品。</p>
+    <nav>
+      <a class="primary" href="/">回到主页</a>
+      <a href="/prototypes.html">原型作品</a>
+      <a href="/blog.html">博客树</a>
+      <a href="/three.html">3D 展廊</a>
+    </nav>
+  </main>
+</body>
+</html>

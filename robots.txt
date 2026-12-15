@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://flymaxdev.github.io/sitemap.xml
