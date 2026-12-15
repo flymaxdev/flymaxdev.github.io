@@ -12,7 +12,7 @@
 ## 本地运行
 
 ```powershell
-cd E:\GitHub\crm-admin
+cd lab/crm-src   # 在仓库根目录执行
 npm install
 npm run dev
 ```
