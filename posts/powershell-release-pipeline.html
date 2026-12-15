@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用 PowerShell 串起一条发布链路 · flymaxdev</title>
+  <meta name="description" content="从本地目录到 GitHub Pages：复制、校验、提交、推送，一个脚本跑完。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/powershell-release-pipeline.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="用 PowerShell 串起一条发布链路">
+  <meta property="og:description" content="从本地目录到 GitHub Pages：复制、校验、提交、推送，一个脚本跑完。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/powershell-release-pipeline.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "用 PowerShell 串起一条发布链路",
+    "description": "从本地目录到 GitHub Pages：复制、校验、提交、推送，一个脚本跑完。",
+    "datePublished": "2026-11-10",
+    "dateModified": "2026-11-10",
+    "inLanguage": "zh-CN",
+    "keywords": "PowerShell, 自动化",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/powershell-release-pipeline.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-11-10">2026-11-10</time> · 工程化 · 约 9 分钟</p>
+    <h1>用 PowerShell 串起一条发布链路</h1>
+    <p class="lede">从本地目录到 GitHub Pages：复制、校验、提交、推送，一个脚本跑完。</p>
+    <ul class="tags"><li>PowerShell</li><li>自动化</li></ul>
+
+    <article>
+      <h2>为什么要脚本</h2>
+      <p>手工发布的问题不是慢，是容易漏：忘了复制某个文件、忘了先看改动、提交信息随手写。脚本把顺序固定下来，每次都做同样的事。</p>
+
+      <h2>一条最小链路</h2>
+      <p>我的发布脚本只有四步：复制、校验、提交、推送。</p>
+      <pre><code>param([string]$Message = '更新站点')
+
+$src = 'E:\GitHub\homepage'
+$dst = 'E:\GitHub\flymaxdev.github.io'
+$pages = @('index.html', 'prototypes.html', 'blog.html', 'three.html')
+
+foreach ($p in $pages) {
+  Copy-Item -LiteralPath (Join-Path $src $p) -Destination (Join-Path $dst $p) -Force
+}
+
+git -C $dst status --short
+$answer = Read-Host '确认提交？(y/n)'
+if ($answer -ne 'y') { exit 1 }
+
+git -C $dst add -- $pages
+git -C $dst commit -m $Message
+git -C $dst push origin master</code></pre>
+      <p>关键是中间那一步 <code>git status</code> 加确认：脚本不会替你决定提交什么，它只是把该做的事做完，把决定权留给人。</p>
+
+      <h2>几个细节</h2>
+      <ul>
+        <li>用 <code>-LiteralPath</code> 而不是 <code>-Path</code>，避免路径里的方括号被当成通配符；</li>
+        <li><code>git add</code> 只加这次要发布的文件，不要 <code>add -A</code>，否则会把本地没写完的东西一起推上去；</li>
+        <li>失败就停：任何一步返回非零退出码，后面的步骤都不该继续。</li>
+      </ul>
+
+      <h2>脚本之外</h2>
+      <p>脚本不负责判断「这次该不该发」。改坏了就回滚，脚本帮不上忙；但它能保证每次发布的过程是一致的，这已经足够减少大部分事故。</p>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./vue3-composition-api-boundaries.html"><span>上一篇</span>Vue 3 组合式 API 的边界感</a>
+      <a class="next" href="./agent-as-colleague.html"><span>下一篇</span>把 Agent 当同事：任务拆解与交接</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>目录树：主题归档的另一种答案 · flymaxdev</title>
+  <meta name="description" content="用可折叠的目录承载成体系的内容，先看结构，再决定读哪一篇。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/directory-tree-archive.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="目录树：主题归档的另一种答案">
+  <meta property="og:description" content="用可折叠的目录承载成体系的内容，先看结构，再决定读哪一篇。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/directory-tree-archive.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "目录树：主题归档的另一种答案",
+    "description": "用可折叠的目录承载成体系的内容，先看结构，再决定读哪一篇。",
+    "datePublished": "2026-12-14",
+    "dateModified": "2026-12-14",
+    "inLanguage": "zh-CN",
+    "keywords": "知识管理, AI 工作流",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/directory-tree-archive.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-12-14">2026-12-14</time> · AI 协作 · 约 8 分钟</p>
+    <h1>目录树：主题归档的另一种答案</h1>
+    <p class="lede">用可折叠的目录承载成体系的内容，先看结构，再决定读哪一篇。</p>
+    <ul class="tags"><li>知识管理</li><li>AI 工作流</li></ul>
+
+    <article>
+      <h2>时间树解决不了的问题</h2>
+      <p>时间树擅长回答「最近写了什么」，但回答不了「这个主题下都有什么」。当成体系的笔记越来越多，读者需要的不是按时间倒序的列表，而是一张地图：先看到结构，再决定读哪一篇。</p>
+
+      <h2>目录树的结构从哪来</h2>
+      <p>目录树不一定要有真实的文件夹。扁平数据里只要有一个「分类」字段，就能按分类分组；分类下再按标签细分，就得到第二层。关键是要控制层数：两层足够，三层开始难用。</p>
+      <pre><code>const tree = new Map();
+posts.forEach((p) =&gt; {
+  if (!tree.has(p.category)) tree.set(p.category, new Map());
+  const byTag = tree.get(p.category);
+  const tag = (p.tags &amp;&amp; p.tags[0]) || '其他';
+  if (!byTag.has(tag)) byTag.set(tag, []);
+  byTag.get(tag).push(p);
+});</code></pre>
+
+      <h2>折叠的默认值</h2>
+      <p>默认全部展开会让页面很长，默认全部折叠又失去了「先看结构」的意义。折中做法是：展开第一层分类，第二层默认折叠，并且记住用户上次的折叠状态（放 localStorage 即可）。</p>
+
+      <h2>和 AI 协作的关系</h2>
+      <p>我整理笔记时会让 Agent 先读一遍所有标题和摘要，产出「这些内容可以归成哪几个主题」的候选清单，再由我确认分类名。分类名必须是我自己说的话，否则以后维护时会认不出来。结构可以由工具建议，命名得自己来。</p>
+
+      <h2>取舍</h2>
+      <p>目录树的代价是维护成本：每写一篇都要想清楚它属于哪个主题。时间树没有这个成本，但也没有结构。所以两者并存时，目录树只放「成体系」的内容，其余的交给时间树。</p>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./time-tree-blog.html"><span>上一篇</span>时间树：让博客的更新节奏一眼可见</a>
+      <a class="next" href="./threejs-3d-gallery.html"><span>下一篇</span>3D 展廊：把项目装进可旋转的盒子</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

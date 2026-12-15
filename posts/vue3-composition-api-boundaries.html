@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue 3 组合式 API 的边界感 · flymaxdev</title>
+  <meta name="description" content="什么时候抽 composable，什么时候老老实实写在组件里，以及为什么状态不该到处共享。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/vue3-composition-api-boundaries.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="Vue 3 组合式 API 的边界感">
+  <meta property="og:description" content="什么时候抽 composable，什么时候老老实实写在组件里，以及为什么状态不该到处共享。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/vue3-composition-api-boundaries.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Vue 3 组合式 API 的边界感",
+    "description": "什么时候抽 composable，什么时候老老实实写在组件里，以及为什么状态不该到处共享。",
+    "datePublished": "2026-11-28",
+    "dateModified": "2026-11-28",
+    "inLanguage": "zh-CN",
+    "keywords": "Vue, 状态管理",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/vue3-composition-api-boundaries.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-11-28">2026-11-28</time> · 前端工程 · 约 11 分钟</p>
+    <h1>Vue 3 组合式 API 的边界感</h1>
+    <p class="lede">什么时候抽 composable，什么时候老老实实写在组件里，以及为什么状态不该到处共享。</p>
+    <ul class="tags"><li>Vue</li><li>状态管理</li></ul>
+
+    <article>
+      <h2>什么时候该抽 composable</h2>
+      <p>我给自己定了三条判断，满足两条才抽：</p>
+      <ul>
+        <li>同一段逻辑在两个以上组件里出现过；</li>
+        <li>它有自己完整的生命周期（初始化、响应变化、清理）；</li>
+        <li>它能脱离组件单独测试。</li>
+      </ul>
+      <p>只满足「看起来可以复用」一条的，我留在组件里。提前抽出来的 composable 往往只有一个调用方，后面需求一变，它就成了一个到处传参数的中间层。</p>
+
+      <h2>状态不该到处共享</h2>
+      <p>最常见的坏味道是为了「方便」把一个 ref 提到模块作用域：</p>
+      <pre><code>// 看起来方便，实际谁都能改
+export const filters = ref({ keyword: '', stage: '' });</code></pre>
+      <p>问题不在于共享本身，而在于没有边界：谁改都行，出问题时无从查起。更稳的做法是把状态和修改它的方法放在一起，对外只暴露只读的派生值。</p>
+
+      <h2>组件里的逻辑长什么样</h2>
+      <p>留在组件里的逻辑通常是「把数据变成界面」的那部分：格式化、计算派生值、事件处理。这些代码和模板强绑定，抽出来反而要额外传一堆参数。</p>
+
+      <h2>一个反面案例</h2>
+      <p>我曾经把一个表格页的筛选、排序、分页全抽成一个 composable，结果组件里只剩模板。后来分页规则要改，才发现分页状态被两个地方各改了一次。抽离的边界应该按「谁负责这段状态」来划，而不是按「这段代码有多长」。</p>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./threejs-3d-gallery.html"><span>上一篇</span>3D 展廊：把项目装进可旋转的盒子</a>
+      <a class="next" href="./powershell-release-pipeline.html"><span>下一篇</span>用 PowerShell 串起一条发布链路</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>时间树：让博客的更新节奏一眼可见 · flymaxdev</title>
+  <meta name="description" content="按年、月、日三级组织条目，适合高频更新的笔记流，回溯时不用翻页。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/time-tree-blog.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="时间树：让博客的更新节奏一眼可见">
+  <meta property="og:description" content="按年、月、日三级组织条目，适合高频更新的笔记流，回溯时不用翻页。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/time-tree-blog.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "时间树：让博客的更新节奏一眼可见",
+    "description": "按年、月、日三级组织条目，适合高频更新的笔记流，回溯时不用翻页。",
+    "datePublished": "2026-12-14",
+    "dateModified": "2026-12-14",
+    "inLanguage": "zh-CN",
+    "keywords": "信息架构, 静态页面",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/time-tree-blog.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-12-14">2026-12-14</time> · 前端工程 · 约 6 分钟</p>
+    <h1>时间树：让博客的更新节奏一眼可见</h1>
+    <p class="lede">按年、月、日三级组织条目，适合高频更新的笔记流，回溯时不用翻页。</p>
+    <ul class="tags"><li>信息架构</li><li>静态页面</li></ul>
+
+    <article>
+      <h2>为什么是时间树</h2>
+      <p>博客列表最常见的两种做法是「倒序列表」和「分类归档」。倒序列表的问题在于，一旦更新频率变化，读者很难判断哪些是最近写的、哪些是旧文重发；分类归档的问题在于，分类是作者视角，读者往往并不知道该看哪个分类。</p>
+      <p>时间树把这两件事合成一个视图：按年、月、日三级分组，最新的在最上面，更新节奏直接变成了页面的形状。停更的月份会自然变矮，一眼就能看出「这个月只写了一篇」。</p>
+
+      <h2>三级分组怎么落地</h2>
+      <p>数据是扁平的数组，每条只有日期和标题。分组只需要一次遍历：</p>
+      <pre><code>const years = new Map();
+posts.forEach((p) =&gt; {
+  const y = p.date.slice(0, 4);
+  const m = p.date.slice(5, 7);
+  if (!years.has(y)) years.set(y, new Map());
+  const months = years.get(y);
+  if (!months.has(m)) months.set(m, []);
+  months.get(m).push(p);
+});</code></pre>
+      <p>用 Map 而不是对象，是为了保留插入顺序之外还能按 key 排序；年份和月份都用字符串保存，排序时统一转成数值比较，避免「10」排在「2」前面。</p>
+
+      <h2>稀疏月份怎么处理</h2>
+      <p>如果一个月只有一篇，把它和相邻月份合并会破坏节奏感；保留它，页面又会出现大量空白。我的做法是：只渲染有内容的层级，年份层可以折叠，月份默认展开。这样既不丢信息，也不会让页面被空月份撑长。</p>
+
+      <h2>什么时候不适合</h2>
+      <p>时间树适合「笔记流」——更新频繁、每篇独立、读者按时间回溯。如果内容是成体系的教程，读者更需要先看结构再选篇目，那就应该用目录树。</p>
+      <p>判断标准只有一个：读者是「想找最新的」，还是「想找某一类」。前者用时间树，后者用目录树。两个都放也行，但别让它们在同一个页面里抢位置。</p>
+    </article>
+
+    <nav class="pager">
+      <a class="next" href="./directory-tree-archive.html"><span>下一篇</span>目录树：主题归档的另一种答案</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

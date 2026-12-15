@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>把 Agent 当同事：任务拆解与交接 · flymaxdev</title>
+  <meta name="description" content="给清楚上下文、验收标准和边界，比给一段漂亮的需求描述更有效。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/agent-as-colleague.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="把 Agent 当同事：任务拆解与交接">
+  <meta property="og:description" content="给清楚上下文、验收标准和边界，比给一段漂亮的需求描述更有效。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/agent-as-colleague.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "把 Agent 当同事：任务拆解与交接",
+    "description": "给清楚上下文、验收标准和边界，比给一段漂亮的需求描述更有效。",
+    "datePublished": "2026-10-22",
+    "dateModified": "2026-10-22",
+    "inLanguage": "zh-CN",
+    "keywords": "AI 工作流, 协作",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/agent-as-colleague.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-10-22">2026-10-22</time> · AI 协作 · 约 7 分钟</p>
+    <h1>把 Agent 当同事：任务拆解与交接</h1>
+    <p class="lede">给清楚上下文、验收标准和边界，比给一段漂亮的需求描述更有效。</p>
+    <ul class="tags"><li>AI 工作流</li><li>协作</li></ul>
+
+    <article>
+      <h2>它不是搜索框</h2>
+      <p>把 Agent 当搜索框用，得到的答案往往很泛。把它当同事用，就要像交接工作一样给它三样东西：上下文、验收标准、边界。</p>
+
+      <h2>上下文要具体</h2>
+      <p>「帮我优化这个页面」几乎必然失败。换成「这个页面在 1440 宽度下右侧被裁切，卡片区用了三列网格，请改成自适应列数」，问题就变得可执行。具体到能复现，才算给够了上下文。</p>
+
+      <h2>验收标准要可检查</h2>
+      <p>「做得好看一点」无法验收，「三个主题下首屏标题不被裁切、窄屏单列、减弱动效时不播放入场动画」就可以验收。写得出验收标准，说明你自己也想清楚了。</p>
+
+      <h2>边界要写明</h2>
+      <p>哪些文件不能动、哪些旧内容不要迁移、哪些决定要留给人。把边界写清楚，比事后纠正省事得多。我习惯在任务描述末尾加一行「不要动 X，不要删 Y」。</p>
+
+      <h2>交接和验收</h2>
+      <p>拆任务的原则是：一个任务对应一个可独立验证的结果。做完先看它的验证方式，再看它的结论——如果它说「已验证」，最好自己也跑一遍；验证方式比结论更可信。</p>
+
+      <h2>出错时</h2>
+      <p>它会犯错，也会卡在同一个地方。连续两次无效就换方法：换工具、换角度，或者把任务拆得更小。硬耗着不改方法，通常是上下文给错了。</p>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./powershell-release-pipeline.html"><span>上一篇</span>用 PowerShell 串起一条发布链路</a>
+      <a class="next" href="./shader-gradient-basics.html"><span>下一篇</span>Shader 入门：从一条渐变色带开始</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

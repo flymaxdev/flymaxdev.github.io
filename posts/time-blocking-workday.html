@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工作日的时间块：给深度工作留位置 · flymaxdev</title>
+  <meta name="description" content="把会议挤到固定时段，剩下的时间才可能连续。记录三周后的真实感受。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/time-blocking-workday.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="工作日的时间块：给深度工作留位置">
+  <meta property="og:description" content="把会议挤到固定时段，剩下的时间才可能连续。记录三周后的真实感受。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/time-blocking-workday.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "工作日的时间块：给深度工作留位置",
+    "description": "把会议挤到固定时段，剩下的时间才可能连续。记录三周后的真实感受。",
+    "datePublished": "2026-03-12",
+    "dateModified": "2026-03-12",
+    "inLanguage": "zh-CN",
+    "keywords": "效率, 工作方式",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/time-blocking-workday.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-03-12">2026-03-12</time> · 随笔 · 约 6 分钟</p>
+    <h1>工作日的时间块：给深度工作留位置</h1>
+    <p class="lede">把会议挤到固定时段，剩下的时间才可能连续。记录三周后的真实感受。</p>
+    <ul class="tags"><li>效率</li><li>工作方式</li></ul>
+
+    <article>
+      <h2>问题不是忙，是碎</h2>
+      <p>一天开五个会，每个会之间留半小时，写代码的时间就变成了十分钟一段。深度工作需要连续的两小时，而碎片时间只能处理零碎的事。</p>
+
+      <h2>做法</h2>
+      <p>把会议尽量挤到固定时段：上午十点前和下午三点后不开会。剩下的时间分块，早上留一个两小时块给最难的任务，下午留一个块处理协作。</p>
+
+      <h2>三周后的真实感受</h2>
+      <p>第一周很不适应，总觉得「万一有人找我」。第二周开始发现，被打断的次数少了，但被打断时也更难回到状态。第三周才稳定下来：一天里至少有一段是完整的。</p>
+
+      <h2>没做到的</h2>
+      <p>临时会议还是会有，计划外的排查也还是会有。时间块不是保证，是让「连续的时间」出现的概率变高。如果哪天一块都没保住，就承认这天废了，第二天再来。</p>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./typescript-unit-test-minimum.html"><span>上一篇</span>TypeScript 单元测试的最小闭环</a>
+      <a class="next" href="./grid-rewrite-three-pages.html"><span>下一篇</span>用 Grid 重写三个老页面</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -440,18 +440,18 @@
   <script>
     // 数据入口：date 用 YYYY-MM-DD；url 为空显示「未发布」，不生成死链。
     const POSTS = [
-      { date: '2026-12-14', category: '前端工程', title: '时间树：让博客的更新节奏一眼可见', desc: '按年、月、日三级组织条目，适合高频更新的笔记流，回溯时不用翻页。', tags: ['信息架构', '静态页面'], read: 6, url: '' },
-      { date: '2026-12-14', category: 'AI 协作', title: '目录树：主题归档的另一种答案', desc: '用可折叠的目录承载成体系的内容，先看结构，再决定读哪一篇。', tags: ['知识管理', 'AI 工作流'], read: 8, url: '' },
-      { date: '2026-12-14', category: 'Three.js', title: '3D 展廊：把项目装进可旋转的盒子', desc: '作品卡承载 Demo、源码和模型类型，比纯文章列表更适合可视化项目。', tags: ['Three.js', '作品集'], read: 5, url: '' },
-      { date: '2026-11-28', category: '前端工程', title: 'Vue 3 组合式 API 的边界感', desc: '什么时候抽 composable，什么时候老老实实写在组件里，以及为什么状态不该到处共享。', tags: ['Vue', '状态管理'], read: 11, url: '' },
-      { date: '2026-11-10', category: '工程化', title: '用 PowerShell 串起一条发布链路', desc: '从本地目录到 GitHub Pages：复制、校验、提交、推送，一个脚本跑完。', tags: ['PowerShell', '自动化'], read: 9, url: '' },
-      { date: '2026-10-22', category: 'AI 协作', title: '把 Agent 当同事：任务拆解与交接', desc: '给清楚上下文、验收标准和边界，比给一段漂亮的需求描述更有效。', tags: ['AI 工作流', '协作'], read: 7, url: '' },
-      { date: '2026-09-18', category: 'Three.js', title: 'Shader 入门：从一条渐变色带开始', desc: '顶点与片元的分工，uv 的来历，以及为什么第一个 shader 总是渐变。', tags: ['GLSL', '图形学'], read: 14, url: '' },
-      { date: '2026-08-05', category: '前端工程', title: '列表页的三种形态与取舍', desc: '卡片、列表、看板各自适合什么数据密度，混用时要守住哪条视觉线索。', tags: ['交互设计', '信息架构'], read: 10, url: '' },
-      { date: '2026-06-20', category: '工程化', title: 'TypeScript 单元测试的最小闭环', desc: '一个能跑起来的配置、三条值得优先覆盖的用例，以及别过早追求覆盖率。', tags: ['TypeScript', '测试'], read: 12, url: '' },
-      { date: '2026-03-12', category: '随笔', title: '工作日的时间块：给深度工作留位置', desc: '把会议挤到固定时段，剩下的时间才可能连续。记录三周后的真实感受。', tags: ['效率', '工作方式'], read: 6, url: '' },
-      { date: '2025-11-16', category: '前端工程', title: '用 Grid 重写三个老页面', desc: '从 float 与绝对定位迁移到 Grid，记录三处最容易踩坑的地方：隐式轨道、min-content 和嵌套溢出。', tags: ['CSS', '布局'], read: 13, url: '' },
-      { date: '2025-08-03', category: '工程化', title: '第一次给开源项目提 PR', desc: '从读 CONTRIBUTING 到合并：分支命名、提交粒度、review 回复，以及被拒绝的那一次。', tags: ['开源', '协作'], read: 8, url: '' }
+      { date: '2026-12-14', category: '前端工程', title: '时间树：让博客的更新节奏一眼可见', desc: '按年、月、日三级组织条目，适合高频更新的笔记流，回溯时不用翻页。', tags: ['信息架构', '静态页面'], read: 6, url: './posts/time-tree-blog.html' },
+      { date: '2026-12-14', category: 'AI 协作', title: '目录树：主题归档的另一种答案', desc: '用可折叠的目录承载成体系的内容，先看结构，再决定读哪一篇。', tags: ['知识管理', 'AI 工作流'], read: 8, url: './posts/directory-tree-archive.html' },
+      { date: '2026-12-14', category: 'Three.js', title: '3D 展廊：把项目装进可旋转的盒子', desc: '作品卡承载 Demo、源码和模型类型，比纯文章列表更适合可视化项目。', tags: ['Three.js', '作品集'], read: 5, url: './posts/threejs-3d-gallery.html' },
+      { date: '2026-11-28', category: '前端工程', title: 'Vue 3 组合式 API 的边界感', desc: '什么时候抽 composable，什么时候老老实实写在组件里，以及为什么状态不该到处共享。', tags: ['Vue', '状态管理'], read: 11, url: './posts/vue3-composition-api-boundaries.html' },
+      { date: '2026-11-10', category: '工程化', title: '用 PowerShell 串起一条发布链路', desc: '从本地目录到 GitHub Pages：复制、校验、提交、推送，一个脚本跑完。', tags: ['PowerShell', '自动化'], read: 9, url: './posts/powershell-release-pipeline.html' },
+      { date: '2026-10-22', category: 'AI 协作', title: '把 Agent 当同事：任务拆解与交接', desc: '给清楚上下文、验收标准和边界，比给一段漂亮的需求描述更有效。', tags: ['AI 工作流', '协作'], read: 7, url: './posts/agent-as-colleague.html' },
+      { date: '2026-09-18', category: 'Three.js', title: 'Shader 入门：从一条渐变色带开始', desc: '顶点与片元的分工，uv 的来历，以及为什么第一个 shader 总是渐变。', tags: ['GLSL', '图形学'], read: 14, url: './posts/shader-gradient-basics.html' },
+      { date: '2026-08-05', category: '前端工程', title: '列表页的三种形态与取舍', desc: '卡片、列表、看板各自适合什么数据密度，混用时要守住哪条视觉线索。', tags: ['交互设计', '信息架构'], read: 10, url: './posts/list-page-patterns.html' },
+      { date: '2026-06-20', category: '工程化', title: 'TypeScript 单元测试的最小闭环', desc: '一个能跑起来的配置、三条值得优先覆盖的用例，以及别过早追求覆盖率。', tags: ['TypeScript', '测试'], read: 12, url: './posts/typescript-unit-test-minimum.html' },
+      { date: '2026-03-12', category: '随笔', title: '工作日的时间块：给深度工作留位置', desc: '把会议挤到固定时段，剩下的时间才可能连续。记录三周后的真实感受。', tags: ['效率', '工作方式'], read: 6, url: './posts/time-blocking-workday.html' },
+      { date: '2025-11-16', category: '前端工程', title: '用 Grid 重写三个老页面', desc: '从 float 与绝对定位迁移到 Grid，记录三处最容易踩坑的地方：隐式轨道、min-content 和嵌套溢出。', tags: ['CSS', '布局'], read: 13, url: './posts/grid-rewrite-three-pages.html' },
+      { date: '2025-08-03', category: '工程化', title: '第一次给开源项目提 PR', desc: '从读 CONTRIBUTING 到合并：分支命名、提交粒度、review 回复，以及被拒绝的那一次。', tags: ['开源', '协作'], read: 8, url: './posts/first-open-source-pr.html' }
     ];
 
     const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };

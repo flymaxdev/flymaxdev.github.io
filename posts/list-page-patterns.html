@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>列表页的三种形态与取舍 · flymaxdev</title>
+  <meta name="description" content="卡片、列表、看板各自适合什么数据密度，混用时要守住哪条视觉线索。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/list-page-patterns.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="列表页的三种形态与取舍">
+  <meta property="og:description" content="卡片、列表、看板各自适合什么数据密度，混用时要守住哪条视觉线索。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/list-page-patterns.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "列表页的三种形态与取舍",
+    "description": "卡片、列表、看板各自适合什么数据密度，混用时要守住哪条视觉线索。",
+    "datePublished": "2026-08-05",
+    "dateModified": "2026-08-05",
+    "inLanguage": "zh-CN",
+    "keywords": "交互设计, 信息架构",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/list-page-patterns.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-08-05">2026-08-05</time> · 前端工程 · 约 10 分钟</p>
+    <h1>列表页的三种形态与取舍</h1>
+    <p class="lede">卡片、列表、看板各自适合什么数据密度，混用时要守住哪条视觉线索。</p>
+    <ul class="tags"><li>交互设计</li><li>信息架构</li></ul>
+
+    <article>
+      <h2>三种形态各自适合什么</h2>
+      <p>卡片适合「每条内容需要被独立感知」的场景：作品、项目、商品。它的代价是信息密度低，一屏放不下几条。列表适合高密度、强调对比和排序的场景：日志、订单、表格。看板适合「状态流转」本身就是重点的场景：任务、线索、审批。</p>
+
+      <h2>数据密度决定形态</h2>
+      <p>一条内容要展示几个字段？两个以内用列表，三个以上用卡片。要不要按状态分组？要的话用看板。这个判断比「哪个好看」重要得多。</p>
+
+      <h2>混用时要守住的线索</h2>
+      <p>同一个页面里混用多种形态时，必须守住一条统一的视觉线索：同样的圆角、同样的边框强度、同样的标题字号。我把三种形态放在同一个站里时，靠的是同一套间距和同一套状态徽标，而不是让每种形态各自好看。</p>
+
+      <h2>筛选和搜索的位置</h2>
+      <p>工具栏固定在首屏下方：分类胶囊、搜索框、计数、清除筛选。搜索框按 <code>/</code> 聚焦，筛选变化时把分页重置回第一页——这两点很小，但几乎每个列表页都会忘。</p>
+
+      <h2>空态要分两种</h2>
+      <p>「没有数据」和「筛选后没有结果」是完全不同的状态：前者是空状态引导，后者应该给出「清除筛选」的出口。混成一种，用户会以为数据丢了。</p>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./shader-gradient-basics.html"><span>上一篇</span>Shader 入门：从一条渐变色带开始</a>
+      <a class="next" href="./typescript-unit-test-minimum.html"><span>下一篇</span>TypeScript 单元测试的最小闭环</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

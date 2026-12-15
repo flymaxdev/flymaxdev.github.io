@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第一次给开源项目提 PR · flymaxdev</title>
+  <meta name="description" content="从读 CONTRIBUTING 到合并：分支命名、提交粒度、review 回复，以及被拒绝的那一次。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/first-open-source-pr.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="第一次给开源项目提 PR">
+  <meta property="og:description" content="从读 CONTRIBUTING 到合并：分支命名、提交粒度、review 回复，以及被拒绝的那一次。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/first-open-source-pr.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "第一次给开源项目提 PR",
+    "description": "从读 CONTRIBUTING 到合并：分支命名、提交粒度、review 回复，以及被拒绝的那一次。",
+    "datePublished": "2025-08-03",
+    "dateModified": "2025-08-03",
+    "inLanguage": "zh-CN",
+    "keywords": "开源, 协作",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/first-open-source-pr.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2025-08-03">2025-08-03</time> · 工程化 · 约 8 分钟</p>
+    <h1>第一次给开源项目提 PR</h1>
+    <p class="lede">从读 CONTRIBUTING 到合并：分支命名、提交粒度、review 回复，以及被拒绝的那一次。</p>
+    <ul class="tags"><li>开源</li><li>协作</li></ul>
+
+    <article>
+      <h2>先读 CONTRIBUTING</h2>
+      <p>很多项目对分支命名、提交信息格式、测试命令有明确要求。先读一遍，比提交之后被要求改省事。</p>
+
+      <h2>分支和提交</h2>
+      <p>分支名用 <code>fix/简短描述</code>，从最新的 main 切出来。提交尽量小：一个提交只做一件事，message 写清楚「改了什么、为什么」。</p>
+
+      <h2>review 的时候</h2>
+      <p>回复要具体：说明你理解他的顾虑，以及你打算怎么改。不理解的地方直接问，不要猜。改完在回复里说明改动位置，方便对方复查。</p>
+
+      <h2>被拒绝的那一次</h2>
+      <p>有一次我提了一个「顺手优化」的 PR，被维护者拒绝了：这个改动和当前的方向不符，而且会让某个已有行为发生变化。那次之后我明白，PR 不是「我觉得这样更好」，而是「这个项目需要它」。</p>
+
+      <h2>值得记住的</h2>
+      <p>维护者的时间比你想象得紧。把问题描述、复现步骤、你的方案写清楚，是在替对方省时间，也是在提高被合并的概率。</p>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./grid-rewrite-three-pages.html"><span>上一篇</span>用 Grid 重写三个老页面</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

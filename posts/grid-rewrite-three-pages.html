@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用 Grid 重写三个老页面 · flymaxdev</title>
+  <meta name="description" content="从 float 与绝对定位迁移到 Grid，记录三处最容易踩坑的地方：隐式轨道、min-content 和嵌套溢出。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/grid-rewrite-three-pages.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="用 Grid 重写三个老页面">
+  <meta property="og:description" content="从 float 与绝对定位迁移到 Grid，记录三处最容易踩坑的地方：隐式轨道、min-content 和嵌套溢出。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/grid-rewrite-three-pages.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "用 Grid 重写三个老页面",
+    "description": "从 float 与绝对定位迁移到 Grid，记录三处最容易踩坑的地方：隐式轨道、min-content 和嵌套溢出。",
+    "datePublished": "2025-11-16",
+    "dateModified": "2025-11-16",
+    "inLanguage": "zh-CN",
+    "keywords": "CSS, 布局",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/grid-rewrite-three-pages.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2025-11-16">2025-11-16</time> · 前端工程 · 约 13 分钟</p>
+    <h1>用 Grid 重写三个老页面</h1>
+    <p class="lede">从 float 与绝对定位迁移到 Grid，记录三处最容易踩坑的地方：隐式轨道、min-content 和嵌套溢出。</p>
+    <ul class="tags"><li>CSS</li><li>布局</li></ul>
+
+    <article>
+      <h2>为什么要重写</h2>
+      <p>三个老页面都是 float 加绝对定位拼出来的：能看，但改不动。需求一变，某个元素的位置就要靠调一个谁也说不清来源的数值来维持。</p>
+
+      <h2>第一个坑：隐式轨道</h2>
+      <p>只写了 <code>grid-template-columns</code> 时，多出来的子元素会被放进自动生成的行里，行高由内容决定，看起来像「莫名其妙多了一行」。要么把行列都声明清楚，要么显式设置 <code>grid-auto-rows</code>。</p>
+
+      <h2>第二个坑：min-content</h2>
+      <p>网格列的默认尺寸是 <code>auto</code>，最小不会小于内容的 min-content。长英文单词或长 URL 会把列撑宽，页面出现横向滚动。给列设 <code>minmax(0, 1fr)</code>，再配合 <code>overflow-wrap: anywhere</code>，问题就没了。</p>
+
+      <h2>第三个坑：嵌套溢出</h2>
+      <p>外层网格的子项默认 <code>min-width: auto</code>，子元素里的宽内容会把整个网格撑破。把子项的 <code>min-width</code> 设成 0，或者给子项加 <code>overflow: hidden</code>，溢出就被限制在子项内部。</p>
+
+      <h2>重写后的变化</h2>
+      <p>三个页面加起来删掉了大约两百行定位相关的 CSS，响应式从三段媒体查询变成一段。改布局时再也不用对着坐标试。</p>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./time-blocking-workday.html"><span>上一篇</span>工作日的时间块：给深度工作留位置</a>
+      <a class="next" href="./first-open-source-pr.html"><span>下一篇</span>第一次给开源项目提 PR</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

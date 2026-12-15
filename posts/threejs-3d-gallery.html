@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D 展廊：把项目装进可旋转的盒子 · flymaxdev</title>
+  <meta name="description" content="作品卡承载 Demo、源码和模型类型，比纯文章列表更适合可视化项目。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/threejs-3d-gallery.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="3D 展廊：把项目装进可旋转的盒子">
+  <meta property="og:description" content="作品卡承载 Demo、源码和模型类型，比纯文章列表更适合可视化项目。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/threejs-3d-gallery.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "3D 展廊：把项目装进可旋转的盒子",
+    "description": "作品卡承载 Demo、源码和模型类型，比纯文章列表更适合可视化项目。",
+    "datePublished": "2026-12-14",
+    "dateModified": "2026-12-14",
+    "inLanguage": "zh-CN",
+    "keywords": "Three.js, 作品集",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/threejs-3d-gallery.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-12-14">2026-12-14</time> · Three.js · 约 5 分钟</p>
+    <h1>3D 展廊：把项目装进可旋转的盒子</h1>
+    <p class="lede">作品卡承载 Demo、源码和模型类型，比纯文章列表更适合可视化项目。</p>
+    <ul class="tags"><li>Three.js</li><li>作品集</li></ul>
+
+    <article>
+      <h2>为什么 3D 作品需要专门的列表页</h2>
+      <p>3D 项目的关键信息不是标题，而是「它能怎么交互」「跑起来多重」「降级到什么程度」。用文章列表展示这些，读者要点进去才知道；放在卡片上，一眼就能比较。</p>
+
+      <h2>一张卡片承载什么</h2>
+      <p>我的卡片固定放四样东西：可暂停的预览动画、三栏规格（渲染 / 交互 / 性能）、技术标签、两个按钮（在线体验、源码）。规格三栏是这张卡的核心，它让读者在点进去之前就知道这个 Demo 的复杂度。</p>
+
+      <h2>预览动画要能停</h2>
+      <p>多个 WebGL 画面同时跑，笔记本风扇会立刻响。所以预览必须可暂停，并且离屏时自动暂停：</p>
+      <pre><code>const io = new IntersectionObserver((entries) =&gt; {
+  entries.forEach((e) =&gt; {
+    if (e.isIntersecting) start(e.target);
+    else stop(e.target);
+  });
+}, { threshold: 0.1 });</code></pre>
+      <p>再叠一层：系统开了「减弱动效」就直接渲染一帧静态画面，不启动动画循环。</p>
+
+      <h2>详情抽屉放什么</h2>
+      <p>抽屉里放「用在哪」「实现要点」「性能与降级」三段。降级这一段最值得写清楚：WebGL 不可用时退化成什么、数据量太大时怎么聚合、帧率掉下来时先关什么。写清楚降级路径，比多放一张截图有用。</p>
+
+      <h2>链接不要留空</h2>
+      <p>卡片上的按钮如果指向一个还不存在的页面，就是死链。宁可渲染成「演示待接入」的禁用态，也不要给一个点了会 404 的地址。</p>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./directory-tree-archive.html"><span>上一篇</span>目录树：主题归档的另一种答案</a>
+      <a class="next" href="./vue3-composition-api-boundaries.html"><span>下一篇</span>Vue 3 组合式 API 的边界感</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>
