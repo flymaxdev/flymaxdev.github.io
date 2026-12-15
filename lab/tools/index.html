@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>效率工具页面 · flymaxdev</title>
+  <meta name="description" content="纯前端的小工具集合：JSON、Base64、URL 编码、时间戳与文本统计，数据不离开浏览器。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .tools-nav { display: grid; gap: 4px; position: sticky; top: 76px; }
+    .tool-btn {
+      text-align: left; border: 1px solid transparent; background: transparent; color: var(--sub);
+      border-radius: var(--r-md); padding: 9px 12px; font-size: 13.5px; cursor: pointer;
+      transition: all .16s var(--ease);
+    }
+    .tool-btn:hover { color: var(--text); background: var(--hover); }
+    .tool-btn[aria-current="true"] { color: var(--text); background: var(--hover); border-color: var(--line-strong); font-weight: 600; }
+    .tool-btn .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); margin-right: 8px; vertical-align: middle; }
+    .tool-btn[aria-current="true"] .dot { background: var(--accent); }
+    .io { display: grid; gap: 14px; }
+    .out {
+      margin: 0; max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-md);
+      padding: 12px 14px; font-family: var(--mono); font-size: 12.5px; line-height: 1.6;
+      white-space: pre-wrap; word-break: break-word; background: color-mix(in srgb, var(--bg) 55%, transparent);
+    }
+    .out:empty::before { content: "结果会显示在这里"; color: var(--faint); }
+    .out.is-error { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+    .metric { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
+    .metric dt { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
+    .metric dd { margin: 0; font-family: var(--mono); font-size: 20px; letter-spacing: -.02em; }
+    .toolbar-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .toolbar-line .spacer { flex: 1 1 auto; }
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; gap: 16px; }
+      .tools-nav { position: static; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+      .tools-nav::-webkit-scrollbar { display: none; }
+      .tool-btn { white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../prototypes.html">← 原型列表</a>
+      <span class="lab-title">效率工具页面</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / Tools</p>
+      <h1>效率工具页面</h1>
+      <p>日常开发里反复要用的小工具，收敛在一个页面里。全部在浏览器本地计算，不上传任何内容；上次用的工具会记住。</p>
+    </section>
+
+    <div class="layout">
+      <nav class="tools-nav" id="nav" aria-label="工具列表"></nav>
+      <section class="panel" id="panel" aria-live="polite"></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 效率工具页面</footer>
+
+  <script>
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+    }
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    const utf8 = (s) => new TextEncoder().encode(s);
+    const fromUtf8 = (bytes) => new TextDecoder().decode(bytes);
+
+    function b64encode(text) {
+      const bytes = utf8(text);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(bin);
+    }
+    function b64decode(text) {
+      const bin = atob(text.replace(/\s+/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return fromUtf8(bytes);
+    }
+    function pad(n) { return String(n).padStart(2, '0'); }    function fmtLocal(d) {
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+    function relative(d) {
+      const diff = (d.getTime() - Date.now()) / 1000;
+      const abs = Math.abs(diff);
+      const unit = [[31536000, '年'], [2592000, '个月'], [86400, '天'], [3600, '小时'], [60, '分钟'], [1, '秒']];
+      for (const [sec, label] of unit) {
+        if (abs >= sec) {
+          const n = Math.round(diff / sec);
+          return n === 0 ? '刚刚' : (n > 0 ? `${n} ${label}后` : `${Math.abs(n)} ${label}前`);
+        }
+      }
+      return '刚刚';
+    }
+
+    // 只用来定位 JSON 的第一个语法错误位置；合法性判断仍然交给 JSON.parse。
+    function jsonErrorPos(text) {
+      let i = 0;
+      const stack = [];
+      const fail = (msg) => { const e = new Error(msg); e.pos = i; throw e; };
+      const ws = () => { while (i < text.length && /\s/.test(text[i])) i++; };
+      function parseString() {
+        i++;
+        while (i < text.length) {
+          const c = text[i];
+          if (c === '\\') { i += 2; continue; }
+          if (c === '"') { i++; return; }
+          if (c === '\n') fail('字符串不能直接换行');
+          i++;
+        }
+        fail('字符串没有结束');
+      }
+      function parseNumber() {
+        const m = /^-?\d+(\.\d+)?([eE][+-]?\d+)?/.exec(text.slice(i));
+        if (!m) fail('数字格式不对');
+        i += m[0].length;
+      }
+      function parseValue() {
+        ws();
+        if (i >= text.length) fail('内容不完整');
+        const c = text[i];
+        if (c === '{') { i++; stack.push('}'); parseObject(); return; }
+        if (c === '[') { i++; stack.push(']'); parseArray(); return; }
+        if (c === '"') { parseString(); return; }
+        if (c === '-' || (c >= '0' && c <= '9')) { parseNumber(); return; }
+        if (text.startsWith('true', i)) { i += 4; return; }
+        if (text.startsWith('false', i)) { i += 5; return; }
+        if (text.startsWith('null', i)) { i += 4; return; }
+        fail('这里应该是一个值');
+      }
+      function parseObject() {
+        ws();
+        if (text[i] === '}') { i++; stack.pop(); return; }
+        for (;;) {
+          ws();
+          if (text[i] !== '"') fail('对象的键必须是字符串');
+          parseString();
+          ws();
+          if (text[i] !== ':') fail('键后面缺少冒号');
+          i++;
+          parseValue();
+          ws();
+          if (text[i] === ',') { i++; continue; }
+          if (text[i] === '}') { i++; stack.pop(); return; }
+          fail('对象里缺少逗号或右括号');
+        }
+      }
+      function parseArray() {
+        ws();
+        if (text[i] === ']') { i++; stack.pop(); return; }
+        for (;;) {
+          parseValue();
+          ws();
+          if (text[i] === ',') { i++; continue; }
+          if (text[i] === ']') { i++; stack.pop(); return; }
+          fail('数组里缺少逗号或右括号');
+        }
+      }
+      try {
+        parseValue();
+        ws();
+        if (i < text.length) fail('内容后面还有多余字符');
+        if (stack.length) fail('括号没有闭合');
+        return null;
+      } catch (e) {
+        return { pos: typeof e.pos === 'number' ? e.pos : i, msg: e.message };
+      }
+    }
+
+    const TOOLS = [
+      {
+        id: 'json', name: 'JSON', desc: '格式化、压缩与校验，出错时会指出行列位置。',
+        placeholder: '粘贴 JSON 文本',
+        sample: '{\n  "name": "flymaxdev",\n  "tags": ["frontend", "three.js"],\n  "stats": { "posts": 12, "years": 2 }\n}',
+        actions: [['格式化', 'format'], ['压缩', 'minify'], ['校验', 'check'], ['示例', 'sample']],
+        run(input, action) {
+          if (action === 'sample') return { input: this.sample };
+          if (!input.trim()) return { err: '先输入或粘贴 JSON。' };
+          try {
+            const data = JSON.parse(input);
+            if (action === 'check') {
+              const type = Array.isArray(data) ? `数组（${data.length} 项）` : typeof data === 'object' && data ? `对象（${Object.keys(data).length} 个键）` : typeof data;
+              return { out: `JSON 合法：${type}` };
+            }
+            return { out: action === 'minify' ? JSON.stringify(data) : JSON.stringify(data, null, 2) };
+          } catch (e) {
+            const msg = String(e.message || e);
+            const found = jsonErrorPos(input);
+            if (found) {
+              const before = input.slice(0, found.pos);
+              const line = before.split('\n').length;
+              const col = found.pos - before.lastIndexOf('\n');
+              return { err: `第 ${line} 行第 ${col} 列：${found.msg}` };
+            }
+            const m = msg.match(/position (\d+)/);
+            if (m) {
+              const pos = Number(m[1]);
+              const before = input.slice(0, pos);
+              const line = before.split('\n').length;
+              const col = pos - before.lastIndexOf('\n');
+              return { err: `第 ${line} 行第 ${col} 列：${msg}` };
+            }
+            return { err: msg };
+          }
+        }
+      },
+      {
+        id: 'base64', name: 'Base64', desc: '按 UTF-8 编解码，中文不会乱码。',
+        placeholder: '输入要编码的文本，或要解码的 Base64',
+        sample: '代码就是生命',
+        actions: [['编码', 'encode'], ['解码', 'decode'], ['示例', 'sample']],
+        run(input, action) {
+          if (action === 'sample') return { input: this.sample };
+          if (!input) return { err: '先输入内容。' };
+          try {
+            return { out: action === 'encode' ? b64encode(input) : b64decode(input) };
+          } catch (e) {
+            return { err: action === 'decode' ? '不是合法的 Base64 文本。' : String(e.message || e) };
+          }
+        }
+      },
+      {
+        id: 'url', name: 'URL 编码', desc: 'encodeURIComponent 与 decodeURIComponent。',
+        placeholder: '输入要编码或解码的文本',
+        sample: 'https://flymaxdev.github.io/?q=原型 & 3D',
+        actions: [['编码', 'encode'], ['解码', 'decode'], ['示例', 'sample']],
+        run(input, action) {
+          if (action === 'sample') return { input: this.sample };
+          if (!input) return { err: '先输入内容。' };
+          try {
+            return { out: action === 'encode' ? encodeURIComponent(input) : decodeURIComponent(input) };
+          } catch (e) {
+            return { err: '不是合法的百分号编码文本。' };
+          }
+        }
+      },
+      {
+        id: 'time', name: '时间戳', desc: '自动识别秒与毫秒，支持双向转换。',
+        placeholder: '输入时间戳（秒或毫秒），或日期字符串',
+        sample: String(Math.floor(Date.now() / 1000)),
+        actions: [['转为日期', 'toDate'], ['转为时间戳', 'toStamp'], ['现在', 'now'], ['示例', 'sample']],
+        run(input, action) {
+          if (action === 'sample') return { input: this.sample };
+          if (action === 'now') {
+            const now = new Date();
+            return { input: String(now.getTime()), out: `当前时间戳\n秒：${Math.floor(now.getTime() / 1000)}\n毫秒：${now.getTime()}\n本地：${fmtLocal(now)}\nUTC：${now.toISOString()}` };
+          }
+          const raw = input.trim();
+          if (!raw) return { err: '先输入时间戳或日期字符串。' };
+          if (action === 'toDate') {
+            const num = Number(raw);
+            if (!Number.isFinite(num)) return { err: '时间戳需要是数字。' };
+            const ms = Math.abs(num) < 1e11 ? num * 1000 : num;
+            const d = new Date(ms);
+            if (Number.isNaN(d.getTime())) return { err: '超出可表示的时间范围。' };
+            return { out: `本地：${fmtLocal(d)}\nUTC：${d.toISOString()}\n相对：${relative(d)}\n识别为：${Math.abs(num) < 1e11 ? '秒' : '毫秒'}` };
+          }
+          const d = new Date(raw);
+          if (Number.isNaN(d.getTime())) return { err: '无法解析这个日期字符串。' };
+          return { out: `秒：${Math.floor(d.getTime() / 1000)}\n毫秒：${d.getTime()}\n本地：${fmtLocal(d)}` };
+        }
+      },
+      {
+        id: 'count', name: '文本统计', desc: '字符、词、行数与 UTF-8 字节数，输入即更新。',
+        placeholder: '粘贴或输入文本',
+        sample: '写过的字，长成一棵树。\nFrontend is a craft.',
+        actions: [['示例', 'sample'], ['清空', 'clear']],
+        live: true,
+        run(input, action) {
+          if (action === 'sample') return { input: this.sample };
+          if (action === 'clear') return { input: '', metrics: null };
+          const chars = Array.from(input).length;
+          const noSpace = Array.from(input.replace(/\s/g, '')).length;
+          const lines = input ? input.split(/\r\n|\r|\n/).length : 0;
+          const cjk = (input.match(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g) || []).length;
+          const latin = (input.replace(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g, ' ').match(/[A-Za-z0-9_\-']+/g) || []).length;
+          const bytes = utf8(input).length;
+          return { metrics: [['字符', chars], ['不含空白', noSpace], ['行', lines], ['词', cjk + latin], ['UTF-8 字节', bytes]] };
+        }
+      }
+    ];
+
+    const nav = document.getElementById('nav');
+    const panel = document.getElementById('panel');
+    let current = null;
+
+    function renderNav() {
+      nav.innerHTML = TOOLS.map((t) => `
+        <button class="tool-btn" type="button" data-tool="${t.id}" aria-current="${t.id === current.id}">
+          <span class="dot"></span>${esc(t.name)}
+        </button>
+      `).join('');
+    }
+
+    function renderPanel() {
+      const t = current;
+      panel.innerHTML = `
+        <h2>${esc(t.name)}</h2>
+        <p class="hint">${esc(t.desc)}</p>
+        <div class="io">
+          <div>
+            <label for="input">输入</label>
+            <textarea id="input" placeholder="${esc(t.placeholder)}" spellcheck="false"></textarea>
+          </div>
+          <div class="toolbar-line">
+            <div class="btn-row">
+              ${t.actions.map(([label, action]) => `<button class="btn${action === t.actions[0][1] ? ' primary' : ''}" type="button" data-action="${action}">${esc(label)}</button>`).join('')}
+            </div>
+            <span class="spacer"></span>
+            <button class="btn" type="button" data-action="swap">结果 → 输入</button>
+            <button class="btn" type="button" data-action="copy">复制结果</button>
+            <span class="note"><span class="kbd">/</span> 聚焦输入 · <span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> 执行</span>
+          </div>
+          <div id="metricsBox"></div>
+          <div>
+            <label for="out">结果</label>
+            <pre class="out" id="out" tabindex="0"></pre>
+          </div>
+        </div>
+      `;
+      const input = document.getElementById('input');
+      if (t.live) input.addEventListener('input', () => run('live'));
+      input.focus();
+    }
+
+    function run(action) {
+      const t = current;
+      const input = document.getElementById('input');
+      const out = document.getElementById('out');
+      const box = document.getElementById('metricsBox');
+      if (action === 'swap') {
+        const text = out.textContent;
+        if (!text || out.classList.contains('is-error')) return;
+        input.value = text;
+        out.textContent = '';
+        if (t.live) run('live');
+        return;
+      }
+      if (action === 'copy') {
+        const text = out.textContent;
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            out.textContent = text;
+            const btn = panel.querySelector('[data-action="copy"]');
+            const old = btn.textContent;
+            btn.textContent = '已复制';
+            setTimeout(() => { btn.textContent = old; }, 1200);
+          }).catch(() => {});
+        }
+        return;
+      }
+      const result = t.run(input.value, action) || {};
+      if (typeof result.input === 'string') input.value = result.input;
+      if (result.metrics) {
+        box.innerHTML = `<dl class="metrics">${result.metrics.map(([k, v]) => `<div class="metric"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+      } else if (result.metrics === null) {
+        box.innerHTML = '';
+      }
+      if (result.err) {
+        out.textContent = result.err;
+        out.classList.add('is-error');
+      } else if (typeof result.out === 'string') {
+        out.textContent = result.out;
+        out.classList.remove('is-error');
+      } else if (!result.metrics && typeof result.input !== 'string') {
+        out.textContent = '';
+        out.classList.remove('is-error');
+      }
+    }
+
+    function select(id) {
+      current = TOOLS.find((t) => t.id === id) || TOOLS[0];
+      try { localStorage.setItem('labTools:last', current.id); } catch (e) {}
+      renderNav();
+      renderPanel();
+    }
+
+    nav.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tool]');
+      if (btn) select(btn.dataset.tool);
+    });
+    panel.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (btn) run(btn.dataset.action);
+    });
+    document.addEventListener('keydown', (e) => {
+      const input = document.getElementById('input');
+      if (e.key === '/' && document.activeElement !== input) {
+        e.preventDefault();
+        input.focus();
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        run(current.actions[0][1]);
+      }
+    });
+
+    let last = null;
+    try { last = localStorage.getItem('labTools:last'); } catch (e) {}
+    select(last);
+  </script>
+</body>
+</html>

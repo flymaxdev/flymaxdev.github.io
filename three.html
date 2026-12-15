@@ -438,21 +438,21 @@
     // 数据入口：preview 可选 cube / sphere / lattice / ring；demo / repo 为空时显示「待接入」，不生成假链接。
     const WORKS = [
       {
-        title: '模型查看器', category: 'Three.js', preview: 'cube', year: '2026', status: '示例',
+        title: '模型查看器', category: 'Three.js', preview: 'cube', year: '2026', status: '已上线',
         desc: '支持模型加载、轨道控制、材质切换与自适应取景的 Web 3D 查看器。',
         tags: ['Three.js', 'GLTF', 'OrbitControls'],
-        render: 'WebGL2', input: '轨道控制 / 触摸', perf: '目标 60fps',
-        demo: '', repo: '',
+        render: 'WebGL2', input: '轨道控制 / 触摸', perf: '按需渲染',
+        demo: './lab/viewer/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/viewer',
         scene: '在页面里直接看模型，而不是先下载再打开查看器软件。',
         impl: '用 GLTFLoader 加载模型，OrbitControls 负责旋转缩放，切换材质时只替换材质对象，不重建几何体。',
-        degrade: '模型加载中显示进度条；加载失败时退回静态截图，并给出重试入口。'
+        degrade: '载入中显示遮罩；文件解析失败时保留当前模型并给出提示；WebGL 不可用时显示文字说明。'
       },
       {
-        title: '粒子交互场景', category: 'WebGL', preview: 'sphere', year: '2026', status: '示例',
+        title: '粒子交互场景', category: 'WebGL', preview: 'sphere', year: '2026', status: '已上线',
         desc: '由粒子、着色器和指针交互构成的动态视觉场景，关注帧率与移动端降级。',
         tags: ['Points', 'GLSL', '性能优化'],
         render: '着色器', input: '指针 / 触摸', perf: '按帧率自适应',
-        demo: '', repo: '',
+        demo: './lab/particles/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/particles',
         scene: '用作首屏或活动页的氛围背景，需要跟着指针有反应。',
         impl: '粒子位置与颜色在着色器里算，CPU 只更新少量 uniform，避免每帧遍历全部粒子。',
         degrade: '检测到帧率下降时自动减少粒子数量；系统开启减弱动效时改为静态。'

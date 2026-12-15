@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>表格与筛选器 · flymaxdev</title>
+  <meta name="description" content="多条件筛选、排序、分页与详情抽屉的表格方案，区分「无数据」和「无结果」两种空态。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .filters { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 12px; font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+    .meta-line .spacer { flex: 1 1 auto; }
+    .link-btn { border: 0; background: transparent; color: var(--accent); cursor: pointer; font-family: var(--mono); font-size: 11.5px; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+    .table-wrap { border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+    .scroll-x { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 13.5px; }
+    thead th {
+      position: sticky; top: 0; background: color-mix(in srgb, var(--bg) 92%, transparent);
+      border-bottom: 1px solid var(--line-strong); text-align: left; font-weight: 500;
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint);
+      padding: 0; white-space: nowrap;
+    }
+    thead th .sort {
+      display: flex; align-items: center; gap: 6px; width: 100%; padding: 11px 14px;
+      border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer;
+    }
+    thead th .sort:hover { color: var(--text); }
+    thead th .sort .arrow { opacity: .35; }
+    thead th[aria-sort="ascending"] .sort, thead th[aria-sort="descending"] .sort { color: var(--accent); }
+    thead th[aria-sort="ascending"] .arrow, thead th[aria-sort="descending"] .arrow { opacity: 1; }
+    tbody tr { border-bottom: 1px solid var(--line); cursor: pointer; transition: background-color .12s var(--ease); }
+    tbody tr:last-child { border-bottom: 0; }
+    tbody tr:hover { background: var(--hover); }
+    td { padding: 12px 14px; vertical-align: middle; }
+    td.num { font-family: var(--mono); text-align: right; }
+    td.muted { color: var(--sub); }
+    .name { font-weight: 600; }
+    .sub { display: block; color: var(--faint); font-size: 12px; }
+    .pill {
+      display: inline-block; font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--line-strong);
+      border-radius: 999px; padding: 1px 9px; color: var(--sub); white-space: nowrap;
+    }
+    .pill.is-won { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+    .pill.is-lost { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+    .pager { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+    .pager .info { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+    .pager .spacer { flex: 1 1 auto; }
+    .empty { display: none; border: 1px dashed var(--line-strong); border-radius: var(--r-lg); padding: 56px 24px; text-align: center; color: var(--sub); }
+    .empty.show { display: block; }
+    .empty strong { display: block; margin-bottom: 8px; color: var(--text); font-size: 16px; }
+    .empty .btn { margin-top: 16px; }
+
+    /* 详情抽屉 */
+    .scrim { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .22s var(--ease); }
+    .scrim.is-open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(460px, 100vw);
+      background: var(--bg); border-left: 1px solid var(--line); display: flex; flex-direction: column;
+      transform: translateX(100%); visibility: hidden;
+      transition: transform .26s var(--ease), visibility 0s linear .26s;
+    }
+    .drawer.is-open { transform: none; visibility: visible; transition: transform .26s var(--ease), visibility 0s; }
+    .drawer-head { display: flex; align-items: flex-start; gap: 12px; padding: 22px 24px 18px; border-bottom: 1px solid var(--line); }
+    .drawer-head h2 { margin: 0 0 6px; font-family: var(--font-head); font-size: 20px; line-height: 1.35; }
+    .drawer-close { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--sub); cursor: pointer; font-size: 16px; line-height: 1; }
+    .drawer-close:hover { color: var(--accent); border-color: var(--accent); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 22px 24px 28px; }
+    .dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px 14px; font-size: 13.5px; margin: 0 0 22px; }
+    .dl dt { color: var(--faint); font-family: var(--mono); font-size: 11.5px; padding-top: 2px; }
+    .dl dd { margin: 0; }
+    .drawer-body h3 { margin: 0 0 8px; font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); }
+    .drawer-body p { margin: 0; color: var(--sub); font-size: 14px; }
+
+    @media (max-width: 720px) {
+      .filters { grid-template-columns: 1fr; }
+      .drawer { width: 100vw; }
+      .drawer-head { padding: 18px 16px 14px; }
+      .drawer-body { padding: 18px 16px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../prototypes.html">← 原型列表</a>
+      <span class="lab-title">表格与筛选器</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / Table</p>
+      <h1>表格与筛选器</h1>
+      <p>数据密集页面最常被吐槽的三件事：筛选不好用、空态没提示、分页会丢条件。这里把筛选状态收敛成一个对象，筛选一变就回到第一页，空态区分「没有数据」和「没有结果」。</p>
+    </section>
+
+    <section class="panel">
+      <div class="filters">
+        <div>
+          <label for="kw">关键词</label>
+          <input type="search" id="kw" placeholder="公司、联系人或城市">
+        </div>
+        <div>
+          <label for="stage">阶段</label>
+          <select id="stage"></select>
+        </div>
+        <div>
+          <label for="owner">负责人</label>
+          <select id="owner"></select>
+        </div>
+      </div>
+
+      <div class="meta-line">
+        <span id="count">0 条</span>
+        <span id="summary"></span>
+        <span class="spacer"></span>
+        <button class="link-btn" id="clear" type="button" hidden>清除筛选</button>
+      </div>
+
+      <div class="table-wrap" id="tableWrap">
+        <div class="scroll-x">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" id="th-name" aria-sort="none"><button class="sort" type="button" data-sort="name">客户 <span class="arrow">↕</span></button></th>
+                <th scope="col">联系人</th>
+                <th scope="col">负责人</th>
+                <th scope="col">阶段</th>
+                <th scope="col" id="th-amount" aria-sort="none"><button class="sort" type="button" data-sort="amount">金额 <span class="arrow">↕</span></button></th>
+                <th scope="col" id="th-updated" aria-sort="descending"><button class="sort" type="button" data-sort="updated">最近更新 <span class="arrow">↕</span></button></th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="empty" id="empty">
+        <strong>没有符合条件的客户</strong>
+        <span>当前筛选组合下没有结果，可以放宽条件再试。</span>
+        <br>
+        <button class="btn" type="button" id="emptyReset">重置筛选</button>
+      </div>
+
+      <div class="pager" id="pager">
+        <span class="info" id="pageInfo"></span>
+        <span class="spacer"></span>
+        <button class="btn" type="button" id="prev">上一页</button>
+        <button class="btn" type="button" id="next">下一页</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 表格与筛选器</footer>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-head">
+      <div style="flex:1;min-width:0">
+        <h2 id="drawerTitle">客户</h2>
+        <span class="pill" id="drawerStage"></span>
+      </div>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭详情">×</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script>
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+    }
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+
+    // ---------- 固定种子的示例数据 ----------
+    const CITIES = ['天津', '北京', '上海', '深圳', '杭州', '成都', '广州', '南京', '武汉', '西安'];
+    const NAMES = ['云帆科技', '星图数据', '青禾医疗', '远景物流', '智联软件', '橙子传媒', '蓝鲸网络', '明德教育', '和风设计', '极光互动', '海豚智造', '木子信息'];
+    const CONTACTS = ['张伟', '李娜', '王强', '刘洋', '陈静', '赵磊', '孙倩', '周杰', '吴敏', '郑浩'];
+    const OWNERS = ['Max', 'Lin', 'Zhou', 'Wu'];
+    const STAGES = ['潜在', '跟进中', '已签约', '流失'];
+    const NOTES = [
+      '已发方案，等对方内部评审。',
+      '需求明确，下周安排演示。',
+      '价格敏感，需要拆分模块报价。',
+      '对接人换了一次，重新讲了一遍价值。',
+      '合同走流程中，预计月底签。',
+      '暂时搁置，明年预算出来再联系。'
+    ];
+
+    let seed = 20261215;
+    function rand() {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    }
+    function pick(list) { return list[Math.floor(rand() * list.length)]; }
+
+    const ROWS = [];
+    for (let i = 0; i < 48; i++) {
+      const city = pick(CITIES);
+      const month = 10 + Math.floor(rand() * 3);
+      const day = 1 + Math.floor(rand() * 28);
+      ROWS.push({
+        id: i + 1,
+        name: `${city}${pick(NAMES)}`,
+        city,
+        contact: pick(CONTACTS),
+        owner: pick(OWNERS),
+        stage: pick(STAGES),
+        amount: Math.round((5000 + rand() * 495000) / 1000) * 1000,
+        updated: `2026-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+        note: pick(NOTES)
+      });
+    }
+
+    // ---------- 状态 ----------
+    const PAGE_SIZE = 10;
+    const state = { keyword: '', stage: '全部', owner: '全部', sort: 'updated', dir: 'desc', page: 1, openId: null };
+
+    const els = {
+      kw: document.getElementById('kw'),
+      stage: document.getElementById('stage'),
+      owner: document.getElementById('owner'),
+      count: document.getElementById('count'),
+      summary: document.getElementById('summary'),
+      clear: document.getElementById('clear'),
+      tbody: document.getElementById('tbody'),
+      tableWrap: document.getElementById('tableWrap'),
+      empty: document.getElementById('empty'),
+      pager: document.getElementById('pager'),
+      pageInfo: document.getElementById('pageInfo'),
+      prev: document.getElementById('prev'),
+      next: document.getElementById('next'),
+      scrim: document.getElementById('scrim'),
+      drawer: document.getElementById('drawer')
+    };
+
+    function fillSelect(select, values) {
+      select.innerHTML = values.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    }
+    fillSelect(els.stage, ['全部', ...STAGES]);
+    fillSelect(els.owner, ['全部', ...OWNERS]);
+
+    function filtered() {
+      const kw = state.keyword.trim().toLowerCase();
+      const list = ROWS.filter((r) => {
+        if (state.stage !== '全部' && r.stage !== state.stage) return false;
+        if (state.owner !== '全部' && r.owner !== state.owner) return false;
+        if (!kw) return true;
+        return [r.name, r.contact, r.city, r.owner].join(' ').toLowerCase().includes(kw);
+      });
+      const dir = state.dir === 'asc' ? 1 : -1;
+      return list.sort((a, b) => {
+        if (state.sort === 'amount') return (a.amount - b.amount) * dir;
+        if (state.sort === 'name') return a.name.localeCompare(b.name, 'zh-Hans-CN') * dir;
+        return a.updated.localeCompare(b.updated) * dir;
+      });
+    }
+
+    function money(n) { return '¥' + n.toLocaleString('zh-CN'); }
+
+    function render() {
+      const list = filtered();
+      const hasFilter = Boolean(state.keyword.trim()) || state.stage !== '全部' || state.owner !== '全部';
+      const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (state.page > totalPages) state.page = totalPages;
+      const start = (state.page - 1) * PAGE_SIZE;
+      const page = list.slice(start, start + PAGE_SIZE);
+
+      els.count.textContent = hasFilter ? `${list.length} / ${ROWS.length} 条` : `${list.length} 条`;
+      const parts = [];
+      if (state.keyword.trim()) parts.push(`关键词「${state.keyword.trim()}」`);
+      if (state.stage !== '全部') parts.push(`阶段 ${state.stage}`);
+      if (state.owner !== '全部') parts.push(`负责人 ${state.owner}`);
+      els.summary.textContent = parts.join(' · ');
+      els.clear.hidden = !hasFilter;
+
+      els.empty.classList.toggle('show', list.length === 0);
+      els.tableWrap.hidden = list.length === 0;
+      els.pager.hidden = list.length === 0;
+
+      els.tbody.innerHTML = page.map((r) => {
+        const cls = r.stage === '已签约' ? ' is-won' : r.stage === '流失' ? ' is-lost' : '';
+        return `
+          <tr data-id="${r.id}" tabindex="0">
+            <td><span class="name">${esc(r.name)}</span><span class="sub">${esc(r.city)} · #${r.id}</span></td>
+            <td class="muted">${esc(r.contact)}</td>
+            <td class="muted">${esc(r.owner)}</td>
+            <td><span class="pill${cls}">${esc(r.stage)}</span></td>
+            <td class="num">${money(r.amount)}</td>
+            <td class="num muted">${esc(r.updated)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      els.pageInfo.textContent = list.length
+        ? `第 ${start + 1}–${Math.min(start + PAGE_SIZE, list.length)} 条 · 第 ${state.page} / ${totalPages} 页`
+        : '';
+      els.prev.disabled = state.page <= 1;
+      els.next.disabled = state.page >= totalPages;
+
+      document.getElementById('th-name').setAttribute('aria-sort', state.sort === 'name' ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+      document.getElementById('th-amount').setAttribute('aria-sort', state.sort === 'amount' ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+      document.getElementById('th-updated').setAttribute('aria-sort', state.sort === 'updated' ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+    }
+
+    function onFilterChange() {
+      state.page = 1;
+      render();
+    }
+
+    // ---------- 详情抽屉 ----------
+    let lastFocus = null;
+    function openDrawer(id) {
+      const row = ROWS.find((r) => r.id === id);
+      if (!row) return;
+      state.openId = id;
+      lastFocus = document.activeElement;
+      document.getElementById('drawerTitle').textContent = row.name;
+      const pill = document.getElementById('drawerStage');
+      pill.textContent = row.stage;
+      pill.className = 'pill' + (row.stage === '已签约' ? ' is-won' : row.stage === '流失' ? ' is-lost' : '');
+      document.getElementById('drawerBody').innerHTML = `
+        <dl class="dl">
+          <dt>编号</dt><dd>#${row.id}</dd>
+          <dt>城市</dt><dd>${esc(row.city)}</dd>
+          <dt>联系人</dt><dd>${esc(row.contact)}</dd>
+          <dt>负责人</dt><dd>${esc(row.owner)}</dd>
+          <dt>金额</dt><dd>${money(row.amount)}</dd>
+          <dt>最近更新</dt><dd>${esc(row.updated)}</dd>
+        </dl>
+        <h3>跟进备注</h3>
+        <p>${esc(row.note)}</p>
+      `;
+      els.scrim.classList.add('is-open');
+      els.drawer.classList.add('is-open');
+      els.drawer.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('is-locked');
+      setTimeout(() => document.getElementById('drawerClose').focus(), 0);
+    }
+    function closeDrawer() {
+      if (state.openId === null) return;
+      state.openId = null;
+      els.scrim.classList.remove('is-open');
+      els.drawer.classList.remove('is-open');
+      els.drawer.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-locked');
+      if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    }
+
+    // ---------- 事件 ----------
+    let timer;
+    els.kw.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { state.keyword = els.kw.value; onFilterChange(); }, 120);
+    });
+    els.stage.addEventListener('change', () => { state.stage = els.stage.value; onFilterChange(); });
+    els.owner.addEventListener('change', () => { state.owner = els.owner.value; onFilterChange(); });
+
+    document.querySelectorAll('[data-sort]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.sort;
+        if (state.sort === key) state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+        else { state.sort = key; state.dir = key === 'name' ? 'asc' : 'desc'; }
+        state.page = 1;
+        render();
+      });
+    });
+
+    function resetFilters() {
+      state.keyword = ''; state.stage = '全部'; state.owner = '全部'; state.page = 1;
+      els.kw.value = ''; els.stage.value = '全部'; els.owner.value = '全部';
+      render();
+    }
+    els.clear.addEventListener('click', resetFilters);
+    document.getElementById('emptyReset').addEventListener('click', resetFilters);
+
+    els.prev.addEventListener('click', () => { if (state.page > 1) { state.page--; render(); } });
+    els.next.addEventListener('click', () => { state.page++; render(); });
+
+    els.tbody.addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-id]');
+      if (tr) openDrawer(Number(tr.dataset.id));
+    });
+    els.tbody.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const tr = e.target.closest('tr[data-id]');
+      if (!tr) return;
+      e.preventDefault();
+      openDrawer(Number(tr.dataset.id));
+    });
+    document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+    els.scrim.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+      if (e.key === '/' && document.activeElement !== els.kw && state.openId === null) { e.preventDefault(); els.kw.focus(); }
+    });
+
+    render();
+  </script>
+</body>
+</html>

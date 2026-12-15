@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>交互实验 · flymaxdev</title>
+  <meta name="description" content="磁吸、拖拽排序、弹簧与滚动进度四个前端动效实验，附参数与减弱动效降级。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .stack { display: grid; gap: 20px; }
+    .demo {
+      position: relative; border: 1px solid var(--line); border-radius: var(--r-md); padding: 24px;
+      background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 24px 24px; overflow: hidden;
+    }
+    .params {
+      margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px;
+      font-family: var(--mono); font-size: 11.5px; color: var(--faint);
+    }
+    .params b { color: var(--text); font-weight: 500; }
+    .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); cursor: pointer; }
+    .switch input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    /* 磁吸按钮 */
+    .magnet-area { height: 150px; display: grid; place-items: center; }
+    .magnet {
+      border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+      border-radius: 999px; padding: 12px 26px; font-size: 14px; font-weight: 600; cursor: pointer;
+      will-change: transform; touch-action: none;
+    }
+
+    /* 拖拽排序 */
+    .sortable { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .sortable .item {
+      display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: var(--r-md);
+      background: color-mix(in srgb, var(--bg) 70%, transparent); padding: 11px 14px; font-size: 13.5px;
+      cursor: grab; touch-action: none; user-select: none; will-change: transform;
+    }
+    .sortable .item .grip { font-family: var(--mono); color: var(--faint); }
+    .sortable .item.is-dragging { cursor: grabbing; border-color: var(--accent); box-shadow: var(--shadow); z-index: 2; position: relative; }
+    .sortable .item .pos { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--faint); }
+
+    /* 弹簧卡片 */
+    .spring-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+    .spring-card {
+      width: 150px; height: 96px; border: 1px solid var(--line-strong); border-radius: var(--r-md);
+      display: grid; place-items: center; font-family: var(--mono); font-size: 12px; color: var(--sub);
+      background: color-mix(in srgb, var(--bg) 70%, transparent); cursor: pointer; will-change: transform;
+      touch-action: none; user-select: none;
+    }
+    .sliders { display: grid; gap: 10px; min-width: 220px; flex: 1 1 220px; }
+    .slider { display: grid; grid-template-columns: 76px minmax(0, 1fr) 52px; gap: 10px; align-items: center; font-size: 12.5px; color: var(--sub); }
+    .slider input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .slider output { font-family: var(--mono); font-size: 12px; color: var(--text); text-align: right; }
+
+    /* 滚动进度 */
+    .bars { display: grid; gap: 10px; margin-bottom: 14px; }
+    .bar-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--faint); }
+    .bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0); }
+    .bar.is-width i { transform: none; width: 0; }
+    .scroller { height: 180px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; font-size: 13px; color: var(--sub); }
+    .scroller p { margin: 0 0 12px; }
+    .reduced-note { display: none; margin: 0 0 16px; }
+    .reduced-note.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../prototypes.html">← 原型列表</a>
+      <span class="lab-title">交互实验</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / Motion</p>
+      <h1>交互实验</h1>
+      <p>动效方案很难靠想象评估，所以这里每个实验都能直接上手。参数写在卡片下方；开启「模拟减弱动效」可以看到降级后的样子。</p>
+      <p style="margin-top:14px">
+        <label class="switch" for="reduced"><input type="checkbox" id="reduced"> 模拟减弱动效</label>
+      </p>
+      <p class="note reduced-note" id="reducedNote">已关闭弹簧与磁吸位移：状态直接切换，不再做过渡。</p>
+    </section>
+
+    <div class="stack">
+      <section class="panel">
+        <h2>磁吸按钮</h2>
+        <p class="hint">指针靠近时按钮被「吸」过去，松开后用弹簧回到原位。位移量取指针偏移的 0.35 倍，限制在 28px 内。</p>
+        <div class="demo magnet-area" id="magnetArea">
+          <button class="magnet" id="magnet" type="button">靠近我试试</button>
+        </div>
+        <p class="params"><span>刚度 <b>170</b></span><span>阻尼 <b>16</b></span><span>最大位移 <b>28px</b></span><span>吸引系数 <b>0.35</b></span></p>
+      </section>
+
+      <section class="panel">
+        <h2>拖拽排序</h2>
+        <p class="hint">用 Pointer Events 实现，鼠标和触摸走同一套逻辑；拖动时其余条目让位，松手后落位。键盘可用 <span class="kbd">Alt</span>+<span class="kbd">↑</span>/<span class="kbd">↓</span> 移动。</p>
+        <div class="demo">
+          <ul class="sortable" id="sortable" aria-label="可拖拽排序的列表"></ul>
+          <p class="note" id="sortStatus" role="status" style="margin:12px 0 0"></p>
+        </div>
+        <p class="params"><span>让位过渡 <b>180ms</b></span><span>缓动 <b>cubic-bezier(.22,.61,.36,1)</b></span><span>命中方式 <b>按位移取整</b></span></p>
+      </section>
+
+      <section class="panel">
+        <h2>弹簧卡片</h2>
+        <p class="hint">按住卡片放大，松开弹回。拖动滑块感受刚度和阻尼的差别：刚度越大越快，阻尼越小抖得越久。</p>
+        <div class="demo">
+          <div class="spring-row">
+            <div class="spring-card" id="springCard" role="button" tabindex="0" aria-label="按住放大，松开弹回">按住我</div>
+            <div class="sliders">
+              <div class="slider"><label for="stiff">刚度</label><input type="range" id="stiff" min="60" max="420" step="10" value="180"><output id="stiffOut">180</output></div>
+              <div class="slider"><label for="damp">阻尼</label><input type="range" id="damp" min="4" max="40" step="1" value="12"><output id="dampOut">12</output></div>
+            </div>
+          </div>
+        </div>
+        <p class="params"><span>质量 <b>1</b></span><span>积分 <b>半隐式欧拉 · 1/120s</b></span><span>当前缩放 <b id="scaleOut">1.00</b></span></p>
+      </section>
+
+      <section class="panel">
+        <h2>滚动进度</h2>
+        <p class="hint">同一个 rAF 里更新两条进度条：一条改 transform，一条改 width。前者只触发合成，后者会触发布局，滚动时差别最明显。</p>
+        <div class="demo">
+          <div class="bars">
+            <div class="bar-row"><span>transform</span><div class="bar"><i id="barT"></i></div></div>
+            <div class="bar-row"><span>width</span><div class="bar is-width"><i id="barW"></i></div></div>
+          </div>
+          <div class="scroller" id="scroller" tabindex="0" aria-label="可滚动区域">
+            <p>滚动这个区域，上面的两条进度条会跟着走。</p>
+            <p>进度条本身不参与布局：transform 版本只改合成层，width 版本每帧都要重新计算布局。</p>
+            <p>列表很长时，width 版本的掉帧会更明显；在低端设备上尤其如此。</p>
+            <p>所以滚动驱动的动画优先用 transform 和 opacity。</p>
+            <p>如果必须在滚动事件里读布局属性，记得先读后写，避免强制同步布局。</p>
+            <p>这里用 requestAnimationFrame 把读和写合并到同一帧。</p>
+            <p>滚动结束后不再有写操作，循环自然停止。</p>
+            <p>到底了。</p>
+          </div>
+        </div>
+        <p class="params"><span>更新方式 <b>rAF 合并读写</b></span><span>写属性 <b>transform / width</b></span><span>滚动进度 <b id="progOut">0%</b></span></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 交互实验</footer>
+
+  <script>
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+    }
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    // ---------- 减弱动效 ----------
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reducedBox = document.getElementById('reduced');
+    const reducedNote = document.getElementById('reducedNote');
+    let reduced = media.matches;
+    function syncReduced() {
+      reducedBox.checked = reduced;
+      reducedNote.classList.toggle('show', reduced);
+      document.documentElement.classList.toggle('is-reduced', reduced);
+    }
+    reducedBox.addEventListener('change', () => { reduced = reducedBox.checked; syncReduced(); });
+    media.addEventListener('change', (e) => { reduced = e.matches; syncReduced(); });
+    syncReduced();
+
+    // ---------- 弹簧 + 共享 rAF ----------
+    class Spring {
+      constructor(value, stiffness, damping) {
+        this.x = value; this.v = 0; this.target = value;
+        this.k = stiffness; this.c = damping;
+      }
+      step(dt) {
+        const a = -this.k * (this.x - this.target) - this.c * this.v;
+        this.v += a * dt;
+        this.x += this.v * dt;
+      }
+      get settled() { return Math.abs(this.x - this.target) < 0.0005 && Math.abs(this.v) < 0.0005; }
+    }
+
+    const tasks = new Set();
+    let rafId = 0;
+    let lastTime = 0;
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+      lastTime = now;
+      const steps = Math.max(1, Math.round(dt / (1 / 120)));
+      const h = dt / steps;
+      tasks.forEach((task) => {
+        for (let i = 0; i < steps; i++) task.spring.step(h);
+        task.apply(task.spring.x);
+        if (task.spring.settled) { task.spring.x = task.spring.target; task.apply(task.spring.x); tasks.delete(task); }
+      });
+      if (tasks.size) { rafId = requestAnimationFrame(loop); } else { rafId = 0; }
+    }
+    function drive(spring, apply) {
+      if (reduced) { spring.x = spring.target; spring.v = 0; apply(spring.x); return; }
+      const existing = [...tasks].find((t) => t.spring === spring);
+      if (existing) { existing.apply = apply; } else { tasks.add({ spring, apply }); }
+      if (!rafId) { lastTime = performance.now(); rafId = requestAnimationFrame(loop); }
+    }
+
+    // ---------- 1. 磁吸按钮 ----------
+    (function () {
+      const area = document.getElementById('magnetArea');
+      const btn = document.getElementById('magnet');
+      const sx = new Spring(0, 170, 16);
+      const sy = new Spring(0, 170, 16);
+      const applyX = (v) => { btn.style.transform = `translate3d(${v.toFixed(2)}px, ${sy.x.toFixed(2)}px, 0)`; };
+      const applyY = (v) => { btn.style.transform = `translate3d(${sx.x.toFixed(2)}px, ${v.toFixed(2)}px, 0)`; };
+      const LIMIT = 28;
+      const PULL = 0.35;
+      area.addEventListener('pointermove', (e) => {
+        if (reduced) return;
+        const r = btn.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        sx.target = Math.max(-LIMIT, Math.min(LIMIT, dx * PULL));
+        sy.target = Math.max(-LIMIT, Math.min(LIMIT, dy * PULL));
+        drive(sx, applyX);
+        drive(sy, applyY);
+      });
+      area.addEventListener('pointerleave', () => {
+        sx.target = 0; sy.target = 0;
+        drive(sx, applyX); drive(sy, applyY);
+      });
+    })();
+
+    // ---------- 2. 拖拽排序 ----------
+    (function () {
+      const list = document.getElementById('sortable');
+      const status = document.getElementById('sortStatus');
+      const labels = ['需求梳理', '交互稿', '视觉稿', '前端实现', '联调与验收'];
+      const GAP = 8;
+      let items = [];
+
+      function paint() {
+        list.innerHTML = labels.map((label, i) => `
+          <li class="item" tabindex="0" data-label="${label}">
+            <span class="grip">≡</span><span>${label}</span><span class="pos">${String(i + 1).padStart(2, '0')}</span>
+          </li>
+        `).join('');
+        items = Array.from(list.children);
+      }
+      paint();
+
+      let drag = null;
+      list.addEventListener('pointerdown', (e) => {
+        const item = e.target.closest('.item');
+        if (!item) return;
+        drag = { item, idx: items.indexOf(item), startY: e.clientY, target: items.indexOf(item) };
+        try { item.setPointerCapture(e.pointerId); } catch (err) {}
+        item.classList.add('is-dragging');
+        items.forEach((el) => { if (el !== item) el.style.transition = 'transform .18s cubic-bezier(.22,.61,.36,1)'; });
+        e.preventDefault();
+      });
+      list.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const offset = e.clientY - drag.startY;
+        const h = drag.item.offsetHeight + GAP;
+        const shift = Math.round(offset / h);
+        const target = Math.max(0, Math.min(items.length - 1, drag.idx + shift));
+        drag.target = target;
+        drag.item.style.transform = `translate3d(0, ${offset}px, 0)`;
+        items.forEach((el, i) => {
+          if (el === drag.item) return;
+          let dy = 0;
+          if (drag.idx < target && i > drag.idx && i <= target) dy = -h;
+          else if (drag.idx > target && i < drag.idx && i >= target) dy = h;
+          el.style.transform = dy ? `translate3d(0, ${dy}px, 0)` : '';
+        });
+      });
+      function finish() {
+        if (!drag) return;
+        const { item, target, idx } = drag;
+        item.classList.remove('is-dragging');
+        items.forEach((el) => { el.style.transform = ''; el.style.transition = ''; });
+        if (target !== idx) {
+          const ref = items[target];
+          if (target > idx) list.insertBefore(item, ref.nextSibling); else list.insertBefore(item, ref);
+          items = Array.from(list.children);
+          items.forEach((el, i) => { el.querySelector('.pos').textContent = String(i + 1).padStart(2, '0'); });
+          status.textContent = `「${item.dataset.label}」已移动到第 ${target + 1} 位`;
+        }
+        drag = null;
+      }
+      list.addEventListener('pointerup', finish);
+      list.addEventListener('pointercancel', finish);
+
+      list.addEventListener('keydown', (e) => {
+        if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+        const item = e.target.closest('.item');
+        if (!item) return;
+        e.preventDefault();
+        const idx = items.indexOf(item);
+        const target = e.key === 'ArrowUp' ? idx - 1 : idx + 1;
+        if (target < 0 || target >= items.length) return;
+        const ref = items[target];
+        if (target > idx) list.insertBefore(item, ref.nextSibling); else list.insertBefore(item, ref);
+        items = Array.from(list.children);
+        items.forEach((el, i) => { el.querySelector('.pos').textContent = String(i + 1).padStart(2, '0'); });
+        item.focus();
+        status.textContent = `「${item.dataset.label}」已移动到第 ${target + 1} 位`;
+      });
+    })();
+
+    // ---------- 3. 弹簧卡片 ----------
+    (function () {
+      const card = document.getElementById('springCard');
+      const stiff = document.getElementById('stiff');
+      const damp = document.getElementById('damp');
+      const scaleOut = document.getElementById('scaleOut');
+      const spring = new Spring(1, 180, 12);
+      const apply = (v) => {
+        card.style.transform = `scale(${v.toFixed(4)})`;
+        scaleOut.textContent = v.toFixed(2);
+      };
+      function sync() {
+        spring.k = Number(stiff.value);
+        spring.c = Number(damp.value);
+        document.getElementById('stiffOut').textContent = stiff.value;
+        document.getElementById('dampOut').textContent = damp.value;
+      }
+      stiff.addEventListener('input', sync);
+      damp.addEventListener('input', sync);
+      sync();
+      const press = () => { spring.target = 1.12; drive(spring, apply); };
+      const release = () => { spring.target = 1; drive(spring, apply); };
+      card.addEventListener('pointerdown', (e) => { try { card.setPointerCapture(e.pointerId); } catch (err) {} press(); });
+      card.addEventListener('pointerup', release);
+      card.addEventListener('pointercancel', release);
+      card.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } });
+      card.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') release(); });
+    })();
+
+    // ---------- 4. 滚动进度 ----------
+    (function () {
+      const scroller = document.getElementById('scroller');
+      const barT = document.getElementById('barT');
+      const barW = document.getElementById('barW');
+      const progOut = document.getElementById('progOut');
+      let ticking = false;
+      function update() {
+        ticking = false;
+        const max = scroller.scrollHeight - scroller.clientHeight;
+        const p = max > 0 ? Math.min(1, Math.max(0, scroller.scrollTop / max)) : 0;
+        barT.style.transform = `scaleX(${p.toFixed(4)})`;
+        barW.style.width = `${(p * 100).toFixed(2)}%`;
+        progOut.textContent = `${Math.round(p * 100)}%`;
+      }
+      scroller.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      }, { passive: true });
+      update();
+    })();
+  </script>
+</body>
+</html>

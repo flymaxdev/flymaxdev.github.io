@@ -383,40 +383,40 @@
     // 数据入口：demo / repo 为空时显示「待接入」，不生成假链接。problem / approach / result 用于详情抽屉。
     const PROJECTS = [
       {
-        title: 'CRM 后台原型（Mock 数据）', category: '中后台', glyph: 'CRM', year: '2026', status: '本地运行',
+        title: 'CRM 后台原型（Mock 数据）', category: '中后台', glyph: 'CRM', year: '2026', status: '已上线',
         description: '带高保真 Mock 数据的销售管理后台，覆盖工作台、客户管理、商机看板和跟进任务四个模块。',
         tags: ['Vue 3', 'Vite', 'TypeScript', 'Element Plus'],
-        demo: '', repo: '',
+        demo: './lab/crm/', repo: '',
         problem: '想先验证 CRM 类中后台的信息架构和交互密度，不想一上来就搭后端和数据库。',
         approach: '用 Vue 3 + Vite + TS + Element Plus，数据集中在 src/mock/crm.ts，组件里直接操作数组来模拟新增、筛选和看板拖拽。',
-        result: '四个页面可直接运行和构建；新增与拖拽只保存在内存，刷新恢复初始数据，后续可平滑替换成真实接口。'
+        result: '四个页面可直接在线体验；新增与拖拽只保存在内存，刷新恢复初始数据，后续可平滑替换成真实接口。'
       },
       {
-        title: '效率工具页面', category: '工具', glyph: 'TOOL', year: '2026', status: '示例',
+        title: '效率工具页面', category: '工具', glyph: 'TOOL', year: '2026', status: '已上线',
         description: '面向日常开发流程的单页工具集合，强调本地数据、快捷键和零后端依赖。',
-        tags: ['TypeScript', 'LocalStorage'],
-        demo: '', repo: '',
+        tags: ['JavaScript', 'LocalStorage'],
+        demo: './lab/tools/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/tools',
         problem: '开发中反复要用的小工具散落在各处，每次都要重新搜。',
         approach: '把格式化、转换、编码这类工具收敛到一个页面，状态存 LocalStorage，全部快捷键可达。',
-        result: '示例结构：工具切换不刷新页面，输入即时出结果，窄屏单列可用。'
+        result: 'JSON、Base64、URL 编码、时间戳和文本统计五个工具切换不刷新页面；JSON 报错会定位到行列，窄屏单列可用。'
       },
       {
-        title: '交互实验', category: '实验', glyph: 'MOTION', year: '2026', status: '示例',
+        title: '交互实验', category: '实验', glyph: 'MOTION', year: '2026', status: '已上线',
         description: '动画、拖拽、手势与可视化交互的试验场，用来沉淀可复用的前端动效模式。',
         tags: ['CSS', 'Pointer Events'],
-        demo: '', repo: '',
+        demo: './lab/motion/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/motion',
         problem: '动效方案很难靠想象评估，必须能上手试。',
         approach: '每个实验是一个独立小场景，统一记录触发条件、时长、缓动和降级方式。',
-        result: '示例结构：支持拖拽与指针事件，遵循 prefers-reduced-motion 自动关闭动效。'
+        result: '磁吸按钮、拖拽排序、弹簧卡片和滚动进度四个实验；拖拽可用 Alt+↑/↓ 键盘替代，并提供减弱动效开关。'
       },
       {
-        title: '表格与筛选器', category: '中后台', glyph: 'TABLE', year: '2025', status: '示例',
+        title: '表格与筛选器', category: '中后台', glyph: 'TABLE', year: '2026', status: '已上线',
         description: '多条件筛选、分页、排序和空态的表格方案，解决数据密集页面的可用性问题。',
-        tags: ['Vue', '表格', '可访问性'],
-        demo: '', repo: '',
+        tags: ['JavaScript', '表格', '可访问性'],
+        demo: './lab/table/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/table',
         problem: '列表页最常被吐槽的是筛选不好用、空态没提示、分页会丢条件。',
         approach: '把筛选状态收敛成一个对象，筛选变化时重置页码，空态区分「无数据」和「无结果」。',
-        result: '示例结构：筛选、分页、详情抽屉三处状态互不打架。'
+        result: '48 条固定种子数据；筛选、排序、分页、详情抽屉和空态重置互不打架。'
       },
       {
         title: '图表卡片', category: '数据可视化', glyph: 'CHART', year: '2025', status: '示例',

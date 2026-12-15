@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>粒子交互场景 · flymaxdev</title>
+  <meta name="description" content="Three.js 粒子场景：着色器位移、指针排斥、帧率自适应降级与减弱动效静态降级。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../vendor/three/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    .stage {
+      position: relative; height: 460px; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 66%),
+        var(--bg-soft);
+    }
+    .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+    .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; pointer-events: none; }
+    .stats {
+      margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--sub); text-align: right;
+      background: color-mix(in srgb, var(--bg) 72%, transparent); border: 1px solid var(--line);
+      border-radius: var(--r-md); padding: 6px 10px; line-height: 1.5;
+    }
+    .stats b { color: var(--text); font-weight: 500; }
+    .fallback { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; color: var(--sub); font-size: 14px; }
+    .fallback.show { display: grid; }
+    .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 20px; margin-top: 16px; }
+    .slider { display: grid; grid-template-columns: 78px minmax(0, 1fr) 62px; gap: 10px; align-items: center; font-size: 12.5px; color: var(--sub); }
+    .slider input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .slider output { font-family: var(--mono); font-size: 12px; color: var(--text); text-align: right; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+    .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); cursor: pointer; }
+    .switch input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .readout { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
+    .readout div { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
+    .readout dt { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
+    .readout dd { margin: 0; font-family: var(--mono); font-size: 15px; }
+    .note-strong { color: var(--text); }
+    @media (max-width: 720px) { .stage { height: 320px; } }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../three.html">← 3D 展廊</a>
+      <span class="lab-title">粒子交互场景</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / WebGL</p>
+      <h1>粒子交互场景</h1>
+      <p>粒子的位置和颜色都在着色器里算，CPU 每帧只更新几个 uniform。指针靠近时会把粒子推开；帧率掉下来会自动减少粒子数量，系统开启减弱动效时只画一帧静态画面。</p>
+    </section>
+
+    <section class="panel">
+      <div class="stage" id="stage">
+        <canvas id="canvas" role="img" aria-label="粒子场景预览"></canvas>
+        <div class="hud">
+          <div class="stats">
+            <div>粒子 <b id="statCount">0</b></div>
+            <div>帧率 <b id="statFps">–</b></div>
+            <div>绘制调用 <b id="statCalls">0</b></div>
+          </div>
+        </div>
+        <div class="fallback" id="fallback">当前环境无法创建 WebGL 上下文，粒子场景不可用。</div>
+      </div>
+
+      <div class="sliders">
+        <div class="slider"><label for="max">数量上限</label><input type="range" id="max" min="5000" max="60000" step="5000" value="60000"><output id="maxOut">60000</output></div>
+        <div class="slider"><label for="radius">排斥半径</label><input type="range" id="radius" min="0.3" max="2.5" step="0.1" value="1.2"><output id="radiusOut">1.2</output></div>
+        <div class="slider"><label for="strength">排斥强度</label><input type="range" id="strength" min="0" max="1.5" step="0.05" value="0.6"><output id="strengthOut">0.60</output></div>
+      </div>
+
+      <div class="controls">
+        <label class="switch" for="adapt"><input type="checkbox" id="adapt" checked> 帧率自适应</label>
+        <label class="switch" for="spin"><input type="checkbox" id="spin" checked> 缓慢旋转</label>
+        <button class="btn" type="button" id="pause">暂停</button>
+      </div>
+
+      <dl class="readout">
+        <div><dt>当前粒子</dt><dd id="roCount">0</dd></div>
+        <div><dt>上限</dt><dd id="roMax">60000</dd></div>
+        <div><dt>渲染方式</dt><dd>Points + GLSL</dd></div>
+        <div><dt>降级策略</dt><dd id="roDegrade">帧率自适应</dd></div>
+      </dl>
+
+      <p class="note" id="note" style="margin:14px 0 0">提示：把指针移到预览区域里试试；离开区域后排斥效果会消失。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 粒子交互场景</footer>
+
+  <script>
+    setTimeout(function () {
+      if (window.__particlesReady) return;
+      var box = document.getElementById('fallback');
+      box.textContent = '3D 模块没有加载成功：请检查 three.js 资源路径或网络后刷新页面。';
+      box.classList.add('show');
+    }, 6000);
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      if (typeof window.syncParticleColor === 'function') window.syncParticleColor();
+    }
+
+    const stage = document.getElementById('stage');
+    const canvas = document.getElementById('canvas');
+    const fallback = document.getElementById('fallback');
+    const note = document.getElementById('note');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch (e) {
+      fallback.classList.add('show');
+    }
+
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+      camera.position.set(0, 1.6, 6.2);
+      camera.lookAt(0, 0, 0);
+
+      // ---------- 粒子几何 ----------
+      const MAX = 60000;
+      const positions = new Float32Array(MAX * 3);
+      const scales = new Float32Array(MAX);
+      let seed = 20261215;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+      for (let i = 0; i < MAX; i++) {
+        const r = Math.pow(rand(), 0.62) * 3.4;
+        const theta = rand() * Math.PI * 2;
+        const thickness = (rand() - 0.5) * 1.0 * (1 - r / 4.2);
+        positions[i * 3] = Math.cos(theta) * r;
+        positions[i * 3 + 1] = thickness;
+        positions[i * 3 + 2] = Math.sin(theta) * r;
+        scales[i] = 0.5 + rand() * 1.3;
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
+
+      const uniforms = {
+        uTime: { value: 0 },
+        uPointer: { value: new THREE.Vector3(999, 999, 999) },
+        uRadius: { value: 1.2 },
+        uStrength: { value: 0.6 },
+        uSize: { value: 26 },
+        uPixelRatio: { value: renderer.getPixelRatio() },
+        uColor: { value: new THREE.Color('#d4ff4f') }
+      };
+
+      const material = new THREE.ShaderMaterial({
+        uniforms,
+        transparent: true,
+        depthWrite: false,
+        vertexShader: `
+          uniform float uTime;
+          uniform vec3 uPointer;
+          uniform float uRadius;
+          uniform float uStrength;
+          uniform float uSize;
+          uniform float uPixelRatio;
+          attribute float aScale;
+          varying float vAlpha;
+          void main() {
+            vec3 p = position;
+            p.y += sin(uTime * 0.6 + position.x * 1.3) * 0.06;
+            p.x += cos(uTime * 0.5 + position.z * 1.1) * 0.05;
+            vec3 toP = p - uPointer;
+            float d = length(toP);
+            float push = smoothstep(uRadius, 0.0, d);
+            p += normalize(toP + vec3(0.0001)) * push * uStrength;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = uSize * aScale * uPixelRatio / max(0.1, -mv.z);
+            vAlpha = 0.32 + 0.5 * push + 0.18 * aScale;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          varying float vAlpha;
+          void main() {
+            vec2 c = gl_PointCoord - 0.5;
+            float r = length(c);
+            if (r > 0.5) discard;
+            float a = smoothstep(0.5, 0.05, r) * vAlpha;
+            gl_FragColor = vec4(uColor, a);
+          }
+        `
+      });
+
+      const points = new THREE.Points(geometry, material);
+      scene.add(points);
+
+      function accentColor() {
+        const v = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+        return new THREE.Color(v || '#d4ff4f');
+      }
+      window.syncParticleColor = () => {
+        uniforms.uColor.value = accentColor();
+        touch();
+      };
+
+      // ---------- 状态 ----------
+      const state = {
+        max: MAX,
+        count: reduced ? 20000 : MAX,
+        adapt: !reduced,
+        spin: !reduced,
+        paused: false,
+        visible: true,
+        dirty: true
+      };
+
+      function renderNow() {
+        renderer.render(scene, camera);
+        document.getElementById('statCalls').textContent = renderer.info.render.calls;
+      }
+      // 减弱动效时不跑循环，参数变化后立即重画一帧。
+      function touch() {
+        state.dirty = true;
+        if (reduced) renderNow();
+      }
+
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const plane = new THREE.Plane();
+      const worldPoint = new THREE.Vector3();
+      const farAway = new THREE.Vector3(999, 999, 999);
+
+      function setPointerFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        const normal = camera.getWorldDirection(new THREE.Vector3());
+        plane.setFromNormalAndCoplanarPoint(normal, new THREE.Vector3(0, 0, 0));
+        raycaster.setFromCamera(pointer, camera);
+        if (raycaster.ray.intersectPlane(plane, worldPoint)) {
+          uniforms.uPointer.value.copy(points.worldToLocal(worldPoint.clone()));
+        }
+        touch();
+      }
+
+      canvas.addEventListener('pointermove', setPointerFromEvent);
+      canvas.addEventListener('pointerdown', setPointerFromEvent);
+      canvas.addEventListener('pointerleave', () => { uniforms.uPointer.value.copy(farAway); touch(); });
+
+      // ---------- 控件 ----------
+      const maxBox = document.getElementById('max');
+      const radiusBox = document.getElementById('radius');
+      const strengthBox = document.getElementById('strength');
+      const adaptBox = document.getElementById('adapt');
+      const spinBox = document.getElementById('spin');
+      const pauseBtn = document.getElementById('pause');
+
+      function applyCount(n) {
+        state.count = Math.max(1000, Math.min(state.max, Math.round(n)));
+        geometry.setDrawRange(0, state.count);
+        document.getElementById('statCount').textContent = state.count.toLocaleString('zh-CN');
+        document.getElementById('roCount').textContent = state.count.toLocaleString('zh-CN');
+        touch();
+      }
+      function syncControls() {
+        maxBox.value = String(state.max);
+        document.getElementById('maxOut').textContent = String(state.max);
+        document.getElementById('roMax').textContent = state.max.toLocaleString('zh-CN');
+        radiusBox.value = String(uniforms.uRadius.value);
+        document.getElementById('radiusOut').textContent = Number(uniforms.uRadius.value).toFixed(1);
+        strengthBox.value = String(uniforms.uStrength.value);
+        document.getElementById('strengthOut').textContent = Number(uniforms.uStrength.value).toFixed(2);
+        adaptBox.checked = state.adapt;
+        spinBox.checked = state.spin;
+        pauseBtn.textContent = state.paused ? '继续' : '暂停';
+        document.getElementById('roDegrade').textContent = reduced ? '静态一帧' : (state.adapt ? '帧率自适应' : '固定数量');
+      }
+
+      maxBox.addEventListener('input', () => {
+        state.max = Number(maxBox.value);
+        applyCount(Math.min(state.count, state.max));
+        syncControls();
+      });
+      radiusBox.addEventListener('input', () => { uniforms.uRadius.value = Number(radiusBox.value); syncControls(); touch(); });
+      strengthBox.addEventListener('input', () => { uniforms.uStrength.value = Number(strengthBox.value); syncControls(); touch(); });
+      adaptBox.addEventListener('change', () => {
+        state.adapt = adaptBox.checked;
+        if (!state.adapt) applyCount(state.max);
+        syncControls();
+      });
+      spinBox.addEventListener('change', () => { state.spin = spinBox.checked; touch(); });
+      pauseBtn.addEventListener('click', () => {
+        state.paused = !state.paused;
+        if (!state.paused) touch();
+        syncControls();
+      });
+
+      // ---------- 尺寸 / 可见性 ----------
+      function resize() {
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        touch();
+      }
+      window.addEventListener('resize', resize);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => { state.visible = entries.some((e) => e.isIntersecting); }, { threshold: 0.02 }).observe(stage);
+      }
+      document.addEventListener('visibilitychange', () => { touch(); });
+
+      // ---------- 渲染循环 ----------
+      let frames = 0;
+      let stamp = performance.now();
+      let last = stamp;
+      let fps = 0;
+      function tick(now) {
+        if (reduced) return;
+        requestAnimationFrame(tick);
+        if (state.paused || !state.visible || document.hidden) { last = now; return; }
+
+        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+        last = now;
+        uniforms.uTime.value += dt;
+        if (state.spin) points.rotation.y += dt * 0.06;
+        renderer.render(scene, camera);
+        state.dirty = false;
+        frames++;
+
+        if (now - stamp >= 1000) {
+          fps = (frames * 1000) / (now - stamp);
+          document.getElementById('statFps').textContent = `${Math.round(fps)} fps`;
+          document.getElementById('statCalls').textContent = renderer.info.render.calls;
+          if (state.adapt) {
+            if (fps < 45 && state.count > 5000) applyCount(state.count * 0.75);
+            else if (fps > 57 && state.count < state.max) applyCount(state.count * 1.1);
+          }
+          frames = 0;
+          stamp = now;
+        }
+      }
+
+      if (reduced) {
+        note.innerHTML = '已按系统设置关闭动效：只渲染一帧静态画面，滑块仍然可以调整参数。';
+        document.getElementById('statFps').textContent = '静态';
+      }
+
+      applyTheme(document.documentElement.getAttribute('data-theme'));
+      resize();
+      applyCount(state.count);
+      syncControls();
+      renderer.render(scene, camera);
+      document.getElementById('statCalls').textContent = renderer.info.render.calls;
+      requestAnimationFrame(tick);
+      window.__particlesReady = true;
+    } else {
+      applyTheme(document.documentElement.getAttribute('data-theme'));
+      window.__particlesReady = true;
+    }
+
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+  </script>
+</body>
+</html>
