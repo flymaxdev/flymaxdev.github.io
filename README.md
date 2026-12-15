@@ -2,22 +2,25 @@
 
 飞翔的麦克斯的个人站点。代码就是生命。
 
-**线上：https://flymaxdev.github.io/**
+线上：https://flymaxdev.github.io/
 
-纯静态站点，托管在 GitHub Pages，仓库即发布源：推送到 `master` 后自动上线。
+## 这是什么
 
-## 页面
+一个纯静态的个人站点，托管在 GitHub Pages。仓库就是发布源：往 `master` 推代码，线上就更新。没有构建步骤，没有后端，没有框架。
 
-| 页面 | 内容 |
-| --- | --- |
-| [首页](https://flymaxdev.github.io/) | 简介与栏目入口 |
-| [前端原型](https://flymaxdev.github.io/prototypes.html) | 8 个可运行的前端原型，按分类筛选，详情抽屉看问题 / 做法 / 结果 |
-| [博客树](https://flymaxdev.github.io/blog.html) | 12 篇笔记，时间树与目录树两种视图，可搜索、按分类 / 年份 / 标签过滤 |
-| [Three.js 展廊](https://flymaxdev.github.io/three.html) | 5 个 3D 作品卡，预览可暂停，详情看场景 / 实现 / 降级 |
-| [lab/](lab/) | 13 个 Demo 的页面与源码，说明见 [lab/README.md](lab/README.md) |
-| [posts/](posts/) | 12 篇文章页，共用 [assets/post.css](assets/post.css) |
+站点分四块：
 
-## 目录结构
+| 栏目 | 页面 | 内容 |
+| --- | --- | --- |
+| 首页 | [index.html](https://flymaxdev.github.io/) | 简介与栏目入口 |
+| 前端原型 | [prototypes.html](https://flymaxdev.github.io/prototypes.html) | 8 个可运行的前端原型，详情抽屉看问题 / 做法 / 结果 |
+| 博客 | [blog.html](https://flymaxdev.github.io/blog.html) + `posts/` | 12 篇笔记：列表页按时间树 / 目录树组织，每篇有独立文章页 |
+| 3D 展廊 | [three.html](https://flymaxdev.github.io/three.html) | 5 个 Three.js 作品，预览可暂停 |
+| Demo | [lab/](lab/) | 13 个可交互 Demo 的页面与源码，说明见 [lab/README.md](lab/README.md) |
+
+技术上两条线：四个主页面是手写的 HTML + CSS + 原生 JavaScript，样式和脚本全部内联；`lab/` 里的 Demo 多数也是静态页面，只有 CRM 是 Vue 3 + Vite 工程，源码在 `lab/crm-src/`，构建产物在 `lab/crm/`。
+
+### 目录结构
 
 ```
 .
@@ -35,16 +38,20 @@
 └── .nojekyll                     关闭 Jekyll 处理，按原样发布静态文件
 ```
 
-## 技术
+### 技术要点
 
-- **无构建**：HTML + CSS + 原生 JavaScript，样式与脚本全部写在页面里，不引入外部 CSS / JS。
-- **三主题**：`data-theme="dark | macaron | classic"`，变量定义在各页 `<style>` 与 `assets/post.css`，选择存 `localStorage.homeTheme`。
+- **三主题**：`data-theme="dark | macaron | classic"`，选择存 `localStorage.homeTheme`。
 - **3D**：three.js r187 已本地化到 `lab/vendor/three/`；WebGL 不可用或模块加载失败时给出文字提示，不留空白。
-- **CRM Demo**：Vue 3 + Vite + TypeScript + Element Plus，源码在 `lab/crm-src/`，构建产物在 `lab/crm/`。
 - **SEO**：每页独立 `title` / `description` / canonical / Open Graph / Twitter Card；首页带 Person + WebSite JSON-LD，文章页带 BlogPosting JSON-LD。
 - **降级**：`prefers-reduced-motion` 下关闭入场动画与过渡。
 
-## 本地预览
+## 怎么用
+
+### 看站点
+
+直接访问 https://flymaxdev.github.io/ 。四个主页面也可以双击 HTML 文件打开；`lab/` 里用 ES 模块的页面（5 个 3D 页面和 CRM）在 `file://` 下会被浏览器拦截，必须走本地服务。
+
+### 本地预览
 
 在仓库根目录任选其一：
 
@@ -53,9 +60,9 @@ npx serve .
 python -m http.server 8099
 ```
 
-首页与三个列表页可以直接双击打开；`lab/` 里用 ES 模块的页面（5 个 3D 页面和 CRM）在 `file://` 下会被浏览器拦截，必须走本地服务。
+### 发布
 
-## 发布
+推送到 `master` 即上线，GitHub Pages 约 1–2 分钟生效。
 
 ```bash
 git add -A
@@ -63,9 +70,15 @@ git commit -m "说明这次改了什么"
 git push origin master
 ```
 
-线上通常 1–2 分钟内生效。
+### 让搜索引擎收录
 
-## 改内容
+`robots.txt` 和 `sitemap.xml` 都在仓库里。新增页面后要把地址加进 `sitemap.xml`，再到 Google Search Console 和百度搜索资源平台各提交一次站点地图。根目录的 `baidu_verify_9BEVbomJkO.html` 是百度的验证文件，不要删。
+
+## 如何二次开发
+
+### 改现有内容
+
+三个列表页的数据都是页面里的一个数组，改数组就行，不用动渲染代码。
 
 | 想改什么 | 改哪里 |
 | --- | --- |
@@ -74,6 +87,47 @@ git push origin master
 | 笔记条目与链接 | `blog.html` 的 `POSTS` |
 | 3D 作品条目 | `three.html` 的 `WORKS` |
 | 文章正文 | `posts/<slug>.html` |
-| Demo 页面 | `lab/<slug>/`，约定见 `lab/README.md` |
+| Demo 页面 | `lab/<slug>/` |
+| CRM 的 Mock 数据 | `lab/crm-src/src/mock/crm.ts` |
 
-新增页面后，把地址加进 `sitemap.xml`。
+### 加一篇博客
+
+1. 复制 `posts/` 里任意一篇，改文件名（英文短横线，如 `my-new-post.html`）。
+2. 改 `<title>`、`description`、canonical、`og:title` / `og:description` / `og:url`、JSON-LD 里的 `headline` / `datePublished` / `keywords`，以及正文和底部 `.pager` 的上下篇链接。
+3. 在 `blog.html` 的 `POSTS` 里加一条：`date`（`YYYY-MM-DD`）、`category`、`title`、`desc`、`tags`、`read`（分钟）、`url`（指向文章页）。`url` 留空会显示「未发布」，不会生成死链。
+4. 把地址加进 `sitemap.xml`。
+
+### 加一个原型或 3D 作品
+
+1. 在 `lab/` 下新建 `<slug>/index.html`，引用 `../assets/lab.css`；3D 页面从 `../vendor/three/` 引 three.js。
+2. 在 `prototypes.html` 的 `PROJECTS`（或 `three.html` 的 `WORKS`）里加一条。`demo` / `repo` 留空会显示「待接入」，不会生成假链接；3D 作品的 `preview` 只能填 `cube` / `sphere` / `lattice` / `ring`。
+3. 把地址加进 `sitemap.xml`。
+
+### 加一个新页面
+
+1. 复制一个现有列表页当骨架，保留三主题变量、主题初始化脚本和 `localStorage.homeTheme` 逻辑。
+2. 在 `prototypes.html`、`blog.html`、`three.html` 的 `<nav class="nav-links">` 里各加一个链接，首页的栏目入口也加一个。
+3. 补 `<title>`、`description`、canonical、Open Graph、Twitter Card。
+4. 把地址加进 `sitemap.xml`。
+
+### 改主题和样式
+
+主题变量是 CSS 自定义属性，定义在 8 个文件里：`index.html`、`prototypes.html`、`blog.html`、`three.html`、`404.html`、`assets/post.css`、`lab/assets/lab.css`、`lab/dataviz/index.html`。改一个主题色要同时改这 8 处，它们没有集中在一处。
+
+### 重建 CRM
+
+```bash
+cd lab/crm-src
+npm install
+npm run dev      # 本地开发，http://localhost:5180/
+npm run build    # 产物在 dist/
+```
+
+构建用了相对路径（`base: './'`），把 `dist/` 里的内容覆盖到 `lab/crm/` 即可上线。Mock 数据在 `src/mock/crm.ts`，类型在 `src/types/crm.ts`。
+
+### 约定
+
+- 页面不引入外部 CSS / JS；3D 依赖已本地化，不要改成 CDN。
+- 链接宁可不渲染，也不要指向不存在的页面。
+- 3D 页面在 WebGL 不可用或模块加载失败时给出文字提示，不留空白。
+- 动效遵守 `prefers-reduced-motion`。
