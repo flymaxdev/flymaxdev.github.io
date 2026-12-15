@@ -16,93 +16,315 @@
     })();
   </script>
   <style>
+    /* ============ 主题变量 ============ */
     :root {
-      --mono: "SF Mono", "Cascadia Code", Consolas, monospace;
-      --font-head: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --serif: "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --font-head: var(--sans);
+      --wrap: 1160px;
+      --r-sm: 6px;
+      --r-md: 10px;
+      --r-lg: 14px;
+      --ease: cubic-bezier(.22, .61, .36, 1);
     }
     [data-theme="dark"] {
-      --bg: #0b0d0c; --text: #e8e6e1; --sub: #9a9a93; --faint: #66665f;
-      --line: rgba(255,255,255,.1); --hover: rgba(255,255,255,.05);
-      --accent: #d4ff4f; --card: rgba(255,255,255,.045);
-      --shadow: 0 18px 44px rgba(0,0,0,.28);
+      --bg: #0b0d0c; --bg-soft: #121513; --text: #eae8e3; --sub: #9d9d95;
+      --faint: #6a6a63; --line: rgba(255,255,255,.09); --line-strong: rgba(255,255,255,.16);
+      --accent: #d4ff4f; --accent-ink: #10130a; --hover: rgba(255,255,255,.045);
+      --card: rgba(255,255,255,.03); --shadow: 0 20px 50px rgba(0,0,0,.35);
+      --grid: rgba(255,255,255,.035);
     }
     [data-theme="macaron"] {
-      --bg: #fdf4ef; --text: #4c4560; --sub: #837a99; --faint: #aaa2bd;
-      --line: rgba(96,80,140,.16); --hover: rgba(255,255,255,.55);
-      --accent: #ef6fa8; --card: rgba(255,255,255,.66);
-      --shadow: 0 18px 42px rgba(126,91,130,.14);
+      --bg: #fdf4ef; --bg-soft: #f8ebe4; --text: #453d57; --sub: #7f7696;
+      --faint: #a79fba; --line: rgba(96,80,140,.14); --line-strong: rgba(96,80,140,.26);
+      --accent: #ef6fa8; --accent-ink: #ffffff; --hover: rgba(255,255,255,.55);
+      --card: rgba(255,255,255,.68); --shadow: 0 20px 44px rgba(126,91,130,.13);
+      --grid: rgba(96,80,140,.05);
     }
     [data-theme="classic"] {
-      --bg: #ece0c6; --text: #3a2c1c; --sub: #7c6849; --faint: #a08c68;
-      --line: rgba(96,72,36,.22); --hover: rgba(120,90,40,.08);
-      --accent: #a8402c; --card: rgba(255,250,238,.72);
-      --shadow: 0 18px 42px rgba(91,61,25,.16);
-      --font-head: "Songti SC", "STSong", "SimSun", serif;
+      --bg: #ece0c6; --bg-soft: #e4d6b6; --text: #3a2c1c; --sub: #7a6547;
+      --faint: #a08c68; --line: rgba(96,72,36,.2); --line-strong: rgba(96,72,36,.34);
+      --accent: #a8402c; --accent-ink: #fff8ec; --hover: rgba(120,90,40,.07);
+      --card: rgba(255,250,238,.66); --shadow: 0 20px 44px rgba(91,61,25,.16);
+      --grid: rgba(96,72,36,.06);
+      --font-head: var(--serif);
     }
+
+    /* ============ 基础 ============ */
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.7; transition: background-color .5s ease, color .5s ease; }
-    a { color: inherit; text-decoration: none; }
-    button, input { font: inherit; }
-    .site-header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px); }
-    .nav { max-width: 1080px; margin: 0 auto; padding: 13px 24px; display: flex; align-items: center; gap: 18px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; color: var(--sub); }
-    .brand img { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); object-fit: cover; }
-    .nav-links { margin-left: auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-    .nav-links::-webkit-scrollbar { display: none; }
-    .nav-links a { padding: 6px 11px; border-radius: 999px; font-size: 13px; color: var(--sub); white-space: nowrap; }
-    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--text); background: var(--hover); }
-    .theme-btn { border: 1px solid var(--line); background: var(--card); color: var(--sub); border-radius: 999px; padding: 6px 11px; font-size: 12px; cursor: pointer; }
-    .theme-btn:hover { color: var(--accent); border-color: var(--accent); }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 72px; }
-    .hero { padding: 72px 0 30px; }
-    .eyebrow { font-family: var(--mono); color: var(--accent); font-size: 13px; letter-spacing: 1px; }
-    h1 { font-family: var(--font-head); font-size: clamp(34px, 6vw, 52px); line-height: 1.18; margin: 16px 0 14px; }
-    .hero p { max-width: 680px; color: var(--sub); font-size: 17px; margin: 0; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 26px 0 20px; }
-    .segmented { display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); }
-    .segmented button { border: 0; background: transparent; color: var(--sub); padding: 8px 14px; border-radius: 9px; cursor: pointer; font-size: 13px; }
-    .segmented button[aria-pressed="true"] { background: var(--accent); color: #111; font-weight: 600; }
-    .search { min-width: 230px; flex: 0 1 300px; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: 9px 13px; outline: none; }
-    .search:focus { border-color: var(--accent); }
-    .meta { font-family: var(--mono); font-size: 12px; color: var(--faint); margin: 0 2px 14px; }
-    .panel { border: 1px solid var(--line); background: var(--card); border-radius: 18px; padding: 22px 24px; }
-    .panel[hidden] { display: none; }
-    details { border-bottom: 1px solid var(--line); padding: 14px 0; }
-    details:last-child { border-bottom: 0; }
-    summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-weight: 700; font-size: 18px; }
-    summary::-webkit-details-marker { display: none; }
-    summary::before { content: "▸"; color: var(--accent); transition: transform .2s ease; font-family: var(--mono); }
-    details[open] > summary::before { transform: rotate(90deg); }
-    .count { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--faint); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
-    .timeline { margin: 18px 0 4px 8px; padding-left: 24px; border-left: 1px solid var(--line); }
-    .month { font-family: var(--mono); font-size: 12px; color: var(--faint); margin: 18px 0 8px; }
-    .post { position: relative; padding: 12px 0 14px; }
-    .post::before { content: ""; position: absolute; left: -30px; top: 20px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
-    .post time { display: block; font-family: var(--mono); font-size: 11px; color: var(--faint); margin-bottom: 3px; }
-    .post-title { font-size: 16px; font-weight: 650; }
-    a.post-title:hover { color: var(--accent); }
-    .post-desc { margin: 4px 0 0; color: var(--sub); font-size: 14px; }
-    .mini-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .tag { font-family: var(--mono); font-size: 11px; color: var(--faint); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
-    .tree-list { list-style: none; padding: 8px 0 2px 24px; margin: 0; }
-    .tree-list li { padding: 9px 0; border-bottom: 1px dashed var(--line); }
-    .tree-list li:last-child { border-bottom: 0; }
-    .tree-list a, .tree-list .disabled-title { font-size: 15px; }
-    .tree-list a:hover { color: var(--accent); }
-    .tree-list p { margin: 2px 0 0; color: var(--sub); font-size: 13px; }
-    .empty { display: none; border: 1px dashed var(--line); border-radius: 18px; padding: 54px 20px; text-align: center; color: var(--sub); }
-    .empty.show { display: block; }
-    .site-footer { border-top: 1px solid var(--line); padding: 26px 24px 42px; color: var(--faint); font-family: var(--mono); font-size: 12px; }
-    .site-footer .inner { max-width: 1080px; margin: 0 auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
-    @media (max-width: 640px) {
-      .nav { padding: 11px 16px; gap: 10px; }
-      .wrap { padding: 0 16px 56px; }
-      .hero { padding: 50px 0 24px; }
-      .search { flex-basis: 100%; }
-      .panel { padding: 18px 16px; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--sans); font-size: 15px; line-height: 1.7;
+      transition: background-color .4s var(--ease), color .4s var(--ease);
+      -webkit-font-smoothing: antialiased;
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+
+    /* ============ 导航 ============ */
+    .site-header {
+      position: sticky; top: 0; z-index: 30;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      backdrop-filter: blur(16px) saturate(1.2);
+    }
+    .nav { max-width: var(--wrap); margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12.5px; color: var(--sub); }
+    .brand img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); object-fit: cover; }
+    .nav-links { margin-left: auto; display: flex; gap: 2px; }
+    .nav-links a {
+      padding: 7px 12px; border-radius: 999px; font-size: 13px; color: var(--sub);
+      transition: color .15s var(--ease), background-color .15s var(--ease);
+    }
+    .nav-links a:hover { color: var(--text); background: var(--hover); }
+    .nav-links a[aria-current="page"] { color: var(--text); background: var(--hover); }
+    .theme-btn {
+      border: 1px solid var(--line-strong); background: transparent; color: var(--sub);
+      border-radius: 999px; width: 34px; height: 34px; font-size: 12px; cursor: pointer;
+      display: grid; place-items: center; transition: all .16s var(--ease);
+    }
+    .theme-btn:hover { color: var(--accent); border-color: var(--accent); transform: rotate(-8deg); }
+
+    /* ============ 版心 ============ */
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px 80px; }
+
+    /* ============ Hero ============ */
+    .hero { padding: 76px 0 40px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: end; }
+    .eyebrow {
+      margin: 0 0 20px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    h1 {
+      font-family: var(--font-head); font-size: clamp(38px, 5.4vw, 64px); font-weight: 700;
+      line-height: 1.06; letter-spacing: -.035em; margin: 0 0 22px;
+    }
+    [data-theme="classic"] h1 { letter-spacing: -.02em; font-weight: 600; }
+    .lede { margin: 0; max-width: 34em; color: var(--sub); font-size: 16px; line-height: 1.75; }
+    .hero-side { border-left: 1px solid var(--line); padding-left: 24px; display: grid; gap: 18px; }
+    .stat { display: flex; align-items: baseline; gap: 10px; }
+    .stat-num { font-family: var(--mono); font-size: 30px; line-height: 1; font-weight: 500; letter-spacing: -.03em; color: var(--text); }
+    .stat-label { font-size: 12px; color: var(--faint); letter-spacing: .04em; }
+
+    /* ============ 工具栏 ============ */
+    .toolbar {
+      position: sticky; top: 59px; z-index: 20; display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; padding: 14px 0; margin-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .segmented { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); }
+    .segmented button {
+      border: 0; background: transparent; color: var(--sub); padding: 7px 16px; border-radius: 7px;
+      cursor: pointer; font-size: 13px; transition: all .16s var(--ease);
+    }
+    .segmented button:hover { color: var(--text); }
+    .segmented button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .search-wrap { position: relative; margin-left: auto; display: flex; align-items: center; }
+    .search-wrap svg { position: absolute; left: 12px; width: 15px; height: 15px; stroke: var(--faint); pointer-events: none; }
+    .search {
+      width: 260px; border: 1px solid var(--line); background: transparent; color: var(--text);
+      border-radius: var(--r-md); padding: 9px 12px 9px 34px; outline: none; font-size: 13px;
+      transition: border-color .16s var(--ease), background-color .16s var(--ease);
+      -webkit-appearance: none; appearance: none;
+    }
+    .search::placeholder { color: var(--faint); }
+    .search:focus { border-color: var(--accent); background: var(--hover); }
+    .search::-webkit-search-cancel-button { -webkit-appearance: none; }
+    .count-line { width: 100%; font-family: var(--mono); font-size: 11.5px; color: var(--faint); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .clear-filter {
+      border: 0; background: transparent; color: var(--accent); cursor: pointer; font-family: var(--mono);
+      font-size: 11.5px; padding: 0; text-decoration: underline; text-underline-offset: 3px;
+    }
+
+    /* ============ 主布局 ============ */
+    .layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 56px; padding-top: 34px; align-items: start; }
+    .rail { position: sticky; top: 148px; display: grid; gap: 30px; }
+    .rail-group h2 {
+      margin: 0 0 10px; font-family: var(--mono); font-size: 10.5px; font-weight: 500;
+      letter-spacing: .16em; text-transform: uppercase; color: var(--faint);
+    }
+    .rail-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+    .rail-item {
+      display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent;
+      padding: 6px 8px 6px 0; font-size: 13.5px; color: var(--sub); cursor: pointer; text-align: left;
+      border-left: 2px solid transparent; padding-left: 10px;
+      transition: color .15s var(--ease), border-color .15s var(--ease);
+    }
+    .rail-item:hover { color: var(--text); }
+    .rail-item[aria-current="true"] { color: var(--text); border-left-color: var(--accent); font-weight: 600; }
+    .rail-item span:last-child { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--faint); }
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag-btn {
+      border: 1px solid var(--line); background: transparent; color: var(--sub);
+      font-size: 11.5px; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+      transition: all .15s var(--ease);
+    }
+    .tag-btn:hover { color: var(--text); border-color: var(--line-strong); }
+    .tag-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    /* ============ 时间树 ============ */
+    .stream { min-width: 0; }
+    .year-block { margin-bottom: 56px; scroll-margin-top: 150px; }
+    .year-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line-strong); }
+    .year-num {
+      font-family: var(--mono); font-size: clamp(30px, 4vw, 42px); font-weight: 400;
+      letter-spacing: -.04em; line-height: 1; color: var(--text);
+    }
+    .year-meta { font-family: var(--mono); font-size: 11.5px; color: var(--faint); letter-spacing: .04em; }
+    .year-body { position: relative; padding-left: 34px; margin-top: 8px; }
+    .year-body::before { content: ""; position: absolute; left: 9px; top: 12px; bottom: 8px; width: 1px; background: var(--line); }
+    .month-label {
+      position: relative; margin: 26px 0 4px; font-family: var(--mono); font-size: 11px;
+      letter-spacing: .12em; color: var(--faint); text-transform: uppercase;
+    }
+    .month-label::before {
+      content: ""; position: absolute; left: -30px; top: 7px; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--bg); border: 1px solid var(--line-strong);
+    }
+    .entry {
+      position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 18px;
+      padding: 16px 16px 16px 0; border-radius: var(--r-md);
+      transition: background-color .18s var(--ease), transform .18s var(--ease);
+    }
+    .entry::before {
+      content: ""; position: absolute; left: -25px; top: 24px; width: 5px; height: 5px; border-radius: 50%;
+      background: var(--bg); border: 1px solid var(--line-strong); transition: all .18s var(--ease);
+    }
+    .entry:hover { background: var(--hover); transform: translateX(3px); }
+    .entry:hover::before { background: var(--accent); border-color: var(--accent); transform: scale(1.4); }
+    .entry-date {
+      font-family: var(--mono); font-size: 11.5px; color: var(--faint);
+      padding-top: 4px; letter-spacing: .02em;
+    }
+    .entry-kicker { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); letter-spacing: .06em; text-transform: uppercase; }
+    .entry-kicker .cat { color: var(--accent); }
+    .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); }
+    .entry-title {
+      margin: 7px 0 6px; font-family: var(--font-head); font-size: 19px; font-weight: 650;
+      line-height: 1.4; letter-spacing: -.015em;
+    }
+    [data-theme="classic"] .entry-title { font-weight: 600; }
+    .entry-title a { transition: color .15s var(--ease); }
+    .entry-title a:hover { color: var(--accent); }
+    .entry-desc { margin: 0; color: var(--sub); font-size: 13.5px; line-height: 1.7; max-width: 62em; }
+    .entry-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      font-family: var(--mono); font-size: 10.5px; color: var(--faint);
+      border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
+    }
+    .unpublished { font-family: var(--mono); font-size: 10px; color: var(--faint); border: 1px dashed var(--line-strong); border-radius: 999px; padding: 0 7px; vertical-align: 3px; margin-left: 6px; }
+
+    /* ============ 目录树 ============ */
+    .folder { border-bottom: 1px solid var(--line); }
+    .folder:first-child { border-top: 1px solid var(--line); }
+    .folder-head {
+      display: flex; align-items: center; gap: 14px; width: 100%; border: 0; background: transparent;
+      padding: 18px 4px; cursor: pointer; text-align: left; transition: background-color .15s var(--ease);
+    }
+    .folder-head:hover { background: var(--hover); }
+    .folder-index { font-family: var(--mono); font-size: 11px; color: var(--accent); width: 22px; flex: 0 0 22px; }
+    .folder-name { font-family: var(--font-head); font-size: 18px; font-weight: 650; letter-spacing: -.01em; }
+    .folder-count { font-family: var(--mono); font-size: 11px; color: var(--faint); margin-left: auto; }
+    .folder-chev {
+      width: 18px; height: 18px; flex: 0 0 18px; color: var(--faint); font-size: 12px;
+      display: grid; place-items: center; transition: transform .22s var(--ease);
+    }
+    .folder-head[aria-expanded="true"] .folder-chev { transform: rotate(90deg); }
+    .folder-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .26s var(--ease); }
+    .folder-body > div { overflow: hidden; }
+    .folder-head[aria-expanded="true"] + .folder-body { grid-template-rows: 1fr; }
+    .folder-list {
+      list-style: none; margin: 0 0 10px 10px; padding: 0 0 0 22px;
+      border-left: 1px solid var(--line);
+    }
+    .leaf { position: relative; padding: 12px 0 14px 0; }
+    .leaf::before {
+      content: ""; position: absolute; left: -22px; top: 22px; width: 15px; height: 1px; background: var(--line);
+    }
+    .leaf::after {
+      content: ""; position: absolute; left: -26px; top: 19px; width: 5px; height: 5px; border-radius: 50%;
+      background: var(--bg); border: 1px solid var(--line-strong);
+    }
+    .leaf-meta { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+    .leaf-title { margin: 5px 0 4px; font-size: 15.5px; font-weight: 600; line-height: 1.5; }
+    .leaf-title a:hover { color: var(--accent); }
+    .leaf-desc { margin: 0; color: var(--sub); font-size: 13px; line-height: 1.65; }
+
+    /* ============ 空态 / 页脚 ============ */
+    .empty {
+      display: none; border: 1px dashed var(--line-strong); border-radius: var(--r-lg);
+      padding: 64px 24px; text-align: center; color: var(--sub);
+    }
+    .empty.show { display: block; }
+    .empty strong { display: block; margin-bottom: 8px; color: var(--text); font-size: 16px; }
+    .empty button {
+      margin-top: 16px; border: 1px solid var(--line-strong); background: transparent; color: var(--text);
+      border-radius: var(--r-md); padding: 8px 18px; cursor: pointer; font-size: 13px;
+    }
+    .empty button:hover { border-color: var(--accent); color: var(--accent); }
+    .site-footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 26px 24px 44px; color: var(--faint); font-family: var(--mono); font-size: 11.5px; }
+    .site-footer .inner { max-width: var(--wrap); margin: 0 auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .site-footer a:hover { color: var(--accent); }
+
+    /* 入场 */
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .year-block, .folder { animation: rise .32s var(--ease) both; }
+    .year-block:nth-child(2) { animation-delay: .04s; }
+    .year-block:nth-child(3) { animation-delay: .08s; }
+
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px;
+    }
+
+    /* ============ 响应式 ============ */
+    @media (max-width: 1024px) {
+      .hero { grid-template-columns: 1fr; gap: 34px; align-items: start; }
+      .hero-side { border-left: 0; border-top: 1px solid var(--line); padding: 20px 0 0; grid-auto-flow: column; justify-content: start; gap: 34px; }
+      .layout { grid-template-columns: 1fr; gap: 26px; }
+      .rail { position: static; display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+      .rail::-webkit-scrollbar { display: none; }
+      .rail-group { flex: 0 0 auto; }
+      .rail-group h2 { display: none; }
+      .rail-list { grid-auto-flow: column; gap: 6px; }
+      .rail-item { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; white-space: nowrap; }
+      .rail-item[aria-current="true"] { border-color: var(--accent); }
+      .rail-item span:last-child { margin-left: 6px; }
+      .rail-group[data-group="tag"] { display: none; }
+      .tag-cloud { flex-wrap: nowrap; }
+    }
+    @media (max-width: 720px) {
+      .wrap { padding: 0 16px 64px; }
+      .nav { padding: 10px 16px; gap: 8px; }
+      .nav-links { gap: 0; overflow-x: auto; scrollbar-width: none; }
+      .nav-links a { padding: 7px 9px; font-size: 12.5px; }
+      .brand span { display: none; }
+      .hero { padding: 44px 0 26px; }
+      .lede { font-size: 14.5px; }
+      .stat-num { font-size: 24px; }
+      .toolbar { top: 53px; padding: 12px 0; position: static; }
+      .count-line { font-size: 10.5px; gap: 8px; }
+      .search-wrap { width: 100%; margin-left: 0; order: 3; }
+      .search { width: 100%; }
+      .segmented { width: 100%; }
+      .segmented button { flex: 1; padding: 8px 0; }
+      .layout { padding-top: 20px; }
+      .entry { grid-template-columns: 1fr; gap: 4px; padding: 14px 10px 14px 0; }
+      .entry-date { padding-top: 0; }
+      .entry::before { top: 20px; }
+      .year-body { padding-left: 24px; }
+      .entry::before, .month-label::before { left: -19px; }
+      .entry-title { font-size: 17px; }
+      .year-num { font-size: 30px; }
+      .folder-name { font-size: 16.5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -112,7 +334,7 @@
         <img src="https://avatars.githubusercontent.com/u/28507298?v=4" alt="flymaxdev 头像">
         <span>flymaxdev</span>
       </a>
-      <nav class="nav-links" aria-label="作品导航">
+      <nav class="nav-links" aria-label="站点导航">
         <a href="./index.html">首页</a>
         <a href="./prototypes.html">原型</a>
         <a href="./blog.html" aria-current="page">博客</a>
@@ -124,47 +346,100 @@
 
   <main class="wrap">
     <section class="hero">
-      <p class="eyebrow">KNOWLEDGE TREE</p>
-      <h1>博客与笔记树</h1>
-      <p>时间树按年月回溯更新，目录树按主题归档。新文章只需写入页面脚本中的 <code>POSTS</code> 数组。</p>
+      <div>
+        <p class="eyebrow">Knowledge Tree / Notes</p>
+        <h1>写过的字，<br>长成一棵树。</h1>
+        <p class="lede">
+          时间树按年月往回翻，目录树按主题往下钻。两个视角看同一批笔记：一个回答「什么时候写的」，一个回答「这属于什么」。
+        </p>
+      </div>
+      <div class="hero-side">
+        <div class="stat"><span class="stat-num" id="statPosts">0</span><span class="stat-label">篇笔记</span></div>
+        <div class="stat"><span class="stat-num" id="statCats">0</span><span class="stat-label">个主题</span></div>
+        <div class="stat"><span class="stat-num" id="statSpan">-</span><span class="stat-label">时间跨度</span></div>
+      </div>
     </section>
 
     <div class="toolbar">
-      <div class="segmented" role="group" aria-label="切换博客视图">
+      <div class="segmented" role="group" aria-label="切换浏览方式">
         <button type="button" id="timeBtn" aria-pressed="true">时间树</button>
         <button type="button" id="dirBtn" aria-pressed="false">目录树</button>
       </div>
-      <input class="search" id="search" type="search" placeholder="搜索标题、摘要或标签" aria-label="搜索博客">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input class="search" id="search" type="search" placeholder="搜索标题、摘要或标签" aria-label="搜索笔记">
+      </div>
+      <div class="count-line">
+        <span id="count">0 篇</span>
+        <span id="filterHint"></span>
+        <button class="clear-filter" id="clearFilter" type="button" hidden>清除筛选</button>
+      </div>
     </div>
-    <p class="meta" id="count"></p>
 
-    <section class="panel" id="timeView" aria-label="时间树视图"></section>
-    <section class="panel" id="dirView" hidden aria-label="目录树视图"></section>
-    <div class="empty" id="empty">没有匹配的文章。</div>
+    <div class="layout">
+      <aside class="rail" aria-label="筛选与归档">
+        <div class="rail-group" data-group="cat">
+          <h2>主题</h2>
+          <ul class="rail-list" id="catList"></ul>
+        </div>
+        <div class="rail-group" data-group="year">
+          <h2>年份</h2>
+          <ul class="rail-list" id="yearList"></ul>
+        </div>
+        <div class="rail-group" data-group="tag">
+          <h2>标签</h2>
+          <div class="tag-cloud" id="tagCloud"></div>
+        </div>
+      </aside>
+
+      <div class="stream">
+        <section id="timeView" aria-label="时间树"></section>
+        <section id="dirView" aria-label="目录树" hidden></section>
+        <div class="empty" id="empty">
+          <strong>没有匹配的笔记</strong>
+          <span>换个关键词，或者清除分类和标签筛选。</span>
+          <br>
+          <button type="button" id="emptyReset">重置筛选</button>
+        </div>
+      </div>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="inner">
-      <span>© 2026 飞翔的麦克斯</span>
-      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+      <span>© 2026 飞翔的麦克斯 · Notes</span>
+      <span><a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a></span>
     </div>
   </footer>
 
   <script>
-    // 新博客数据：date 使用 YYYY-MM-DD；url 为空时显示为未发布/待补链接，不会生成死链。
+    // 数据入口：date 用 YYYY-MM-DD；url 为空显示「未发布」，不生成死链。
     const POSTS = [
-      { date: '2026-12-14', category: '前端工程', title: '时间树页面结构示例', desc: '按年、月、文章三级组织更新记录，适合博客更新频率较高时快速回溯。', tags: ['信息架构', '静态页面'], url: '', sample: true },
-      { date: '2026-12-14', category: 'AI 协作', title: '目录树页面结构示例', desc: '按主题折叠归档，适合沉淀成体系的学习路线、工程笔记和项目复盘。', tags: ['知识管理', 'AI 工作流'], url: '', sample: true },
-      { date: '2026-12-14', category: 'Three.js', title: '3D 展廊页结构示例', desc: '用作品卡片承载在线 Demo、源码、模型类型和技术栈，比普通文章列表更适合可视化项目。', tags: ['Three.js', '作品集'], url: '', sample: true }
+      { date: '2026-12-14', category: '前端工程', title: '时间树：让博客的更新节奏一眼可见', desc: '按年、月、日三级组织条目，适合高频更新的笔记流，回溯时不用翻页。', tags: ['信息架构', '静态页面'], read: 6, url: '' },
+      { date: '2026-12-14', category: 'AI 协作', title: '目录树：主题归档的另一种答案', desc: '用可折叠的目录承载成体系的内容，先看结构，再决定读哪一篇。', tags: ['知识管理', 'AI 工作流'], read: 8, url: '' },
+      { date: '2026-12-14', category: 'Three.js', title: '3D 展廊：把项目装进可旋转的盒子', desc: '作品卡承载 Demo、源码和模型类型，比纯文章列表更适合可视化项目。', tags: ['Three.js', '作品集'], read: 5, url: '' },
+      { date: '2026-11-28', category: '前端工程', title: 'Vue 3 组合式 API 的边界感', desc: '什么时候抽 composable，什么时候老老实实写在组件里，以及为什么状态不该到处共享。', tags: ['Vue', '状态管理'], read: 11, url: '' },
+      { date: '2026-11-10', category: '工程化', title: '用 PowerShell 串起一条发布链路', desc: '从本地目录到 GitHub Pages：复制、校验、提交、推送，一个脚本跑完。', tags: ['PowerShell', '自动化'], read: 9, url: '' },
+      { date: '2026-10-22', category: 'AI 协作', title: '把 Agent 当同事：任务拆解与交接', desc: '给清楚上下文、验收标准和边界，比给一段漂亮的需求描述更有效。', tags: ['AI 工作流', '协作'], read: 7, url: '' },
+      { date: '2026-09-18', category: 'Three.js', title: 'Shader 入门：从一条渐变色带开始', desc: '顶点与片元的分工，uv 的来历，以及为什么第一个 shader 总是渐变。', tags: ['GLSL', '图形学'], read: 14, url: '' },
+      { date: '2026-08-05', category: '前端工程', title: '列表页的三种形态与取舍', desc: '卡片、列表、看板各自适合什么数据密度，混用时要守住哪条视觉线索。', tags: ['交互设计', '信息架构'], read: 10, url: '' },
+      { date: '2026-06-20', category: '工程化', title: 'TypeScript 单元测试的最小闭环', desc: '一个能跑起来的配置、三条值得优先覆盖的用例，以及别过早追求覆盖率。', tags: ['TypeScript', '测试'], read: 12, url: '' },
+      { date: '2026-03-12', category: '随笔', title: '工作日的时间块：给深度工作留位置', desc: '把会议挤到固定时段，剩下的时间才可能连续。记录三周后的真实感受。', tags: ['效率', '工作方式'], read: 6, url: '' },
+      { date: '2025-11-16', category: '前端工程', title: '用 Grid 重写三个老页面', desc: '从 float 与绝对定位迁移到 Grid，记录三处最容易踩坑的地方：隐式轨道、min-content 和嵌套溢出。', tags: ['CSS', '布局'], read: 13, url: '' },
+      { date: '2025-08-03', category: '工程化', title: '第一次给开源项目提 PR', desc: '从读 CONTRIBUTING 到合并：分支命名、提交粒度、review 回复，以及被拒绝的那一次。', tags: ['开源', '协作'], read: 8, url: '' }
     ];
 
     const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const MONTH_CN = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+
     const themeBtn = document.getElementById('themeToggle');
     function applyTheme(name) {
       const theme = THEME_LABELS[name] ? name : 'dark';
       document.documentElement.setAttribute('data-theme', theme);
-      const color = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' }[theme];
-      document.getElementById('themeColor').setAttribute('content', color);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
       themeBtn.textContent = THEME_LABELS[theme];
       try { localStorage.setItem('homeTheme', theme); } catch (e) {}
     }
@@ -175,114 +450,271 @@
       applyTheme(order[(order.indexOf(current) + 1) % order.length]);
     });
 
-    const timeBtn = document.getElementById('timeBtn');
-    const dirBtn = document.getElementById('dirBtn');
-    const timeView = document.getElementById('timeView');
-    const dirView = document.getElementById('dirView');
-    const searchInput = document.getElementById('search');
-    const count = document.getElementById('count');
-    const empty = document.getElementById('empty');
-    let view = 'time';
+    const state = { view: 'time', keyword: '', category: '', tag: '', year: '' };
+    const els = {
+      timeBtn: document.getElementById('timeBtn'),
+      dirBtn: document.getElementById('dirBtn'),
+      timeView: document.getElementById('timeView'),
+      dirView: document.getElementById('dirView'),
+      search: document.getElementById('search'),
+      count: document.getElementById('count'),
+      filterHint: document.getElementById('filterHint'),
+      clearFilter: document.getElementById('clearFilter'),
+      empty: document.getElementById('empty'),
+      catList: document.getElementById('catList'),
+      yearList: document.getElementById('yearList'),
+      tagCloud: document.getElementById('tagCloud')
+    };
 
-    function esc(value) {
-      return String(value).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+
+    function matches(post) {
+      const kw = state.keyword.trim().toLowerCase();
+      if (state.category && post.category !== state.category) return false;
+      if (state.tag && !(post.tags || []).includes(state.tag)) return false;
+      if (state.year && !post.date.startsWith(state.year)) return false;
+      if (!kw) return true;
+      return [post.title, post.desc, post.category, ...(post.tags || [])].join(' ').toLowerCase().includes(kw);
     }
-    function postTitle(p) {
-      const label = (p.sample ? '<span class="tag">示例</span>' : '');
-      const title = p.url
-        ? `<a class="post-title" href="${esc(p.url)}">${esc(p.title)}</a>`
-        : `<span class="post-title">${esc(p.title)}</span>`;
-      return title + label;
+
+    function filtered() {
+      return POSTS.filter(matches).slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
     }
-    function tags(p) {
-      return `<div class="mini-tags">${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>`;
-    }
-    function filteredPosts() {
-      const kw = searchInput.value.trim().toLowerCase();
-      if (!kw) return POSTS;
-      return POSTS.filter(p => [p.title, p.desc, p.category, ...(p.tags || [])].join(' ').toLowerCase().includes(kw));
+
+    function titleHtml(post) {
+      const inner = post.url
+        ? `<a href="${esc(post.url)}">${esc(post.title)}</a>`
+        : `${esc(post.title)}<span class="unpublished">未发布</span>`;
+      return inner;
     }
 
     function renderTime(posts) {
-      const years = {};
-      posts.forEach(p => {
-        const d = new Date(p.date + 'T00:00:00');
-        const y = d.getFullYear();
-        const m = d.getMonth() + 1;
-        years[y] = years[y] || {};
-        years[y][m] = years[y][m] || [];
-        years[y][m].push(p);
+      const years = new Map();
+      posts.forEach((p) => {
+        const y = p.date.slice(0, 4);
+        const m = p.date.slice(5, 7);
+        if (!years.has(y)) years.set(y, new Map());
+        const months = years.get(y);
+        if (!months.has(m)) months.set(m, []);
+        months.get(m).push(p);
       });
 
-      timeView.innerHTML = Object.keys(years).sort((a, b) => b - a).map(y => `
-        <details open>
-          <summary><span>${y} 年</span><span class="count">${posts.filter(p => p.date.startsWith(y)).length} 篇</span></summary>
-          <div class="timeline">
-            ${Object.keys(years[y]).sort((a, b) => b - a).map(m => `
-              <div class="month">${y}-${String(m).padStart(2, '0')}</div>
-              ${years[y][m].map(p => `
-                <article class="post">
-                  <time datetime="${esc(p.date)}">${esc(p.date)}</time>
-                  ${postTitle(p)}
-                  <p class="post-desc">${esc(p.desc)}</p>
-                  ${tags(p)}
-                </article>
-              `).join('')}
-            `).join('')}
-          </div>
-        </details>
-      `).join('');
+      const html = [...years.keys()].sort((a, b) => b - a).map((y) => {
+        const months = years.get(y);
+        const total = [...months.values()].reduce((s, arr) => s + arr.length, 0);
+        const monthKeys = [...months.keys()].sort((a, b) => b - a);
+        const monthHtml = monthKeys.map((m) => `
+          <div class="month-label">${MONTH_CN[Number(m) - 1]}月</div>
+          ${months.get(m).map((p) => `
+            <article class="entry">
+              <time class="entry-date" datetime="${esc(p.date)}">${esc(p.date.slice(5).replace('-', '/'))}</time>
+              <div>
+                <div class="entry-kicker">
+                  <span class="cat">${esc(p.category)}</span>
+                  <span class="dot"></span>
+                  <span>${p.read} min</span>
+                </div>
+                <h3 class="entry-title">${titleHtml(p)}</h3>
+                <p class="entry-desc">${esc(p.desc)}</p>
+                <div class="entry-tags">${(p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+              </div>
+            </article>
+          `).join('')}
+        `).join('');
+
+        return `
+          <section class="year-block" id="y${y}">
+            <div class="year-head">
+              <span class="year-num">${y}</span>
+              <span class="year-meta">${total} 篇 · 更新至 ${monthKeys.length ? MONTH_CN[Number(monthKeys[0]) - 1] + '月' : ''}</span>
+            </div>
+            <div class="year-body">${monthHtml}</div>
+          </section>
+        `;
+      }).join('');
+
+      els.timeView.innerHTML = html;
     }
 
     function renderDir(posts) {
-      const folders = {};
-      posts.forEach(p => {
+      const groups = new Map();
+      posts.forEach((p) => {
         const cat = p.category || '未分类';
-        folders[cat] = folders[cat] || [];
-        folders[cat].push(p);
+        if (!groups.has(cat)) groups.set(cat, []);
+        groups.get(cat).push(p);
       });
 
-      dirView.innerHTML = Object.keys(folders).sort().map(cat => `
-        <details open class="folder">
-          <summary><span>${esc(cat)}</span><span class="count">${folders[cat].length}</span></summary>
-          <ul class="tree-list">
-            ${folders[cat].map(p => `
-              <li>
-                ${p.url
-                  ? `<a href="${esc(p.url)}">${esc(p.title)}</a>`
-                  : `<span class="disabled-title">${esc(p.title)}</span>`}
-                <p>${esc(p.desc)}</p>
-              </li>
-            `).join('')}
-          </ul>
-        </details>
+      const cats = [...groups.keys()].sort((a, b) => groups.get(b).length - groups.get(a).length || a.localeCompare(b, 'zh'));
+
+      els.dirView.innerHTML = cats.map((cat, index) => {
+        const items = groups.get(cat);
+        return `
+          <div class="folder">
+            <button class="folder-head" type="button" aria-expanded="true">
+              <span class="folder-index">${String(index + 1).padStart(2, '0')}</span>
+              <span class="folder-name">${esc(cat)}</span>
+              <span class="folder-count">${items.length} 篇</span>
+              <span class="folder-chev" aria-hidden="true">›</span>
+            </button>
+            <div class="folder-body">
+              <div>
+                <ol class="folder-list">
+                  ${items.map((p) => `
+                    <li class="leaf">
+                      <div class="leaf-meta">
+                        <time datetime="${esc(p.date)}">${esc(p.date)}</time>
+                        <span class="dot"></span>
+                        <span>${p.read} min</span>
+                      </div>
+                      <h4 class="leaf-title">${titleHtml(p)}</h4>
+                      <p class="leaf-desc">${esc(p.desc)}</p>
+                    </li>
+                  `).join('')}
+                </ol>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      els.dirView.querySelectorAll('.folder-head').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.setAttribute('aria-expanded', btn.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+        });
+      });
+    }
+
+    function renderRail() {
+      const catCount = new Map();
+      POSTS.forEach((p) => catCount.set(p.category, (catCount.get(p.category) || 0) + 1));
+      const cats = [...catCount.entries()].sort((a, b) => b[1] - a[1]);
+
+      els.catList.innerHTML = `
+        <li><button class="rail-item" type="button" data-cat="" aria-current="${state.category === ''}">
+          <span>全部主题</span><span>${POSTS.length}</span>
+        </button></li>
+        ${cats.map(([cat, n]) => `
+          <li><button class="rail-item" type="button" data-cat="${esc(cat)}" aria-current="${state.category === cat}">
+            <span>${esc(cat)}</span><span>${n}</span>
+          </button></li>
+        `).join('')}
+      `;
+
+      const yearCount = new Map();
+      POSTS.forEach((p) => {
+        const y = p.date.slice(0, 4);
+        yearCount.set(y, (yearCount.get(y) || 0) + 1);
+      });
+      els.yearList.innerHTML = [...yearCount.keys()].sort((a, b) => b - a).map((y) => `
+        <li><button class="rail-item" type="button" data-year="${y}" aria-current="${state.year === y}">
+          <span>${y}</span><span>${yearCount.get(y)}</span>
+        </button></li>
       `).join('');
+
+      const tagCount = new Map();
+      POSTS.forEach((p) => (p.tags || []).forEach((t) => tagCount.set(t, (tagCount.get(t) || 0) + 1)));
+      els.tagCloud.innerHTML = [...tagCount.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([tag]) => `<button class="tag-btn" type="button" data-tag="${esc(tag)}" aria-pressed="${state.tag === tag}">${esc(tag)}</button>`)
+        .join('');
+    }
+
+    function renderStats() {
+      document.getElementById('statPosts').textContent = POSTS.length;
+      document.getElementById('statCats').textContent = new Set(POSTS.map((p) => p.category)).size;
+      const dates = POSTS.map((p) => p.date).sort();
+      document.getElementById('statSpan').textContent = dates.length
+        ? `${dates[0].slice(0, 7)} – ${dates[dates.length - 1].slice(0, 7)}`
+        : '-';
     }
 
     function render() {
-      const posts = filteredPosts();
-      count.textContent = `${posts.length} / ${POSTS.length} 篇笔记`;
-      empty.classList.toggle('show', posts.length === 0);
-      timeView.hidden = view !== 'time';
-      dirView.hidden = view !== 'dir';
-      if (view === 'time') renderTime(posts);
-      else renderDir(posts);
+      const posts = filtered();
+      const hasFilter = Boolean(state.keyword || state.category || state.tag || state.year);
+
+      els.count.textContent = hasFilter ? `${posts.length} / ${POSTS.length} 篇` : `${posts.length} 篇笔记`;
+      els.filterHint.textContent = [
+        state.category && `主题：${state.category}`,
+        state.tag && `标签：${state.tag}`,
+        state.year && `年份：${state.year}`
+      ].filter(Boolean).join(' · ');
+      els.clearFilter.hidden = !hasFilter;
+
+      els.timeView.hidden = state.view !== 'time';
+      els.dirView.hidden = state.view !== 'dir';
+      els.empty.classList.toggle('show', posts.length === 0);
+
+      if (posts.length) {
+        if (state.view === 'time') renderTime(posts);
+        else renderDir(posts);
+      }
+      renderRail();
     }
 
-    timeBtn.addEventListener('click', () => {
-      view = 'time';
-      timeBtn.setAttribute('aria-pressed', 'true');
-      dirBtn.setAttribute('aria-pressed', 'false');
+    els.catList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      const value = btn.dataset.cat;
+      state.category = state.category === value ? '' : value;
       render();
+      window.scrollTo({ top: document.querySelector('.toolbar').offsetTop - 60, behavior: 'smooth' });
     });
-    dirBtn.addEventListener('click', () => {
-      view = 'dir';
-      timeBtn.setAttribute('aria-pressed', 'false');
-      dirBtn.setAttribute('aria-pressed', 'true');
-      render();
-    });
-    searchInput.addEventListener('input', render);
 
+    els.yearList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-year]');
+      if (!btn) return;
+      const value = btn.dataset.year;
+      state.year = state.year === value ? '' : value;
+      if (state.view === 'dir') { state.view = 'time'; syncViewButtons(); }
+      render();
+      const anchor = document.getElementById('y' + value);
+      if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    els.tagCloud.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tag]');
+      if (!btn) return;
+      const value = btn.dataset.tag;
+      state.tag = state.tag === value ? '' : value;
+      render();
+    });
+
+    function syncViewButtons() {
+      els.timeBtn.setAttribute('aria-pressed', String(state.view === 'time'));
+      els.dirBtn.setAttribute('aria-pressed', String(state.view === 'dir'));
+    }
+
+    els.timeBtn.addEventListener('click', () => { state.view = 'time'; syncViewButtons(); render(); });
+    els.dirBtn.addEventListener('click', () => { state.view = 'dir'; syncViewButtons(); render(); });
+
+    let searchTimer;
+    els.search.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        state.keyword = els.search.value;
+        render();
+      }, 120);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== els.search) {
+        e.preventDefault();
+        els.search.focus();
+      }
+    });
+
+    function resetFilters() {
+      state.keyword = '';
+      state.category = '';
+      state.tag = '';
+      state.year = '';
+      els.search.value = '';
+      render();
+    }
+    els.clearFilter.addEventListener('click', resetFilters);
+    document.getElementById('emptyReset').addEventListener('click', resetFilters);
+
+    renderStats();
     render();
   </script>
 </body>
