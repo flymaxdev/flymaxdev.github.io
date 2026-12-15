@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>图表卡片 · flymaxdev</title>
+  <meta name="description" content="用内联 SVG 和 CSS 画的趋势线、漏斗与对比条：数值与单位统一、系列不只靠颜色区分、窄屏自适应。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 16px; }
+    .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r-md); overflow: hidden; }
+    .seg button { border: 0; background: transparent; color: var(--sub); padding: 7px 14px; font-size: 13px; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); cursor: pointer; }
+    .switch input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .card { border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px; min-width: 0; }
+    .card h2 { font-size: 15px; margin: 0 0 2px; }
+    .card .unit { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; color: var(--faint); margin: 0 0 10px; }
+    .kpi .num { font-family: var(--mono); font-size: 24px; font-weight: 600; line-height: 1.2; }
+    .kpi .num small { font-size: 12px; font-weight: 400; color: var(--sub); margin-left: 4px; }
+    .kpi .delta { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
+    .kpi .delta b { font-weight: 600; }
+    .kpi .delta.up b { color: var(--accent); }
+    .kpi .delta.down b { color: var(--danger); }
+    .spark { display: block; width: 100%; height: 28px; margin-top: 8px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .trend-card { grid-column: 1 / -1; }
+    #trend svg { display: block; width: 100%; height: 220px; touch-action: pan-y; }
+    #trend .axis { font-family: var(--mono); font-size: 10.5px; fill: var(--faint); }
+    #trend .grid-line { stroke: var(--line); stroke-width: 1; }
+    #trend .cross { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+    #trend .line-cur { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    #trend .line-prev { fill: none; stroke: var(--sub); stroke-width: 1.5; stroke-dasharray: 4 4; }
+    #trend .dot-cur { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; cursor: pointer; }
+    #trend .dot-prev { fill: var(--bg); stroke: var(--sub); stroke-width: 1.5; }
+    #trend .label { font-family: var(--mono); font-size: 11px; fill: var(--text); }
+    #trend .label.sub { fill: var(--sub); }
+
+    .readout {
+      margin: 12px 0 0; border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 14px;
+      font-family: var(--mono); font-size: 12.5px; color: var(--sub);
+    }
+    .readout b { color: var(--text); font-weight: 600; }
+
+    .funnel, .bars { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .funnel li, .bars li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; }
+    .funnel .name, .bars .name { color: var(--sub); }
+    .track { height: 12px; border-radius: 999px; background: var(--hover); overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; background: var(--accent); }
+    .funnel li:nth-child(n+2) .fill { opacity: .78; }
+    .funnel li:nth-child(n+3) .fill { opacity: .6; }
+    .funnel li:nth-child(n+4) .fill { opacity: .44; }
+    .value { font-family: var(--mono); font-size: 12.5px; }
+    .value b { font-weight: 600; }
+    .value .rate { color: var(--faint); margin-left: 6px; }
+
+    .table-wrap { margin-top: 14px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--faint); font-weight: 500; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+    tbody tr:hover { background: var(--hover); }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../prototypes.html">← 原型列表</a>
+      <span class="lab-title">图表卡片</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / DataViz</p>
+      <h1>图表卡片</h1>
+      <p>仪表盘上的图表最常见三个问题：风格不统一、数字和单位对不上、只靠颜色区分系列。这里用内联 SVG 和 CSS 画趋势线、漏斗与对比条：数值和单位成对出现，关键数值加粗，系列除了颜色还带标签和虚线。</p>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="时间范围">
+          <button type="button" data-range="6" aria-pressed="false">近 6 个月</button>
+          <button type="button" data-range="12" aria-pressed="true">近 12 个月</button>
+        </div>
+        <label class="switch" for="showTable"><input type="checkbox" id="showTable"> 显示数据表</label>
+        <span class="note">数据为固定示例值，单位：万元 / 人 / 元。</span>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid">
+        <article class="card trend-card">
+          <h2>月度收入趋势</h2>
+          <p class="unit">单位：万元 · 实线为本年，虚线为去年</p>
+          <div id="trend"></div>
+          <p class="readout" id="readout" aria-live="polite"></p>
+        </article>
+
+        <article class="card">
+          <h2>转化漏斗</h2>
+          <p class="unit">单位：人 · 右侧为相对上一步的转化率</p>
+          <ul class="funnel" id="funnel"></ul>
+        </article>
+
+        <article class="card">
+          <h2>流量来源占比</h2>
+          <p class="unit">单位：% · 合计 100%</p>
+          <ul class="bars" id="bars"></ul>
+        </article>
+      </div>
+
+      <div class="table-wrap" id="tableWrap" hidden>
+        <table>
+          <caption class="note" style="text-align:left;padding:0 0 8px">月度收入数据表（与趋势线同源）</caption>
+          <thead><tr><th scope="col">月份</th><th scope="col">本年（万元）</th><th scope="col">去年（万元）</th><th scope="col">同比</th></tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:14px">
+      <h2>这张图怎么读</h2>
+      <p class="hint">趋势线可以直接用指针扫，也可以用 Tab 逐点聚焦；读数栏始终显示当前月份的三个数字。漏斗和对比条把数值直接写在条形右侧，不依赖悬停。</p>
+      <p class="note" style="margin:0">窄屏下三张卡片自动变成单列，趋势线按容器宽度重画，文字大小不变。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 图表卡片</footer>
+
+  <script>
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+    }
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    // ---------- 数据 ----------
+    const MONTHS = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+    const CURRENT = [12.4, 13.1, 12.8, 14.2, 15.6, 16.1, 15.9, 17.3, 18.2, 18.9, 20.1, 21.4];
+    const PREVIOUS = [10.2, 10.8, 11.5, 11.9, 12.6, 13.0, 13.4, 14.1, 14.8, 15.2, 16.0, 16.7];
+    const FUNNEL = [
+      { name: '访问', value: 12800 },
+      { name: '注册', value: 3120 },
+      { name: '激活', value: 1480 },
+      { name: '付费', value: 412 }
+    ];
+    const CHANNELS = [
+      { name: '自然搜索', value: 42 },
+      { name: '直接访问', value: 31 },
+      { name: '社交媒体', value: 19 },
+      { name: '邮件', value: 12 },
+      { name: '其他', value: 6 }
+    ];
+    const KPIS = [
+      { name: '本月收入', value: 21.4, unit: '万元', delta: 6.5, series: CURRENT },
+      { name: '付费客户', value: 412, unit: '人', delta: 9.3, series: [300, 318, 330, 341, 352, 360, 371, 377, 386, 395, 404, 412] },
+      { name: '客单价', value: 519, unit: '元', delta: -1.2, series: [512, 520, 526, 531, 528, 525, 522, 524, 521, 518, 525, 519] }
+    ];
+
+    const state = { range: 12, month: 11 };
+    const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    const num = (v, d = 1) => Number(v).toFixed(d);
+    const pct = (a, b) => ((a - b) / b) * 100;
+    const signed = (v, d = 1) => `${v >= 0 ? '+' : ''}${num(v, d)}%`;
+
+    const slice = (arr) => arr.slice(arr.length - state.range);
+    const months = () => MONTHS.slice(MONTHS.length - state.range);
+
+    // ---------- 指标卡 ----------
+    function sparkline(values) {
+      const w = 160, h = 28, min = Math.min(...values), max = Math.max(...values);
+      const span = max - min || 1;
+      const d = values.map((v, i) => {
+        const x = (i / (values.length - 1)) * w;
+        const y = h - 3 - ((v - min) / span) * (h - 6);
+        return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+      }).join(' ');
+      const last = values[values.length - 1];
+      const lx = w;
+      const ly = h - 3 - ((last - min) / span) * (h - 6);
+      return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+        <path d="${d}" fill="none" stroke="var(--sub)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        <circle cx="${lx}" cy="${ly.toFixed(1)}" r="2.5" fill="var(--accent)"/>
+      </svg>`;
+    }
+
+    function renderKpis() {
+      document.getElementById('kpis').innerHTML = KPIS.map((k) => {
+        const up = k.delta >= 0;
+        return `<article class="card kpi">
+          <h2>${esc(k.name)}</h2>
+          <p class="num">${num(k.value, k.unit === '人' ? 0 : 1)}<small>${esc(k.unit)}</small></p>
+          <p class="delta ${up ? 'up' : 'down'}">环比 <b>${up ? '▲' : '▼'} ${signed(k.delta)}</b></p>
+          ${sparkline(slice(k.series))}
+        </article>`;
+      }).join('');
+    }
+
+    // ---------- 趋势线 ----------
+    function renderTrend() {
+      const host = document.getElementById('trend');
+      const labels = months();
+      const cur = slice(CURRENT);
+      const prev = slice(PREVIOUS);
+      const n = cur.length;
+      const W = Math.max(300, Math.round(host.clientWidth || 600));
+      const H = 220;
+      const pad = { l: 42, r: 52, t: 14, b: 26 };
+      const all = [...cur, ...prev];
+      const max = Math.max(...all) * 1.06;
+      const min = Math.min(...all) * 0.94;
+      const x = (i) => pad.l + (i * (W - pad.l - pad.r)) / (n - 1);
+      const y = (v) => pad.t + (1 - (v - min) / (max - min)) * (H - pad.t - pad.b);
+
+      let grid = '';
+      for (let t = 0; t <= 4; t++) {
+        const v = min + ((max - min) * t) / 4;
+        const yy = y(v).toFixed(1);
+        grid += `<line class="grid-line" x1="${pad.l}" x2="${W - pad.r}" y1="${yy}" y2="${yy}"/>`;
+        grid += `<text class="axis" x="${pad.l - 8}" y="${Number(yy) + 3.5}" text-anchor="end">${num(v, 0)}</text>`;
+      }
+
+      const step = n > 8 ? 2 : 1;
+      let axis = '';
+      for (let i = 0; i < n; i++) {
+        if (i % step !== 0 && i !== n - 1) continue;
+        axis += `<text class="axis" x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(labels[i])}</text>`;
+      }
+
+      const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+
+      let dots = '';
+      for (let i = 0; i < n; i++) {
+        dots += `<circle class="dot-prev" cx="${x(i).toFixed(1)}" cy="${y(prev[i]).toFixed(1)}" r="3"/>`;
+        dots += `<circle class="dot-cur" data-i="${i}" tabindex="0" role="img" aria-label="${esc(labels[i])}：本年 ${num(cur[i])} 万元，去年 ${num(prev[i])} 万元" cx="${x(i).toFixed(1)}" cy="${y(cur[i]).toFixed(1)}" r="3"/>`;
+      }
+
+      host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="月度收入趋势：本年 ${num(cur[n - 1])} 万元，去年 ${num(prev[n - 1])} 万元">
+        ${grid}${axis}
+        <line class="cross" x1="0" x2="0" y1="${pad.t}" y2="${H - pad.b}"/>
+        <path class="line-prev" d="${path(prev)}"/>
+        <path class="line-cur" d="${path(cur)}"/>
+        ${dots}
+        <text class="label" x="${(W - pad.r + 8).toFixed(1)}" y="${(y(cur[n - 1]) + 4).toFixed(1)}">本年</text>
+        <text class="label sub" x="${(W - pad.r + 8).toFixed(1)}" y="${(y(prev[n - 1]) + 4).toFixed(1)}">去年</text>
+      </svg>`;
+
+      const svg = host.querySelector('svg');
+      trendRefs = { svg, width: W, pad, n, cross: svg.querySelector('.cross'), dots: Array.from(svg.querySelectorAll('.dot-cur')) };
+      updateSelection();
+    }
+
+    // 只移动十字线和圆点半径，不重建 DOM，避免键盘聚焦被冲掉。
+    function updateSelection() {
+      if (!trendRefs) return;
+      const { width, pad, n, cross, dots } = trendRefs;
+      const idx = Math.max(0, Math.min(n - 1, state.month));
+      const x = pad.l + (idx * (width - pad.l - pad.r)) / (n - 1);
+      cross.setAttribute('x1', x.toFixed(1));
+      cross.setAttribute('x2', x.toFixed(1));
+      dots.forEach((dot, i) => dot.setAttribute('r', i === idx ? '4.5' : '3'));
+      updateReadout(idx);
+    }
+
+    function updateReadout(i) {
+      const labels = months();
+      const cur = slice(CURRENT);
+      const prev = slice(PREVIOUS);
+      const idx = Math.max(0, Math.min(cur.length - 1, i));
+      const diff = pct(cur[idx], prev[idx]);
+      document.getElementById('readout').innerHTML =
+        `<b>${esc(labels[idx])}</b> · 本年 <b>${num(cur[idx])}</b> 万元 · 去年 <b>${num(prev[idx])}</b> 万元 · 同比 <b>${signed(diff)}</b>`;
+    }
+
+    // ---------- 漏斗与对比条 ----------
+    function renderFunnel() {
+      const max = FUNNEL[0].value;
+      document.getElementById('funnel').innerHTML = FUNNEL.map((item, i) => {
+        const rate = i === 0 ? '' : `<span class="rate">${num((item.value / FUNNEL[i - 1].value) * 100, 1)}%</span>`;
+        return `<li>
+          <span class="name">${esc(item.name)}</span>
+          <span class="track"><span class="fill" style="width:${((item.value / max) * 100).toFixed(1)}%"></span></span>
+          <span class="value"><b>${item.value.toLocaleString('zh-CN')}</b>${rate}</span>
+        </li>`;
+      }).join('');
+    }
+
+    function renderBars() {
+      const max = Math.max(...CHANNELS.map((c) => c.value));
+      document.getElementById('bars').innerHTML = CHANNELS.map((item) => `
+        <li>
+          <span class="name">${esc(item.name)}</span>
+          <span class="track"><span class="fill" style="width:${((item.value / max) * 100).toFixed(1)}%"></span></span>
+          <span class="value"><b>${num(item.value, 0)}</b>%</span>
+        </li>`).join('');
+    }
+
+    // ---------- 数据表 ----------
+    function renderTable() {
+      const labels = months();
+      const cur = slice(CURRENT);
+      const prev = slice(PREVIOUS);
+      document.getElementById('tableBody').innerHTML = labels.map((m, i) => `
+        <tr><td>${esc(m)}</td><td>${num(cur[i])}</td><td>${num(prev[i])}</td><td>${signed(pct(cur[i], prev[i]))}</td></tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderTrend();
+      renderFunnel();
+      renderBars();
+      renderTable();
+      document.querySelectorAll('[data-range]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.range) === state.range)));
+      document.getElementById('tableWrap').hidden = !document.getElementById('showTable').checked;
+    }
+
+    // ---------- 交互 ----------
+    document.querySelectorAll('[data-range]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.range = Number(btn.dataset.range);
+        state.month = state.range - 1;
+        renderAll();
+      });
+    });
+    document.getElementById('showTable').addEventListener('change', renderAll);
+
+    const trendHost = document.getElementById('trend');
+    let trendRefs = null;
+    function pickFromEvent(e) {
+      if (!trendRefs) return;
+      const rect = trendRefs.svg.getBoundingClientRect();
+      const { width, pad, n } = trendRefs;
+      const scale = width / (rect.width || width);
+      const rel = (e.clientX - rect.left) * scale - pad.l;
+      const span = width - pad.l - pad.r;
+      const idx = Math.max(0, Math.min(n - 1, Math.round((rel / span) * (n - 1))));
+      if (idx !== state.month) { state.month = idx; updateSelection(); }
+    }
+    trendHost.addEventListener('pointermove', pickFromEvent);
+    trendHost.addEventListener('focusin', (e) => {
+      const dot = e.target.closest('.dot-cur');
+      if (!dot) return;
+      const idx = Number(dot.dataset.i);
+      if (idx !== state.month) { state.month = idx; updateSelection(); }
+    });
+    trendHost.addEventListener('click', (e) => {
+      const dot = e.target.closest('.dot-cur');
+      if (dot) { state.month = Number(dot.dataset.i); updateSelection(); }
+    });
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderTrend, 120);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

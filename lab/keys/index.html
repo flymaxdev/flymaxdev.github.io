@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>快捷键面板 · flymaxdev</title>
+  <meta name="description" content="全局快捷键与命令面板：按 / 或 Ctrl+K 唤起，方向键选择、Enter 执行、Esc 关闭，焦点顺序与视觉顺序一致。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .lead { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+    .lead .btn { gap: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .keys-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .keys-table th, .keys-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .keys-table th { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
+    .keys-table td:last-child { text-align: right; white-space: nowrap; }
+    .keys-table .group { color: var(--faint); font-family: var(--mono); font-size: 11px; }
+    .keyset { display: inline-flex; gap: 4px; align-items: center; }
+    .keyset .sep { color: var(--faint); font-size: 11px; }
+
+    .log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 240px; overflow: auto; }
+    .log li { font-family: var(--mono); font-size: 12px; color: var(--sub); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 10px; }
+    .log li b { color: var(--text); font-weight: 500; }
+    .log li .time { color: var(--faint); margin-right: 8px; }
+    .log .empty { color: var(--faint); border-style: dashed; }
+
+    .samples { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+    .samples li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; font-size: 13px; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 7px 10px; }
+    .samples .v { font-family: var(--mono); font-size: 12px; color: var(--sub); }
+
+    dialog#palette {
+      width: min(520px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+      background: var(--bg); color: var(--text); box-shadow: var(--shadow);
+    }
+    dialog#palette::backdrop { background: rgba(0, 0, 0, .5); backdrop-filter: blur(2px); }
+    .palette-box { padding: 14px; }
+    #paletteInput { font-size: 14px; }
+    #paletteList { list-style: none; margin: 10px 0 0; padding: 0; max-height: 280px; overflow: auto; display: grid; gap: 2px; }
+    #paletteList li {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center;
+      padding: 8px 10px; border-radius: var(--r-sm); font-size: 13.5px; cursor: pointer;
+    }
+    #paletteList li .g { font-family: var(--mono); font-size: 10.5px; color: var(--faint); margin-right: 8px; }
+    #paletteList li[aria-selected="true"] { background: var(--hover); color: var(--accent); }
+    #paletteList li[aria-selected="true"] .g { color: var(--accent); }
+    #paletteList .none { color: var(--faint); cursor: default; grid-template-columns: 1fr; }
+    .palette-foot { margin: 10px 0 0; font-size: 11.5px; color: var(--faint); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../prototypes.html">← 原型列表</a>
+      <span class="lab-title">快捷键面板</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / Keys</p>
+      <h1>快捷键面板</h1>
+      <p>功能藏得深时，用户记不住入口。这里把常用操作注册成全局快捷键，并提供命令面板兜底：按 <span class="kbd">/</span> 或 <span class="kbd">Ctrl</span> + <span class="kbd">K</span> 唤起，方向键选择、Enter 执行、Esc 关闭。单键快捷键在输入框里不会触发。</p>
+    </section>
+
+    <section class="panel">
+      <div class="lead">
+        <button class="btn primary" id="openPalette" type="button">打开命令面板 <span class="kbd">/</span></button>
+        <span class="note">下面每个操作都有按钮，鼠标和键盘都能触发。</span>
+      </div>
+
+      <div class="grid">
+        <div>
+          <h2>已注册的快捷键</h2>
+          <p class="hint">键位写在右侧；没有键位的操作只能从命令面板进入。</p>
+          <table class="keys-table">
+            <thead><tr><th scope="col">操作</th><th scope="col">分组</th><th scope="col">键位</th></tr></thead>
+            <tbody id="keysBody"></tbody>
+          </table>
+        </div>
+
+        <div>
+          <h2>操作日志</h2>
+          <p class="hint">每执行一次操作就追加一条，用来确认快捷键真的生效。</p>
+          <ol class="log" id="log" tabindex="-1" aria-live="polite"></ol>
+
+          <h2 style="margin-top:18px">示例数据</h2>
+          <p class="hint">「添加一条示例数据」会往这里追加一行。</p>
+          <ul class="samples" id="samples"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="palette" aria-label="命令面板">
+    <div class="palette-box">
+      <input id="paletteInput" class="field" type="search" placeholder="输入命令名称或关键词…" autocomplete="off"
+             role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list">
+      <ul id="paletteList" role="listbox" aria-label="命令列表"></ul>
+      <p class="palette-foot">
+        <span class="kbd">↑</span><span class="kbd">↓</span> 选择
+        <span class="kbd">Enter</span> 执行
+        <span class="kbd">Esc</span> 关闭
+      </p>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 快捷键面板</footer>
+
+  <script>
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+    }
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    themeBtn.addEventListener('click', () => run(COMMANDS.find((c) => c.id === 'theme')));
+
+    const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+
+    // ---------- 命令 ----------
+    const SAMPLE_NAMES = ['需求评审', '接口联调', '视觉走查', '灰度发布', '回归测试', '文档归档'];
+    const COMMANDS = [
+      { id: 'palette', group: '面板', title: '打开命令面板', keys: ['/', 'Ctrl K'], keywords: '命令 面板 搜索 command palette', run: () => openPalette() },
+      { id: 'theme', group: '外观', title: '切换主题', keys: ['T'], keywords: '主题 夜 糖 纸 theme', run: () => {
+        const order = ['dark', 'macaron', 'classic'];
+        const current = document.documentElement.getAttribute('data-theme');
+        applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+      } },
+      { id: 'copy', group: '操作', title: '复制当前时间戳', keys: ['C'], keywords: '时间 复制 timestamp', run: () => {
+        const stamp = String(Math.floor(Date.now() / 1000));
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(stamp).catch(() => {});
+        }
+        log(`时间戳 <b>${stamp}</b> 已复制`);
+      } },
+      { id: 'sample', group: '操作', title: '添加一条示例数据', keys: ['R'], keywords: '随机 示例 数据 random', run: () => {
+        const li = document.createElement('li');
+        const name = SAMPLE_NAMES[Math.floor(Math.random() * SAMPLE_NAMES.length)];
+        const value = (Math.random() * 90 + 10).toFixed(1);
+        li.innerHTML = `<span>${esc(name)}</span><span class="v">${value} 分</span>`;
+        document.getElementById('samples').prepend(li);
+      } },
+      { id: 'clear', group: '操作', title: '清空操作日志', keys: ['L'], keywords: '清空 日志 log', run: () => { state.logged = 0; renderLog(); } },
+      { id: 'top', group: '导航', title: '回到页面顶部', keys: ['G'], keywords: '顶部 滚动 top', run: () => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }) },
+      { id: 'log', group: '导航', title: '跳到操作日志', keys: [], keywords: '日志 跳转 log', run: () => {
+        const el = document.getElementById('log');
+        el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+        el.focus();
+      } },
+      { id: 'list', group: '导航', title: '打开原型列表', keys: [], keywords: '原型 列表 返回 back', run: () => { window.location.href = '../../prototypes.html'; } }
+    ];
+
+    const state = { query: '', active: 0, entries: [], logged: 0 };
+
+    // ---------- 日志 ----------
+    function log(html) {
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      state.logged += 1;
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="time">${time}</span>${html}`;
+      const list = document.getElementById('log');
+      list.querySelector('.empty')?.remove();
+      list.prepend(li);
+    }
+    function renderLog() {
+      document.getElementById('log').innerHTML = state.logged
+        ? ''
+        : '<li class="empty">还没有操作。按 T、C、R、L、G 或者打开命令面板试试。</li>';
+    }
+
+    function run(cmd) {
+      if (!cmd) return;
+      if (cmd.id !== 'clear') log(`执行「<b>${esc(cmd.title)}</b>」`);
+      cmd.run();
+    }
+
+    // ---------- 快捷键表 ----------
+    function renderKeys() {
+      document.getElementById('keysBody').innerHTML = COMMANDS.map((cmd) => {
+        const keys = cmd.keys.length
+          ? `<span class="keyset">${cmd.keys.map((k) => `<span class="kbd">${esc(k)}</span>`).join('<span class="sep">或</span>')}</span>`
+          : '<span class="note">仅命令面板</span>';
+        return `<tr><td>${esc(cmd.title)}</td><td class="group">${esc(cmd.group)}</td><td>${keys}</td></tr>`;
+      }).join('');
+    }
+
+    // ---------- 命令面板 ----------
+    const palette = document.getElementById('palette');
+    const paletteInput = document.getElementById('paletteInput');
+    const paletteList = document.getElementById('paletteList');
+
+    function filteredCommands() {
+      const q = state.query.trim().toLowerCase();
+      if (!q) return COMMANDS;
+      return COMMANDS.filter((c) => `${c.title} ${c.group} ${c.keywords}`.toLowerCase().includes(q));
+    }
+
+    function renderPalette() {
+      state.entries = filteredCommands();
+      if (state.active >= state.entries.length) state.active = 0;
+      if (!state.entries.length) {
+        paletteList.innerHTML = '<li class="none" role="option" aria-selected="false">没有匹配的命令</li>';
+        paletteInput.removeAttribute('aria-activedescendant');
+        return;
+      }
+      paletteList.innerHTML = state.entries.map((cmd, i) => `
+        <li id="cmd-${cmd.id}" role="option" data-i="${i}" aria-selected="${i === state.active}">
+          <span><span class="g">${esc(cmd.group)}</span>${esc(cmd.title)}</span>
+          <span class="keyset">${cmd.keys.filter((k) => k.length === 1).map((k) => `<span class="kbd">${esc(k)}</span>`).join('')}</span>
+        </li>`).join('');
+      const active = paletteList.querySelector('[aria-selected="true"]');
+      if (active) {
+        paletteInput.setAttribute('aria-activedescendant', active.id);
+        active.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function setActive(i) {
+      const n = state.entries.length;
+      if (!n) return;
+      state.active = (i + n) % n;
+      renderPalette();
+    }
+
+    function openPalette() {
+      state.query = '';
+      state.active = 0;
+      paletteInput.value = '';
+      if (!palette.open) palette.showModal();
+      renderPalette();
+      paletteInput.focus();
+    }
+
+    function closePalette() {
+      if (palette.open) palette.close();
+    }
+
+    paletteInput.addEventListener('input', () => {
+      state.query = paletteInput.value;
+      state.active = 0;
+      renderPalette();
+    });
+    paletteInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(state.active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(state.active - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); setActive(0); }
+      else if (e.key === 'End') { e.preventDefault(); setActive(state.entries.length - 1); }
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        const cmd = state.entries[state.active];
+        closePalette();
+        run(cmd);
+      }
+    });
+    paletteList.addEventListener('pointermove', (e) => {
+      const li = e.target.closest('li[data-i]');
+      if (!li) return;
+      const i = Number(li.dataset.i);
+      if (i !== state.active) { state.active = i; renderPalette(); }
+    });
+    paletteList.addEventListener('click', (e) => {
+      const li = e.target.closest('li[data-i]');
+      if (!li) return;
+      const cmd = state.entries[Number(li.dataset.i)];
+      closePalette();
+      run(cmd);
+    });
+    palette.addEventListener('close', () => {
+      state.query = '';
+      paletteInput.value = '';
+    });
+
+    document.getElementById('openPalette').addEventListener('click', openPalette);
+
+    // ---------- 全局快捷键 ----------
+    document.addEventListener('keydown', (e) => {
+      if (palette.open) return;
+      const target = e.target;
+      const tag = (target && target.tagName ? target.tagName : '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable);
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openPalette();
+        return;
+      }
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (key === '/') { e.preventDefault(); openPalette(); return; }
+      const cmd = COMMANDS.find((c) => c.keys.some((k) => k.length === 1 && k.toLowerCase() === key));
+      if (cmd) { e.preventDefault(); run(cmd); }
+    });
+
+    renderKeys();
+    renderLog();
+  </script>
+</body>
+</html>

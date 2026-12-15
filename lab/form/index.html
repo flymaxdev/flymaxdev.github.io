@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>表单流程 · flymaxdev</title>
+  <meta name="description" content="三步表单：每步只校验当前步骤、错误提示在字段下方、草稿自动暂存、提交有加载态。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .steps { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 20px; padding: 0; }
+    .steps button {
+      display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: transparent;
+      color: var(--sub); border-radius: 999px; padding: 6px 14px 6px 6px; font-size: 13px; cursor: pointer;
+    }
+    .steps .no { font-family: var(--mono); font-size: 11px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-strong); }
+    .steps button[aria-current="step"] { border-color: var(--accent); color: var(--text); }
+    .steps button[aria-current="step"] .no { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .steps button[data-done="true"] .no { border-color: var(--accent); color: var(--accent); }
+    .steps button[disabled] { opacity: .45; cursor: not-allowed; }
+
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .step-title { font-family: var(--font-head); font-size: 17px; font-weight: 650; margin: 0 0 4px; }
+    .step-hint { margin: 0 0 18px; color: var(--sub); font-size: 13px; }
+    .row { margin-bottom: 16px; }
+    .row label .req { color: var(--accent); }
+    .row .hint { margin: 6px 0 0; font-size: 12px; color: var(--faint); }
+    .row .error { margin: 6px 0 0; min-height: 0; font-size: 12.5px; }
+    .row .error:empty { display: none; }
+    .row [aria-invalid="true"] { border-color: var(--danger); }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
+    .counter { float: right; font-family: var(--mono); font-size: 11px; color: var(--faint); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .draft { margin-left: auto; display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+
+    .review { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px 16px; margin: 0; font-size: 13.5px; }
+    .review dt { color: var(--sub); font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; }
+    .review dd { margin: 0; word-break: break-word; }
+    pre.payload {
+      margin: 14px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md);
+      font-family: var(--mono); font-size: 12px; line-height: 1.6; overflow-x: auto; color: var(--sub);
+    }
+    .done-mark { font-family: var(--mono); font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../prototypes.html">← 原型列表</a>
+      <span class="lab-title">表单流程</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / Form</p>
+      <h1>表单流程</h1>
+      <p>长表单一次提交报一堆错，用户不知道从哪改起。这里拆成三步：每步只校验当前步骤，标签在上、错误提示在字段下方，必填规则写在填写之前；输入自动暂存草稿，提交按钮有加载态。</p>
+    </section>
+
+    <section class="panel" id="formPanel">
+      <ol class="steps" id="steps">
+        <li><button type="button" data-goto="1"><span class="no">1</span>基本信息</button></li>
+        <li><button type="button" data-goto="2"><span class="no">2</span>需求</button></li>
+        <li><button type="button" data-goto="3"><span class="no">3</span>确认</button></li>
+      </ol>
+
+      <form id="form" novalidate>
+        <fieldset class="step" data-step="1">
+          <p class="step-title">基本信息</p>
+          <p class="step-hint">带 * 的是必填项。填完这一步才会校验下一步。</p>
+          <div class="row">
+            <label for="name">姓名 <span class="req">*</span></label>
+            <input class="field" id="name" name="name" type="text" autocomplete="name" aria-describedby="nameHint nameErr">
+            <p class="hint" id="nameHint">至少 2 个字符</p>
+            <p class="error" id="nameErr" aria-live="polite"></p>
+          </div>
+          <div class="two">
+            <div class="row">
+              <label for="email">邮箱 <span class="req">*</span></label>
+              <input class="field" id="email" name="email" type="email" autocomplete="email" aria-describedby="emailHint emailErr">
+              <p class="hint" id="emailHint">用于接收确认邮件，例如 name@example.com</p>
+              <p class="error" id="emailErr" aria-live="polite"></p>
+            </div>
+            <div class="row">
+              <label for="phone">手机号 <span class="req">*</span></label>
+              <input class="field" id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" aria-describedby="phoneHint phoneErr">
+              <p class="hint" id="phoneHint">11 位数字，以 1 开头</p>
+              <p class="error" id="phoneErr" aria-live="polite"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-step="2" hidden>
+          <p class="step-title">需求</p>
+          <p class="step-hint">预算和日期会用来排期，备注可以留空。</p>
+          <div class="two">
+            <div class="row">
+              <label for="type">项目类型 <span class="req">*</span></label>
+              <select class="field" id="type" name="type" aria-describedby="typeErr">
+                <option value="">请选择</option>
+                <option value="官网改版">官网改版</option>
+                <option value="中后台系统">中后台系统</option>
+                <option value="数据看板">数据看板</option>
+                <option value="移动端页面">移动端页面</option>
+              </select>
+              <p class="error" id="typeErr" aria-live="polite"></p>
+            </div>
+            <div class="row">
+              <label for="budget">预算（元） <span class="req">*</span></label>
+              <input class="field" id="budget" name="budget" type="number" min="0" step="500" inputmode="numeric" aria-describedby="budgetHint budgetErr">
+              <p class="hint" id="budgetHint">不低于 1000 元</p>
+              <p class="error" id="budgetErr" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="row">
+            <label for="date">期望上线日期 <span class="req">*</span></label>
+            <input class="field" id="date" name="date" type="date" aria-describedby="dateHint dateErr">
+            <p class="hint" id="dateHint">今天或之后的日期</p>
+            <p class="error" id="dateErr" aria-live="polite"></p>
+          </div>
+          <div class="row">
+            <label for="note"><span class="counter" id="noteCount">0 / 200</span>备注</label>
+            <textarea class="field" id="note" name="note" rows="4" maxlength="240" aria-describedby="noteHint noteErr"></textarea>
+            <p class="hint" id="noteHint">选填，不超过 200 字</p>
+            <p class="error" id="noteErr" aria-live="polite"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="step" data-step="3" hidden>
+          <p class="step-title">确认</p>
+          <p class="step-hint">提交前再核对一遍；要改的话点上面的步骤或「上一步」。</p>
+          <dl class="review" id="review"></dl>
+        </fieldset>
+
+        <div class="actions">
+          <button class="btn" id="prev" type="button">上一步</button>
+          <button class="btn primary" id="next" type="button">下一步</button>
+          <button class="btn primary" id="submit" type="submit" hidden>提交</button>
+          <button class="btn" id="fillDemo" type="button">填入示例</button>
+          <div class="draft">
+            <span id="draftNote">草稿未保存</span>
+            <button class="btn" id="clearDraft" type="button">清空草稿</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="donePanel" hidden>
+      <p class="done-mark">已提交</p>
+      <h2>提交成功</h2>
+      <p class="hint">下面是这次提交的载荷。草稿已清空，重新填写会得到一份空白表单。</p>
+      <pre class="payload" id="payload"></pre>
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn" id="again" type="button">重新填写</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 表单流程</footer>
+
+  <script>
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+    }
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    // ---------- 规则 ----------
+    const DRAFT_KEY = 'labForm:draft';
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const STEP_FIELDS = { 1: ['name', 'email', 'phone'], 2: ['type', 'budget', 'date', 'note'], 3: [] };
+    const RULES = {
+      name: { label: '姓名', test: (v) => v.trim().length >= 2, msg: '请填写姓名，至少 2 个字符。' },
+      email: { label: '邮箱', test: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), msg: '请填写有效的邮箱地址，例如 name@example.com。' },
+      phone: { label: '手机号', test: (v) => /^1\d{10}$/.test(v.trim()), msg: '请填写 11 位手机号，以 1 开头。' },
+      type: { label: '项目类型', test: (v) => v !== '', msg: '请选择项目类型。' },
+      budget: { label: '预算', test: (v) => v !== '' && Number(v) >= 1000, msg: '预算不低于 1000 元。' },
+      date: { label: '期望上线日期', test: (v) => v !== '' && v >= todayStr, msg: '请选择今天或之后的日期。' },
+      note: { label: '备注', test: (v) => v.length <= 200, msg: '备注不超过 200 字。' }
+    };
+
+    const form = document.getElementById('form');
+    const els = {
+      name: document.getElementById('name'),
+      email: document.getElementById('email'),
+      phone: document.getElementById('phone'),
+      type: document.getElementById('type'),
+      budget: document.getElementById('budget'),
+      date: document.getElementById('date'),
+      note: document.getElementById('note')
+    };
+    els.date.min = todayStr;
+
+    const state = { step: 1, touched: new Set(), submitting: false };
+    const values = () => Object.fromEntries(Object.entries(els).map(([k, el]) => [k, el.value]));
+
+    // ---------- 校验 ----------
+    function setError(key, msg) {
+      const err = document.getElementById(`${key}Err`);
+      err.textContent = msg || '';
+      els[key].setAttribute('aria-invalid', msg ? 'true' : 'false');
+    }
+    function validateField(key) {
+      const ok = RULES[key].test(els[key].value);
+      setError(key, ok ? '' : RULES[key].msg);
+      return ok;
+    }
+    function validateStep(step) {
+      // 每步只校验当前步骤的字段。
+      const results = STEP_FIELDS[step].map((key) => {
+        state.touched.add(key);
+        return validateField(key);
+      });
+      const firstBad = STEP_FIELDS[step].find((key) => els[key].getAttribute('aria-invalid') === 'true');
+      if (firstBad) els[firstBad].focus();
+      return results.every(Boolean);
+    }
+
+    // ---------- 步骤 ----------
+    function renderSteps() {
+      document.querySelectorAll('.step').forEach((fs) => { fs.hidden = Number(fs.dataset.step) !== state.step; });
+      document.querySelectorAll('[data-goto]').forEach((btn) => {
+        const target = Number(btn.dataset.goto);
+        btn.setAttribute('aria-current', target === state.step ? 'step' : 'false');
+        btn.dataset.done = String(target < state.step);
+        btn.disabled = target > state.step;
+      });
+      document.getElementById('prev').disabled = state.step === 1;
+      document.getElementById('next').hidden = state.step === 3;
+      document.getElementById('submit').hidden = state.step !== 3;
+      if (state.step === 3) renderReview();
+    }
+
+    function renderReview() {
+      const v = values();
+      const rows = [
+        ['姓名', v.name], ['邮箱', v.email], ['手机号', v.phone],
+        ['项目类型', v.type], ['预算', v.budget ? `${Number(v.budget).toLocaleString('zh-CN')} 元` : ''],
+        ['期望上线日期', v.date], ['备注', v.note || '（未填写）']
+      ];
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      document.getElementById('review').innerHTML = rows.map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
+    }
+
+    function goTo(step) {
+      state.step = Math.max(1, Math.min(3, step));
+      renderSteps();
+    }
+
+    document.getElementById('next').addEventListener('click', () => {
+      if (validateStep(state.step)) goTo(state.step + 1);
+    });
+    document.getElementById('prev').addEventListener('click', () => goTo(state.step - 1));
+    document.getElementById('steps').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-goto]');
+      if (!btn || btn.disabled) return;
+      const target = Number(btn.dataset.goto);
+      if (target < state.step) goTo(target);
+    });
+
+    // ---------- 字段事件 ----------
+    Object.entries(els).forEach(([key, el]) => {
+      el.addEventListener('blur', () => { state.touched.add(key); validateField(key); });
+      el.addEventListener('input', () => {
+        if (key === 'note') document.getElementById('noteCount').textContent = `${el.value.length} / 200`;
+        if (state.touched.has(key)) validateField(key);
+        scheduleDraft();
+      });
+      el.addEventListener('change', () => {
+        if (state.touched.has(key)) validateField(key);
+        scheduleDraft();
+      });
+    });
+
+    // ---------- 草稿 ----------
+    let draftTimer;
+    function draftNote(text) { document.getElementById('draftNote').textContent = text; }
+    function saveDraft() {
+      const now = new Date();
+      const stamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ values: values(), step: state.step, savedAt: Date.now() }));
+        draftNote(`草稿已保存 ${stamp}`);
+      } catch (e) {
+        draftNote('草稿保存失败');
+      }
+    }
+    function scheduleDraft() {
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(saveDraft, 300);
+    }
+    function clearDraft() {
+      clearTimeout(draftTimer);
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+      draftNote('草稿已清空');
+    }
+    function restoreDraft() {
+      let raw = null;
+      try { raw = localStorage.getItem(DRAFT_KEY); } catch (e) {}
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        Object.entries(data.values || {}).forEach(([k, v]) => { if (els[k]) els[k].value = v; });
+        document.getElementById('noteCount').textContent = `${els.note.value.length} / 200`;
+        state.step = Math.max(1, Math.min(3, Number(data.step) || 1));
+        draftNote('已恢复上次草稿');
+      } catch (e) {
+        draftNote('草稿已损坏，已忽略');
+      }
+    }
+    document.getElementById('clearDraft').addEventListener('click', () => {
+      clearDraft();
+      form.reset();
+      state.touched.clear();
+      Object.keys(els).forEach((k) => setError(k, ''));
+      document.getElementById('noteCount').textContent = '0 / 200';
+      goTo(1);
+    });
+
+    // ---------- 填入示例 ----------
+    document.getElementById('fillDemo').addEventListener('click', () => {
+      const future = new Date(today.getTime() + 30 * 86400000);
+      const futureStr = `${future.getFullYear()}-${String(future.getMonth() + 1).padStart(2, '0')}-${String(future.getDate()).padStart(2, '0')}`;
+      els.name.value = '林晓雨';
+      els.email.value = 'xiaoyu@example.com';
+      els.phone.value = '13800138000';
+      els.type.value = '中后台系统';
+      els.budget.value = '60000';
+      els.date.value = futureStr;
+      els.note.value = '希望先做客户管理模块，三个月内上线。';
+      document.getElementById('noteCount').textContent = `${els.note.value.length} / 200`;
+      Object.keys(els).forEach((k) => { state.touched.add(k); validateField(k); });
+      scheduleDraft();
+    });
+
+    // ---------- 提交 ----------
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (state.submitting) return;
+      const ok1 = validateStep(1);
+      const ok2 = validateStep(2);
+      if (!ok1) { goTo(1); validateStep(1); return; }
+      if (!ok2) { goTo(2); validateStep(2); return; }
+
+      const submit = document.getElementById('submit');
+      state.submitting = true;
+      submit.disabled = true;
+      submit.textContent = '提交中…';
+      await new Promise((r) => setTimeout(r, 800));
+
+      const v = values();
+      const payload = {
+        name: v.name.trim(), email: v.email.trim(), phone: v.phone.trim(),
+        type: v.type, budget: Number(v.budget), date: v.date,
+        note: v.note.trim() || null,
+        submittedAt: new Date().toISOString()
+      };
+      document.getElementById('payload').textContent = JSON.stringify(payload, null, 2);
+      document.getElementById('formPanel').hidden = true;
+      document.getElementById('donePanel').hidden = false;
+      clearDraft();
+      state.submitting = false;
+      submit.disabled = false;
+      submit.textContent = '提交';
+    });
+
+    document.getElementById('again').addEventListener('click', () => {
+      form.reset();
+      state.touched.clear();
+      Object.keys(els).forEach((k) => setError(k, ''));
+      document.getElementById('noteCount').textContent = '0 / 200';
+      document.getElementById('donePanel').hidden = true;
+      document.getElementById('formPanel').hidden = false;
+      goTo(1);
+    });
+
+    restoreDraft();
+    renderSteps();
+  </script>
+</body>
+</html>

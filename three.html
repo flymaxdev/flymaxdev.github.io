@@ -458,34 +458,34 @@
         degrade: '检测到帧率下降时自动减少粒子数量；系统开启减弱动效时改为静态。'
       },
       {
-        title: '数据三维可视化', category: '可视化', preview: 'lattice', year: '2025', status: '示例',
+        title: '数据三维可视化', category: '可视化', preview: 'lattice', year: '2026', status: '已上线',
         desc: '把多维业务数据映射到空间坐标、颜色和动效，支持拾取与详情联动。',
-        tags: ['DataViz', 'Raycaster', 'Vue'],
-        render: 'WebGL2', input: '点击拾取', perf: '目标 60fps',
-        demo: '', repo: '',
+        tags: ['DataViz', 'Raycaster', 'InstancedMesh'],
+        render: 'WebGL2', input: '点击拾取', perf: '按需渲染',
+        demo: './lab/dataviz/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/dataviz',
         scene: '表格里看不出异常的数据，放到空间里往往一眼能看出来。',
-        impl: '用 Raycaster 做拾取，拾取结果通过事件抛给外部框架，详情面板由普通 DOM 渲染。',
+        impl: '用 InstancedMesh 批量渲染，Raycaster 拾取命中的实例，详情面板由普通 DOM 渲染。',
         degrade: '数据量过大时先聚合再渲染；不支持 WebGL 时退回二维表格视图。'
       },
       {
-        title: '着色器材质试验', category: 'WebGL', preview: 'ring', year: '2025', status: '示例',
+        title: '着色器材质试验', category: 'WebGL', preview: 'ring', year: '2026', status: '已上线',
         desc: '一组可复用的着色器材质片段，用来验证光照、溶解和流动等效果。',
-        tags: ['GLSL', '材质', '后处理'],
-        render: '着色器', input: '参数滑块', perf: '目标 60fps',
-        demo: '', repo: '',
+        tags: ['GLSL', '材质', 'Uniform'],
+        render: '着色器', input: '参数滑块', perf: '按需渲染',
+        demo: './lab/shaders/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/shaders',
         scene: '同一个几何体换不同材质，差别有多大，需要直接看。',
         impl: '材质片段统一管理，参数通过滑块实时写入 uniform，切换材质不重新编译整条管线。',
-        degrade: '低端设备关闭后处理，只保留基础材质。'
+        degrade: '帧率连续偏低时自动切到性能模式：只保留基础材质、降低渲染分辨率并停止时间更新。'
       },
       {
-        title: '室内漫游场景', category: 'Three.js', preview: 'cube', year: '2025', status: '示例',
+        title: '室内漫游场景', category: 'Three.js', preview: 'cube', year: '2026', status: '已上线',
         desc: '带碰撞与视角限制的室内漫游场景，用于展示空间布局和动线。',
         tags: ['Three.js', '碰撞检测', '相机'],
-        render: 'WebGL2', input: '键盘 / 触摸', perf: '目标 30fps 以上',
-        demo: '', repo: '',
+        render: 'WebGL2', input: '键盘 / 触摸', perf: '按需渲染',
+        demo: './lab/room/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/room',
         scene: '给客户看平面布局时，漫游比图纸更直观。',
         impl: '相机高度固定、视角受限，用简单的包围盒做碰撞，碰撞失败时退回到最近的可通行点。',
-        degrade: '移动端降低阴影和贴图分辨率，必要时关闭实时阴影。'
+        degrade: '触屏设备默认低画质：关闭实时阴影并把渲染分辨率降到 1x。'
       }
     ];
 

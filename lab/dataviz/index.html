@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>数据三维可视化 · flymaxdev</title>
+  <meta name="description" content="把多维业务数据映射到空间坐标、颜色和大小：InstancedMesh 渲染、Raycaster 拾取、DOM 详情面板，数据量大时先聚合再渲染。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../vendor/three/three.module.js",
+        "three/addons/": "../vendor/three/addons/"
+      }
+    }
+  </script>
+  <style>
+    [data-theme="dark"] { --c1: #d4ff4f; --c2: #6fd3ff; --c3: #ffb86b; --c4: #ff8ad8; }
+    [data-theme="macaron"] { --c1: #ef6fa8; --c2: #6f8ff0; --c3: #e08a2e; --c4: #3fae93; }
+    [data-theme="classic"] { --c1: #a8402c; --c2: #3f6f8f; --c3: #8a6d1f; --c4: #4d7a4a; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 14px; }
+    .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r-md); overflow: hidden; }
+    .seg button { border: 0; background: transparent; color: var(--sub); padding: 7px 14px; font-size: 13px; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); cursor: pointer; }
+    .switch input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    .stage {
+      position: relative; height: 460px; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%), var(--bg-soft);
+    }
+    .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .legend { position: absolute; top: 12px; left: 14px; display: grid; gap: 6px; }
+    .legend button {
+      display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 78%, transparent);
+      color: var(--text); border-radius: 999px; padding: 4px 12px 4px 8px; font-size: 12px; cursor: pointer; text-align: left;
+    }
+    .legend button[aria-pressed="false"] { opacity: .45; }
+    .legend .sw { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+    .legend .n { font-family: var(--mono); font-size: 11px; color: var(--sub); }
+    .axes { position: absolute; right: 14px; bottom: 12px; font-family: var(--mono); font-size: 11px; color: var(--sub); text-align: right; line-height: 1.6; pointer-events: none; }
+    .fallback { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; color: var(--sub); font-size: 14px; }
+    .fallback.show { display: grid; }
+
+    .detail { margin-top: 14px; border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; }
+    .detail h2 { font-size: 14px; margin: 0 0 8px; }
+    .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; margin: 0; }
+    .kv dt { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin-bottom: 2px; }
+    .kv dd { margin: 0; font-family: var(--mono); font-size: 14px; }
+    .detail .empty { margin: 0; color: var(--sub); font-size: 13px; }
+
+    .table-wrap { margin-top: 14px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    th { color: var(--faint); font-weight: 500; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+    @media (max-width: 720px) { .stage { height: 340px; } }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../three.html">← 3D 展廊</a>
+      <span class="lab-title">数据三维可视化</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / DataViz 3D</p>
+      <h1>数据三维可视化</h1>
+      <p>表格里看不出异常的数据，放到空间里往往一眼能看出来。这里把客单价、活跃度、复购次数映射到三个轴，颜色表示品类，大小表示金额；用 Raycaster 做拾取，详情面板由普通 DOM 渲染。数据量过大时先聚合成格子再渲染，不支持 WebGL 时退回二维表格。</p>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="数据量">
+          <button type="button" data-size="240" aria-pressed="true">240 条</button>
+          <button type="button" data-size="2400" aria-pressed="false">2,400 条</button>
+          <button type="button" data-size="12000" aria-pressed="false">12,000 条</button>
+        </div>
+        <label class="switch" for="rotate"><input type="checkbox" id="rotate"> 自动旋转</label>
+        <button class="btn" id="toggleTable" type="button" aria-pressed="false">表格视图</button>
+        <span class="note" id="modeNote"></span>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="canvas" role="img" aria-label="客户数据三维散点图"></canvas>
+        <div class="legend" id="legend"></div>
+        <div class="axes" id="axes"></div>
+        <div class="fallback" id="fallback">当前环境无法创建 WebGL 上下文，已退回二维表格视图。</div>
+      </div>
+
+      <div class="detail">
+        <h2>选中记录</h2>
+        <p class="empty" id="detailEmpty">把指针移到点上查看详情；点击可以固定，再点一次取消。</p>
+        <dl class="kv" id="kv" hidden></dl>
+      </div>
+
+      <div class="table-wrap" id="tableWrap" hidden>
+        <table>
+          <caption class="note" style="text-align:left;padding:0 0 8px" id="tableCaption">前 50 条记录</caption>
+          <thead><tr><th scope="col">客户</th><th scope="col">品类</th><th scope="col">客单价（元）</th><th scope="col">复购（次）</th><th scope="col">活跃度</th><th scope="col">金额（元）</th></tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 数据三维可视化</footer>
+
+  <script>
+    setTimeout(function () {
+      if (window.__datavizReady) return;
+      var box = document.getElementById('fallback');
+      box.textContent = '3D 模块没有加载成功：请检查 three.js 资源路径或网络后刷新页面。';
+      box.classList.add('show');
+      document.getElementById('tableWrap').hidden = false;
+    }, 6000);
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const themeBtn = document.getElementById('themeToggle');
+    const CATEGORIES = ['家居', '数码', '服饰', '食品'];
+    const CAT_VARS = ['--c1', '--c2', '--c3', '--c4'];
+
+    const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+    // ---------- 数据 ----------
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    function makeRecords(n) {
+      const rand = mulberry32(20261215);
+      const gauss = (mean, sd) => {
+        const u = Math.max(1e-9, rand());
+        const v = rand();
+        return mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      };
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const cat = Math.floor(rand() * 4);
+        const price = Math.round(clamp(gauss([420, 780, 1150, 1600][cat], 170), 60, 2200));
+        const repeat = Math.round(clamp(gauss([2.2, 4.5, 6.5, 9][cat], 1.4), 0, 12));
+        const active = Math.round(clamp(gauss([35, 55, 72, 88][cat], 12), 0, 100));
+        out.push({ id: `U${String(i + 1).padStart(5, '0')}`, cat, price, repeat, active, amount: Math.round(price * (1 + repeat * 0.35)) });
+      }
+      return out;
+    }
+
+    const RANGES = { price: [60, 2200], active: [0, 100], repeat: [0, 12] };
+    const world = (rec) => new THREE.Vector3(
+      ((rec.price - RANGES.price[0]) / (RANGES.price[1] - RANGES.price[0])) * 8 - 4,
+      ((rec.active - RANGES.active[0]) / (RANGES.active[1] - RANGES.active[0])) * 5 - 2.5,
+      ((rec.repeat - RANGES.repeat[0]) / (RANGES.repeat[1] - RANGES.repeat[0])) * 8 - 4
+    );
+
+    // 数据量过大时按 10×10×10 分箱聚合，每个非空格子渲染一个点。
+    function aggregate(records, bins = 10) {
+      const cells = new Map();
+      records.forEach((rec) => {
+        const p = world(rec);
+        const key = [Math.floor(((p.x + 4) / 8) * bins), Math.floor(((p.y + 2.5) / 5) * bins), Math.floor(((p.z + 4) / 8) * bins)].join('|');
+        let cell = cells.get(key);
+        if (!cell) {
+          cell = { count: 0, price: 0, active: 0, repeat: 0, amount: 0, cats: [0, 0, 0, 0], sum: new THREE.Vector3() };
+          cells.set(key, cell);
+        }
+        cell.count += 1;
+        cell.price += rec.price; cell.active += rec.active; cell.repeat += rec.repeat; cell.amount += rec.amount;
+        cell.cats[rec.cat] += 1;
+        cell.sum.add(p);
+      });
+      return [...cells.values()].map((cell) => {
+        const cat = cell.cats.indexOf(Math.max(...cell.cats));
+        return {
+          aggregated: true,
+          cat,
+          count: cell.count,
+          price: Math.round(cell.price / cell.count),
+          active: Math.round(cell.active / cell.count),
+          repeat: Math.round(cell.repeat / cell.count),
+          amount: Math.round(cell.amount / cell.count),
+          pos: cell.sum.multiplyScalar(1 / cell.count)
+        };
+      });
+    }
+
+    // ---------- 场景 ----------
+    const stage = document.getElementById('stage');
+    const canvas = document.getElementById('canvas');
+    const state = {
+      size: 240, records: [], items: [], hover: -1, pinned: false,
+      visibleCats: [true, true, true, true], dirty: true, pointerDirty: false, visible: true, webgl: true
+    };
+    const pointer = new THREE.Vector2();
+    const pointerPx = { x: 0, y: 0, inside: false };
+
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch (e) {
+      state.webgl = false;
+      document.getElementById('fallback').classList.add('show');
+      document.getElementById('tableWrap').hidden = false;
+    }
+
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
+      camera.position.set(9.5, 6.2, 10.5);
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.15));
+      const dir = new THREE.DirectionalLight(0xffffff, 1.4);
+      dir.position.set(6, 10, 4);
+      scene.add(dir);
+
+      const grid = new THREE.GridHelper(8, 8, 0x888888, 0x444444);
+      grid.position.y = -2.5;
+      scene.add(grid);
+
+      const axisMat = new THREE.LineBasicMaterial({ color: 0x888888 });
+      const axisGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-4, -2.5, -4), new THREE.Vector3(4, -2.5, -4),
+        new THREE.Vector3(-4, -2.5, -4), new THREE.Vector3(-4, 2.5, -4),
+        new THREE.Vector3(-4, -2.5, -4), new THREE.Vector3(-4, -2.5, 4)
+      ]);
+      scene.add(new THREE.LineSegments(axisGeo, axisMat));
+
+      function makeLabel(text) {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 64;
+        const tex = new THREE.CanvasTexture(c);
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+        sprite.scale.set(1.7, 0.42, 1);
+        sprite.userData = { canvas: c, tex, text };
+        return sprite;
+      }
+      function drawLabel(sprite, color) {
+        const { canvas: c, tex, text } = sprite.userData;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.font = '26px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, c.width / 2, c.height / 2);
+        tex.needsUpdate = true;
+      }
+      const labels = [
+        { sprite: makeLabel('客单价 →'), pos: [4.4, -2.5, -4] },
+        { sprite: makeLabel('活跃度 ↑'), pos: [-4, 3.0, -4] },
+        { sprite: makeLabel('复购次数 ↗'), pos: [-4, -2.5, 4.4] }
+      ];
+      labels.forEach((l) => { l.sprite.position.set(...l.pos); scene.add(l.sprite); });
+
+      const MAX_INSTANCES = 2400;
+      const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0xffffff }), MAX_INSTANCES);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.count = 0;
+      scene.add(mesh);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.autoRotateSpeed = 0.9;
+      controls.addEventListener('change', () => { state.dirty = true; });
+
+      const raycaster = new THREE.Raycaster();
+      const dummy = new THREE.Object3D();
+      const highlight = new THREE.Color();
+
+      function catColor(i) { return new THREE.Color(cssVar(CAT_VARS[i]) || '#d4ff4f'); }
+
+      function build() {
+        const filtered = state.records.filter((r) => state.visibleCats[r.cat]);
+        const useAggregate = state.size > MAX_INSTANCES;
+        const items = useAggregate ? aggregate(filtered) : filtered.map((rec) => ({ aggregated: false, cat: rec.cat, rec, pos: world(rec) }));
+
+        const maxAmount = Math.max(1, ...items.map((it) => (it.aggregated ? it.amount * it.count : it.rec.amount)));
+        const maxCount = Math.max(1, ...items.map((it) => (it.aggregated ? it.count : 1)));
+
+        state.items = items.slice(0, MAX_INSTANCES).map((it) => {
+          const scale = it.aggregated
+            ? 0.12 + Math.sqrt(it.count / maxCount) * 0.34
+            : 0.07 + ((it.rec.amount / maxAmount) ** 0.5) * 0.1;
+          return { ...it, scale, color: catColor(it.cat) };
+        });
+
+        mesh.count = state.items.length;
+        state.items.forEach((it, i) => {
+          dummy.position.copy(it.pos);
+          dummy.scale.setScalar(it.scale);
+          dummy.updateMatrix();
+          mesh.setMatrixAt(i, dummy.matrix);
+          mesh.setColorAt(i, it.color);
+        });
+        mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+        mesh.computeBoundingSphere();
+        mesh.computeBoundingBox();
+
+        state.hover = -1;
+        state.pinned = false;
+        renderDetail(-1);
+        document.getElementById('modeNote').textContent = useAggregate
+          ? `聚合模式：${filtered.length.toLocaleString('zh-CN')} 条 → ${state.items.length} 个格子（10×10×10 分箱）`
+          : `明细模式：${state.items.length.toLocaleString('zh-CN')} 条，每条一个点`;
+        state.dirty = true;
+      }
+
+      function applyInstance(i, scaleMul, color) {
+        const it = state.items[i];
+        dummy.position.copy(it.pos);
+        dummy.scale.setScalar(it.scale * scaleMul);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+        mesh.setColorAt(i, color);
+      }
+
+      function setHover(i) {
+        if (i === state.hover) return;
+        if (state.hover >= 0) applyInstance(state.hover, 1, state.items[state.hover].color);
+        state.hover = i;
+        if (i >= 0) applyInstance(i, 1.7, highlight);
+        mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+        renderDetail(i);
+        state.dirty = true;
+      }
+
+      function pick() {
+        if (!pointerPx.inside) { if (!state.pinned) setHover(-1); return; }
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = ((pointerPx.x - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((pointerPx.y - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObject(mesh, false);
+        if (state.pinned) return;
+        setHover(hits.length ? hits[0].instanceId : -1);
+      }
+
+      canvas.addEventListener('pointermove', (e) => { pointerPx.x = e.clientX; pointerPx.y = e.clientY; pointerPx.inside = true; state.pointerDirty = true; });
+      canvas.addEventListener('pointerleave', () => { pointerPx.inside = false; state.pointerDirty = true; });
+      canvas.addEventListener('click', () => {
+        if (state.hover < 0) { state.pinned = false; return; }
+        state.pinned = !state.pinned;
+        if (!state.pinned) setHover(-1);
+      });
+
+      function resize() {
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        state.dirty = true;
+      }
+      window.addEventListener('resize', resize);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => { state.visible = entries.some((e) => e.isIntersecting); }, { threshold: 0.02 }).observe(stage);
+      }
+
+      function tick() {
+        requestAnimationFrame(tick);
+        if (!state.visible || document.hidden) return;
+        const moved = controls.update();
+        if (moved || state.pointerDirty || state.dirty) {
+          if (state.pointerDirty) { pick(); state.pointerDirty = false; }
+          renderer.render(scene, camera);
+          state.dirty = false;
+        }
+      }
+
+      window.syncDatavizTheme = () => {
+        const sub = cssVar('--sub') || '#9d9d95';
+        axisMat.color.set(sub);
+        grid.material.opacity = 0.25;
+        grid.material.transparent = true;
+        labels.forEach((l) => drawLabel(l.sprite, sub));
+        highlight.set(cssVar('--text') || '#ffffff');
+        build();
+      };
+
+      // ---------- 控件 ----------
+      document.querySelectorAll('[data-size]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.size = Number(btn.dataset.size);
+          state.records = makeRecords(state.size);
+          document.querySelectorAll('[data-size]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          build();
+          renderTable();
+        });
+      });
+      document.getElementById('rotate').addEventListener('change', (e) => {
+        controls.autoRotate = e.target.checked;
+        state.dirty = true;
+      });
+      document.getElementById('toggleTable').addEventListener('click', (e) => {
+        const wrap = document.getElementById('tableWrap');
+        wrap.hidden = !wrap.hidden;
+        e.currentTarget.setAttribute('aria-pressed', String(!wrap.hidden));
+      });
+      document.getElementById('legend').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        const i = Number(btn.dataset.cat);
+        state.visibleCats[i] = !state.visibleCats[i];
+        if (state.visibleCats.every((v) => !v)) state.visibleCats[i] = true;
+        renderLegend();
+        build();
+      });
+
+      window.__dataviz = { state, mesh, camera, setHover, build, controls };
+      // 场景构建放在数据与主题就绪之后，由脚本末尾调用。
+      window.__datavizInit = () => { resize(); build(); requestAnimationFrame(tick); };
+    }
+
+    // ---------- DOM 渲染 ----------
+    function renderLegend() {
+      const counts = [0, 0, 0, 0];
+      state.records.forEach((r) => { counts[r.cat] += 1; });
+      document.getElementById('legend').innerHTML = CATEGORIES.map((name, i) => `
+        <button type="button" data-cat="${i}" aria-pressed="${state.visibleCats[i]}">
+          <span class="sw" style="background:var(${CAT_VARS[i]})"></span>${esc(name)}<span class="n">${counts[i]}</span>
+        </button>`).join('');
+      document.getElementById('axes').innerHTML = 'X 客单价<br>Y 活跃度<br>Z 复购次数';
+    }
+
+    function renderDetail(i) {
+      const empty = document.getElementById('detailEmpty');
+      const kv = document.getElementById('kv');
+      const it = i >= 0 ? state.items[i] : null;
+      if (!it) {
+        empty.hidden = false;
+        kv.hidden = true;
+        empty.textContent = state.pinned ? '' : '把指针移到点上查看详情；点击可以固定，再点一次取消。';
+        return;
+      }
+      empty.hidden = true;
+      kv.hidden = false;
+      const rows = it.aggregated
+        ? [['格子内记录', `${it.count} 条`], ['主要品类', CATEGORIES[it.cat]], ['平均客单价', `${it.price} 元`], ['平均复购', `${it.repeat} 次`], ['平均活跃度', `${it.active}`], ['平均金额', `${it.amount} 元`]]
+        : [['客户', it.rec.id], ['品类', CATEGORIES[it.cat]], ['客单价', `${it.rec.price} 元`], ['复购', `${it.rec.repeat} 次`], ['活跃度', `${it.rec.active}`], ['金额', `${it.rec.amount.toLocaleString('zh-CN')} 元`]];
+      kv.innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+    }
+
+    function renderTable() {
+      const rows = state.records.slice(0, 50);
+      document.getElementById('tableCaption').textContent = `前 ${rows.length} 条记录（共 ${state.records.length.toLocaleString('zh-CN')} 条）`;
+      document.getElementById('tableBody').innerHTML = rows.map((r) => `
+        <tr><td>${esc(r.id)}</td><td>${esc(CATEGORIES[r.cat])}</td><td>${r.price}</td><td>${r.repeat}</td><td>${r.active}</td><td>${r.amount.toLocaleString('zh-CN')}</td></tr>`).join('');
+    }
+
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      if (typeof window.syncDatavizTheme === 'function') window.syncDatavizTheme();
+    }
+
+    state.records = makeRecords(state.size);
+    renderLegend();
+    renderTable();
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    if (typeof window.__datavizInit === 'function') window.__datavizInit();
+    window.__datavizReady = true;
+  </script>
+</body>
+</html>

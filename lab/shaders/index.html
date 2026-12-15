@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>着色器材质试验 · flymaxdev</title>
+  <meta name="description" content="同一个几何体换三种着色器材质：基础光照、噪声溶解、条纹流动；参数滑块实时写入 uniform，切换材质不重新编译。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../vendor/three/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 14px; }
+    .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r-md); overflow: hidden; }
+    .seg button { border: 0; background: transparent; color: var(--sub); padding: 7px 14px; font-size: 13px; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); cursor: pointer; }
+    .switch input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    .stage {
+      position: relative; height: 440px; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 68%), var(--bg-soft);
+    }
+    .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .hud { position: absolute; top: 12px; right: 14px; pointer-events: none; }
+    .stats {
+      font-family: var(--mono); font-size: 10.5px; color: var(--sub); text-align: right; line-height: 1.5;
+      background: color-mix(in srgb, var(--bg) 72%, transparent); border: 1px solid var(--line); border-radius: var(--r-md); padding: 6px 10px;
+    }
+    .stats b { color: var(--text); font-weight: 500; }
+    .fallback { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; color: var(--sub); font-size: 14px; }
+    .fallback.show { display: grid; }
+
+    .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 20px; margin-top: 16px; }
+    .slider { display: grid; grid-template-columns: 78px minmax(0, 1fr) 56px; gap: 10px; align-items: center; font-size: 12.5px; color: var(--sub); }
+    .slider input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .slider output { font-family: var(--mono); font-size: 12px; color: var(--text); text-align: right; }
+    .note-strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../three.html">← 3D 展廊</a>
+      <span class="lab-title">着色器材质试验</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / Shader</p>
+      <h1>着色器材质试验</h1>
+      <p>同一个几何体换不同材质，差别有多大，需要直接看。这里放了三段可复用的着色器片段：基础光照、噪声溶解、条纹流动。参数通过滑块实时写入 uniform；三种材质在启动时各预热编译一次，切换时只替换材质对象。</p>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="材质">
+          <button type="button" data-mat="basic" aria-pressed="true">基础光照</button>
+          <button type="button" data-mat="dissolve" aria-pressed="false">溶解</button>
+          <button type="button" data-mat="flow" aria-pressed="false">流动</button>
+        </div>
+        <label class="switch" for="pause"><input type="checkbox" id="pause"> 暂停动画</label>
+        <label class="switch" for="perf"><input type="checkbox" id="perf"> 性能模式</label>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="canvas" role="img" aria-label="着色器材质预览"></canvas>
+        <div class="hud">
+          <div class="stats">
+            <div>材质 <b id="statMat">基础光照</b></div>
+            <div>帧率 <b id="statFps">–</b></div>
+            <div>绘制调用 <b id="statCalls">0</b></div>
+            <div>三角面 <b id="statTris">0</b></div>
+          </div>
+        </div>
+        <div class="fallback" id="fallback">当前环境无法创建 WebGL 上下文，着色器试验不可用。</div>
+      </div>
+
+      <div class="sliders">
+        <div class="slider" data-for="basic"><label for="uLight">光照强度</label><input type="range" id="uLight" min="0" max="2" step="0.05" value="0.9"><output id="uLightOut">0.90</output></div>
+        <div class="slider" data-for="basic"><label for="uRim">边缘光</label><input type="range" id="uRim" min="0" max="2" step="0.05" value="0.8"><output id="uRimOut">0.80</output></div>
+        <div class="slider" data-for="dissolve" hidden><label for="uProgress">溶解进度</label><input type="range" id="uProgress" min="0" max="0.95" step="0.01" value="0.42"><output id="uProgressOut">0.42</output></div>
+        <div class="slider" data-for="dissolve" hidden><label for="uEdge">边缘宽度</label><input type="range" id="uEdge" min="0.01" max="0.3" step="0.01" value="0.08"><output id="uEdgeOut">0.08</output></div>
+        <div class="slider" data-for="dissolve" hidden><label for="uScale">噪声尺度</label><input type="range" id="uScale" min="0.5" max="6" step="0.1" value="2.4"><output id="uScaleOut">2.4</output></div>
+        <div class="slider" data-for="flow" hidden><label for="uSpeed">流速</label><input type="range" id="uSpeed" min="0" max="2" step="0.05" value="0.5"><output id="uSpeedOut">0.50</output></div>
+        <div class="slider" data-for="flow" hidden><label for="uDensity">条纹密度</label><input type="range" id="uDensity" min="1" max="16" step="0.5" value="6"><output id="uDensityOut">6.0</output></div>
+      </div>
+
+      <p class="note" id="note" style="margin:14px 0 0">拖动预览区域可以旋转模型。只有「流动」材质需要持续渲染，另外两种在参数变化时才重画。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 着色器材质试验</footer>
+
+  <script>
+    setTimeout(function () {
+      if (window.__shadersReady) return;
+      var box = document.getElementById('fallback');
+      box.textContent = '3D 模块没有加载成功：请检查 three.js 资源路径或网络后刷新页面。';
+      box.classList.add('show');
+    }, 6000);
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const MAT_NAMES = { basic: '基础光照', dissolve: '溶解', flow: '流动' };
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const stage = document.getElementById('stage');
+    const canvas = document.getElementById('canvas');
+    const note = document.getElementById('note');
+    const state = { kind: 'basic', paused: reduced, perf: false, dirty: true, visible: true, fps: 0 };
+
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch (e) {
+      document.getElementById('fallback').classList.add('show');
+    }
+
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 50);
+      camera.position.set(0, 0, 5.2);
+
+      // ---------- 共享 uniform ----------
+      const shared = {
+        uColor: { value: new THREE.Color('#d4ff4f') },
+        uColorB: { value: new THREE.Color('#3a3f2a') },
+        uEdge: { value: new THREE.Color('#ffffff') },
+        uTime: { value: 0 }
+      };
+      const params = {
+        uLight: { value: 0.9 },
+        uRim: { value: 0.8 },
+        uProgress: { value: 0.42 },
+        uEdgeWidth: { value: 0.08 },
+        uScale: { value: 2.4 },
+        uSpeed: { value: 0.5 },
+        uDensity: { value: 6 }
+      };
+
+      const vertexShader = `
+        varying vec3 vNormal;
+        varying vec3 vPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vPos = position;
+          vNormal = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `;
+
+      const basicFragment = `
+        uniform vec3 uColor;
+        uniform vec3 uEdge;
+        uniform float uLight;
+        uniform float uRim;
+        varying vec3 vNormal;
+        void main() {
+          vec3 n = normalize(vNormal);
+          float diff = max(dot(n, normalize(vec3(0.4, 0.8, 0.6))), 0.0);
+          float rim = pow(1.0 - max(dot(n, vec3(0.0, 0.0, 1.0)), 0.0), 2.5);
+          vec3 col = uColor * (0.22 + diff * uLight) + uEdge * rim * uRim * 0.6;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      const dissolveFragment = `
+        uniform vec3 uColor;
+        uniform vec3 uEdge;
+        uniform float uProgress;
+        uniform float uEdgeWidth;
+        uniform float uScale;
+        varying vec3 vNormal;
+        varying vec3 vPos;
+        float hash(vec3 p) {
+          p = fract(p * 0.3183099 + 0.1);
+          p *= 17.0;
+          return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+        float noise(vec3 x) {
+          vec3 i = floor(x);
+          vec3 f = fract(x);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(hash(i), hash(i + vec3(1.0, 0.0, 0.0)), f.x),
+                mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+            mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x),
+                mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+            f.z);
+        }
+        void main() {
+          float n = noise(vPos * uScale);
+          if (n < uProgress) discard;
+          float edge = 1.0 - smoothstep(uProgress, uProgress + uEdgeWidth, n);
+          vec3 nn = normalize(vNormal);
+          float diff = max(dot(nn, normalize(vec3(0.4, 0.8, 0.6))), 0.0);
+          vec3 col = uColor * (0.25 + diff * 0.85);
+          col = mix(col, uEdge, edge);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      const flowFragment = `
+        uniform vec3 uColor;
+        uniform vec3 uColorB;
+        uniform float uTime;
+        uniform float uSpeed;
+        uniform float uDensity;
+        varying vec3 vNormal;
+        varying vec2 vUv;
+        void main() {
+          vec3 n = normalize(vNormal);
+          float diff = max(dot(n, normalize(vec3(0.4, 0.8, 0.6))), 0.0);
+          float s = sin((vUv.x * uDensity + uTime * uSpeed) * 6.2831853);
+          float band = smoothstep(-0.25, 0.25, s);
+          vec3 col = mix(uColorB, uColor, band) * (0.35 + diff * 0.75);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      const materials = {
+        basic: new THREE.ShaderMaterial({ uniforms: { ...shared, uLight: params.uLight, uRim: params.uRim }, vertexShader, fragmentShader: basicFragment }),
+        dissolve: new THREE.ShaderMaterial({
+          uniforms: { ...shared, uProgress: params.uProgress, uEdgeWidth: params.uEdgeWidth, uScale: params.uScale },
+          vertexShader, fragmentShader: dissolveFragment, side: THREE.DoubleSide
+        }),
+        flow: new THREE.ShaderMaterial({ uniforms: { ...shared, uSpeed: params.uSpeed, uDensity: params.uDensity }, vertexShader, fragmentShader: flowFragment })
+      };
+
+      const geometry = new THREE.TorusKnotGeometry(1, 0.32, 200, 32);
+      const mesh = new THREE.Mesh(geometry, materials.basic);
+      scene.add(mesh);
+
+      // 三种材质各预热编译一次，之后切换只替换材质对象。
+      Object.values(materials).forEach((m) => { mesh.material = m; renderer.render(scene, camera); });
+      mesh.material = materials.basic;
+
+      const tris = Math.round((geometry.index ? geometry.index.count : geometry.attributes.position.count) / 3);
+      document.getElementById('statTris').textContent = tris.toLocaleString('zh-CN');
+
+      function syncColors() {
+        const cs = getComputedStyle(document.documentElement);
+        const accent = new THREE.Color(cs.getPropertyValue('--accent').trim() || '#d4ff4f');
+        const bg = new THREE.Color(cs.getPropertyValue('--bg').trim() || '#0b0d0c');
+        shared.uColor.value.copy(accent);
+        shared.uColorB.value.copy(accent).lerp(bg, 0.72);
+        shared.uEdge.value.set(cs.getPropertyValue('--text').trim() || '#ffffff');
+        state.dirty = true;
+      }
+
+      function applyMaterial(kind) {
+        state.kind = kind;
+        mesh.material = materials[kind];
+        document.getElementById('statMat').textContent = MAT_NAMES[kind];
+        document.querySelectorAll('[data-mat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mat === kind)));
+        document.querySelectorAll('.slider[data-for]').forEach((row) => { row.hidden = row.dataset.for !== kind; });
+        state.dirty = true;
+      }
+
+      // ---------- 拖拽旋转 ----------
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        mesh.rotation.y += (e.clientX - lastX) * 0.008;
+        mesh.rotation.x = Math.max(-1.2, Math.min(1.2, mesh.rotation.x + (e.clientY - lastY) * 0.008));
+        lastX = e.clientX;
+        lastY = e.clientY;
+        state.dirty = true;
+      });
+      const endDrag = () => { dragging = false; };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // ---------- 控件 ----------
+      const SLIDERS = [
+        ['uLight', params.uLight, 2], ['uRim', params.uRim, 2],
+        ['uProgress', params.uProgress, 2], ['uEdge', params.uEdgeWidth, 2], ['uScale', params.uScale, 1],
+        ['uSpeed', params.uSpeed, 2], ['uDensity', params.uDensity, 1]
+      ];
+      SLIDERS.forEach(([id, uniform, digits]) => {
+        const input = document.getElementById(id);
+        const out = document.getElementById(`${id}Out`);
+        input.addEventListener('input', () => {
+          uniform.value = Number(input.value);
+          out.textContent = uniform.value.toFixed(digits);
+          state.dirty = true;
+        });
+      });
+
+      document.querySelectorAll('[data-mat]').forEach((btn) => {
+        btn.addEventListener('click', () => applyMaterial(btn.dataset.mat));
+      });
+      document.getElementById('pause').addEventListener('change', (e) => { state.paused = e.target.checked; state.dirty = true; });
+      document.getElementById('perf').addEventListener('change', (e) => setPerf(e.target.checked, false));
+
+      function setPerf(on, auto) {
+        state.perf = on;
+        document.getElementById('perf').checked = on;
+        renderer.setPixelRatio(on ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+        if (on) applyMaterial('basic');
+        resize();
+        note.textContent = on
+          ? `${auto ? '检测到帧率偏低，已自动' : '已'}切到性能模式：只保留基础光照材质、降低渲染分辨率，并停止时间更新。`
+          : '拖动预览区域可以旋转模型。只有「流动」材质需要持续渲染，另外两种在参数变化时才重画。';
+      }
+
+      function resize() {
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        state.dirty = true;
+      }
+      window.addEventListener('resize', resize);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => { state.visible = entries.some((e) => e.isIntersecting); }, { threshold: 0.02 }).observe(stage);
+      }
+
+      // ---------- 渲染循环 ----------
+      let frames = 0;
+      let stamp = performance.now();
+      let last = stamp;
+      let slowSeconds = 0;
+      function tick(now) {
+        requestAnimationFrame(tick);
+        if (!state.visible || document.hidden) { last = now; return; }
+        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+        last = now;
+
+        const animate = state.kind === 'flow' && !state.paused && !state.perf;
+        if (animate) shared.uTime.value += dt;
+        if (animate || state.dirty) {
+          renderer.render(scene, camera);
+          state.dirty = false;
+          frames += 1;
+        }
+
+        if (now - stamp >= 1000) {
+          const fps = (frames * 1000) / (now - stamp);
+          if (frames >= 3) {
+            state.fps = fps;
+            document.getElementById('statFps').textContent = `${Math.round(fps)} fps`;
+            if (!state.perf) {
+              slowSeconds = fps < 40 ? slowSeconds + 1 : 0;
+              if (slowSeconds >= 2) setPerf(true, true);
+            }
+          } else if (!state.perf) {
+            document.getElementById('statFps').textContent = '按需渲染';
+          }
+          document.getElementById('statCalls').textContent = renderer.info.render.calls;
+          frames = 0;
+          stamp = now;
+        }
+      }
+
+      window.syncShaderTheme = () => { syncColors(); };
+      window.__shaders = { state, mesh, materials, params, shared, applyMaterial, setPerf, renderNow: () => renderer.render(scene, camera) };
+
+      applyMaterial('basic');
+      if (reduced) note.textContent = '已按系统设置关闭动效：流动材质不会自动播放，拖动和滑块仍然可用。';
+      resize();
+      syncColors();
+      requestAnimationFrame(tick);
+    }
+
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      document.getElementById('themeToggle').textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      if (typeof window.syncShaderTheme === 'function') window.syncShaderTheme();
+    }
+
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    if (reduced) document.getElementById('pause').checked = true;
+    window.__shadersReady = true;
+  </script>
+</body>
+</html>

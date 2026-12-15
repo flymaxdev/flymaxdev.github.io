@@ -1,0 +1,29 @@
+# lab/
+
+站内 Demo 的源码与构建产物，对应 `prototypes.html` 与 `three.html` 里的「演示」链接。
+
+| 目录 | 内容 | 入口 |
+| --- | --- | --- |
+| `crm/` | CRM 后台的构建产物（由 `crm-src/` 构建） | `crm/index.html` |
+| `crm-src/` | CRM 后台源码：Vue 3 + Vite + TypeScript + Element Plus | `npm install && npm run dev` |
+| `tools/` | 效率工具：JSON / Base64 / URL 编码 / 时间戳 / 文本统计 | `tools/index.html` |
+| `motion/` | 交互实验：磁吸按钮、拖拽排序、弹簧卡片、滚动进度 | `motion/index.html` |
+| `table/` | 表格与筛选器 | `table/index.html` |
+| `charts/` | 图表卡片：趋势线、漏斗、占比条 | `charts/index.html` |
+| `form/` | 三步表单：分步校验、草稿暂存 | `form/index.html` |
+| `keys/` | 全局快捷键与命令面板 | `keys/index.html` |
+| `board/` | 拖拽看板 | `board/index.html` |
+| `viewer/` | Three.js 模型查看器 | `viewer/index.html` |
+| `particles/` | 粒子交互场景 | `particles/index.html` |
+| `dataviz/` | 数据三维可视化 | `dataviz/index.html` |
+| `shaders/` | 着色器材质试验 | `shaders/index.html` |
+| `room/` | 室内漫游场景 | `room/index.html` |
+| `assets/` | 实验页共用样式 `lab.css` | — |
+| `vendor/three/` | 本地化的 three.js r187（`three.module.js`、`three.core.js` 与 `addons/`） | — |
+
+约定：
+
+- 所有页面都是静态文件，用相对路径引用 `../assets/lab.css` 与 `../vendor/three/`，不依赖 CDN。
+- 主题与主站一致：读取 `localStorage.homeTheme`，支持 `dark` / `macaron` / `classic`。
+- 3D 页面在 WebGL 不可用或模块加载失败时给出文字提示，不留空白。
+- 重新构建 CRM：在 `crm-src/` 执行 `npm run build`，把 `dist/` 覆盖到 `crm/`。

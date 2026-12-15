@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>拖拽看板 · flymaxdev</title>
+  <meta name="description" content="可拖拽的阶段看板：原生拖拽事件实现跨列移动与排序，键盘 Alt+方向键替代，点选卡片再点目标列适配触摸。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    .board-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .board-head .note { margin: 0; }
+    .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .board { grid-template-columns: 1fr; } }
+
+    .kcol {
+      border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); padding: 12px;
+      display: flex; flex-direction: column; gap: 10px; min-height: 220px; min-width: 0;
+    }
+    .kcol.is-over { border-color: var(--accent); }
+    .kcol-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kcol-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+    .kcount { font-family: var(--mono); font-size: 11px; color: var(--faint); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+    .klist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-height: 64px; align-content: start; flex: 1; }
+    .kcard {
+      border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--bg); padding: 10px;
+      display: grid; gap: 6px; cursor: grab; touch-action: manipulation; position: relative;
+    }
+    .kcard:active { cursor: grabbing; }
+    .kcard.dragging { opacity: .35; }
+    .kcard[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .kcard.insert-before::before, .kcard.insert-after::after {
+      content: ''; position: absolute; left: 0; right: 0; height: 2px; background: var(--accent); border-radius: 2px;
+    }
+    .kcard.insert-before::before { top: -5px; }
+    .kcard.insert-after::after { bottom: -5px; }
+    .klist.is-empty-target { outline: 1px dashed var(--accent); outline-offset: 4px; border-radius: var(--r-sm); }
+    .kcard-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kid { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+    .pri { font-family: var(--mono); font-size: 10.5px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--sub); }
+    .pri.is-high { color: var(--danger); border-color: var(--danger); }
+    .ktitle { margin: 0; font-size: 13.5px; line-height: 1.45; }
+    .kmeta { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--sub); }
+    .kmeta .pts { font-family: var(--mono); }
+    .kdrop { width: 100%; }
+
+    .status {
+      margin: 14px 0 0; border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 14px;
+      font-family: var(--mono); font-size: 12.5px; color: var(--sub);
+    }
+    .status b { color: var(--text); font-weight: 500; }
+    .how { margin: 14px 0 0; padding-left: 18px; color: var(--sub); font-size: 13px; }
+    .how li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../prototypes.html">← 原型列表</a>
+      <span class="lab-title">拖拽看板</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / Board</p>
+      <h1>拖拽看板</h1>
+      <p>看板类交互最容易在拖拽边界和撤销上出问题。这里用原生拖拽事件跑通主流程：按下并移动即开始拖拽，放下后先从原列移除、再插入目标位置，最后重绘并播报。状态只在内存里，刷新或点「重置」恢复初始数据。</p>
+    </section>
+
+    <section class="panel">
+      <div class="board-head">
+        <button class="btn" id="reset" type="button">重置</button>
+        <p class="note">拖拽卡片跨列或排序；键盘聚焦卡片后用 <span class="kbd">Alt</span> + 方向键移动；触摸设备先点选卡片，再点目标列的「移到这里」。</p>
+      </div>
+
+      <div class="board" id="board"></div>
+
+      <p class="status" id="status" aria-live="polite">最近操作：<b>无</b></p>
+
+      <ul class="how">
+        <li>插入位置按指针与卡片中线的相对位置判断，拖动时用卡片上的强调线标出落点。</li>
+        <li>跨列移动后卡片保留原有属性，列计数即时更新。</li>
+        <li>所有改动都可以用「重置」撤销，没有做撤销栈。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 拖拽看板</footer>
+
+  <script>
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+    }
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+
+    // ---------- 数据 ----------
+    const COLUMNS = [
+      { id: 'todo', name: '待处理' },
+      { id: 'doing', name: '进行中' },
+      { id: 'review', name: '待验收' },
+      { id: 'done', name: '已完成' }
+    ];
+    const INITIAL = {
+      todo: [
+        { id: 'C-101', title: '梳理客户分层规则', owner: '林晓雨', pri: '高', pts: 3 },
+        { id: 'C-102', title: '补充空态文案', owner: '周予安', pri: '低', pts: 1 },
+        { id: 'C-103', title: '导出字段对齐', owner: '陈默', pri: '中', pts: 2 }
+      ],
+      doing: [
+        { id: 'C-104', title: '商机看板拖拽排序', owner: '林晓雨', pri: '高', pts: 5 },
+        { id: 'C-105', title: '列表筛选条件持久化', owner: '周予安', pri: '中', pts: 3 }
+      ],
+      review: [
+        { id: 'C-106', title: '跟进任务提醒规则', owner: '陈默', pri: '中', pts: 2 }
+      ],
+      done: [
+        { id: 'C-107', title: '登录页表单校验', owner: '周予安', pri: '低', pts: 2 },
+        { id: 'C-108', title: '工作台指标口径', owner: '林晓雨', pri: '中', pts: 3 }
+      ]
+    };
+
+    const state = { columns: clone(INITIAL), dragId: null, insertIndex: null, selected: null };
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+    const colName = (id) => COLUMNS.find((c) => c.id === id).name;
+
+    // ---------- 渲染 ----------
+    const board = document.getElementById('board');
+
+    function cardHtml(card, col) {
+      const selected = state.selected === card.id;
+      return `<li class="kcard" draggable="true" tabindex="0" data-id="${esc(card.id)}" aria-pressed="${selected}"
+                  aria-label="${esc(card.id)} ${esc(card.title)}，${esc(colName(col))}，负责人 ${esc(card.owner)}">
+        <div class="kcard-top"><span class="kid">${esc(card.id)}</span><span class="pri${card.pri === '高' ? ' is-high' : ''}">${esc(card.pri)}</span></div>
+        <p class="ktitle">${esc(card.title)}</p>
+        <div class="kmeta"><span>${esc(card.owner)}</span><span class="pts">${card.pts} 点</span></div>
+      </li>`;
+    }
+
+    function render() {
+      board.innerHTML = COLUMNS.map((col) => {
+        const cards = state.columns[col.id];
+        return `<section class="kcol" data-col="${col.id}" aria-label="${esc(col.name)}">
+          <div class="kcol-head"><h2>${esc(col.name)}</h2><span class="kcount">${cards.length}</span></div>
+          <ul class="klist" data-col="${col.id}">${cards.map((c) => cardHtml(c, col.id)).join('')}</ul>
+          <button class="btn kdrop" type="button" data-drop="${col.id}" ${state.selected ? '' : 'hidden'}>移到这里</button>
+        </section>`;
+      }).join('');
+    }
+
+    function announce(text) {
+      document.getElementById('status').innerHTML = `最近操作：<b>${esc(text)}</b>`;
+    }
+
+    function findCard(id) {
+      for (const col of COLUMNS) {
+        const idx = state.columns[col.id].findIndex((c) => c.id === id);
+        if (idx > -1) return { col: col.id, idx, card: state.columns[col.id][idx] };
+      }
+      return null;
+    }
+
+    function moveCard(id, col, index) {
+      const found = findCard(id);
+      if (!found) return;
+      state.columns[found.col].splice(found.idx, 1);
+      const list = state.columns[col];
+      const at = Math.max(0, Math.min(list.length, index));
+      list.splice(at, 0, found.card);
+      render();
+      announce(`${id} 移到「${colName(col)}」第 ${at + 1} 位`);
+      const el = board.querySelector(`.kcard[data-id="${CSS.escape(id)}"]`);
+      if (el) el.focus();
+    }
+
+    // ---------- 拖拽 ----------
+    // 落点用卡片上的强调线标出，不插入占位元素，避免布局抖动影响命中判断。
+    function clearIndicators() {
+      board.querySelectorAll('.insert-before, .insert-after').forEach((el) => el.classList.remove('insert-before', 'insert-after'));
+      board.querySelectorAll('.klist.is-empty-target').forEach((el) => el.classList.remove('is-empty-target'));
+      board.querySelectorAll('.kcol.is-over').forEach((el) => el.classList.remove('is-over'));
+      state.insertIndex = null;
+    }
+
+    function markInsertion(list, idx) {
+      const cards = [...list.querySelectorAll('.kcard:not(.dragging)')];
+      if (!cards.length) { list.classList.add('is-empty-target'); return; }
+      if (idx >= cards.length) cards[cards.length - 1].classList.add('insert-after');
+      else cards[idx].classList.add('insert-before');
+    }
+
+    function insertionIndex(list, y) {
+      const cards = [...list.querySelectorAll('.kcard:not(.dragging)')];
+      for (let i = 0; i < cards.length; i++) {
+        const box = cards[i].getBoundingClientRect();
+        if (y < box.top + box.height / 2) return i;
+      }
+      return cards.length;
+    }
+
+    board.addEventListener('dragstart', (e) => {
+      const card = e.target.closest('.kcard');
+      if (!card) return;
+      state.dragId = card.dataset.id;
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', state.dragId);
+      }
+      requestAnimationFrame(() => card.classList.add('dragging'));
+    });
+
+    board.addEventListener('dragover', (e) => {
+      const list = e.target.closest('.klist');
+      if (!list) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      const col = list.closest('.kcol');
+      board.querySelectorAll('.insert-before, .insert-after').forEach((el) => el.classList.remove('insert-before', 'insert-after'));
+      board.querySelectorAll('.klist.is-empty-target').forEach((el) => el.classList.remove('is-empty-target'));
+      board.querySelectorAll('.kcol.is-over').forEach((el) => { if (el !== col) el.classList.remove('is-over'); });
+      col.classList.add('is-over');
+
+      const idx = insertionIndex(list, e.clientY);
+      state.insertIndex = idx;
+      markInsertion(list, idx);
+    });
+
+    board.addEventListener('dragleave', (e) => {
+      const list = e.target.closest('.klist');
+      if (!list) return;
+      if (e.relatedTarget && list.contains(e.relatedTarget)) return;
+      clearIndicators();
+    });
+
+    board.addEventListener('drop', (e) => {
+      const list = e.target.closest('.klist');
+      if (!list) return;
+      e.preventDefault();
+      const id = (e.dataTransfer && e.dataTransfer.getData('text/plain')) || state.dragId;
+      const fallback = list.querySelectorAll('.kcard:not(.dragging)').length;
+      const idx = state.insertIndex == null ? fallback : state.insertIndex;
+      clearIndicators();
+      state.dragId = null;
+      if (id) moveCard(id, list.dataset.col, idx);
+    });
+
+    board.addEventListener('dragend', () => {
+      board.querySelectorAll('.kcard.dragging').forEach((el) => el.classList.remove('dragging'));
+      clearIndicators();
+      state.dragId = null;
+    });
+
+    // ---------- 点选 / 键盘 ----------
+    board.addEventListener('click', (e) => {
+      const drop = e.target.closest('[data-drop]');
+      if (drop) {
+        if (!state.selected) return;
+        const id = state.selected;
+        state.selected = null;
+        moveCard(id, drop.dataset.drop, state.columns[drop.dataset.drop].length);
+        return;
+      }
+      const card = e.target.closest('.kcard');
+      if (!card) return;
+      state.selected = state.selected === card.dataset.id ? null : card.dataset.id;
+      render();
+      announce(state.selected ? `已选中 ${state.selected}，点目标列的「移到这里」完成移动` : '已取消选中');
+      const el = board.querySelector(`.kcard[data-id="${CSS.escape(card.dataset.id)}"]`);
+      if (el) el.focus();
+    });
+
+    board.addEventListener('keydown', (e) => {
+      const card = e.target.closest('.kcard');
+      if (!card) return;
+      const id = card.dataset.id;
+      const found = findCard(id);
+      if (!found) return;
+
+      if (e.altKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault();
+        const colIdx = COLUMNS.findIndex((c) => c.id === found.col);
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          const next = COLUMNS[colIdx + (e.key === 'ArrowLeft' ? -1 : 1)];
+          if (!next) { announce(`${id} 已经在${e.key === 'ArrowLeft' ? '最左' : '最右'}一列`); return; }
+          moveCard(id, next.id, state.columns[next.id].length);
+        } else {
+          const list = state.columns[found.col];
+          const target = found.idx + (e.key === 'ArrowUp' ? -1 : 1);
+          if (target < 0 || target >= list.length) { announce(`${id} 已经在${e.key === 'ArrowUp' ? '最上' : '最下'}面`); return; }
+          moveCard(id, found.col, target);
+        }
+        return;
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        card.click();
+      }
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      state.columns = clone(INITIAL);
+      state.selected = null;
+      render();
+      announce('已重置为初始数据');
+    });
+
+    render();
+  </script>
+</body>
+</html>

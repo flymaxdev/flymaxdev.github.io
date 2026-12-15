@@ -386,7 +386,7 @@
         title: 'CRM 后台原型（Mock 数据）', category: '中后台', glyph: 'CRM', year: '2026', status: '已上线',
         description: '带高保真 Mock 数据的销售管理后台，覆盖工作台、客户管理、商机看板和跟进任务四个模块。',
         tags: ['Vue 3', 'Vite', 'TypeScript', 'Element Plus'],
-        demo: './lab/crm/', repo: '',
+        demo: './lab/crm/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/crm-src',
         problem: '想先验证 CRM 类中后台的信息架构和交互密度，不想一上来就搭后端和数据库。',
         approach: '用 Vue 3 + Vite + TS + Element Plus，数据集中在 src/mock/crm.ts，组件里直接操作数组来模拟新增、筛选和看板拖拽。',
         result: '四个页面可直接在线体验；新增与拖拽只保存在内存，刷新恢复初始数据，后续可平滑替换成真实接口。'
@@ -419,40 +419,40 @@
         result: '48 条固定种子数据；筛选、排序、分页、详情抽屉和空态重置互不打架。'
       },
       {
-        title: '图表卡片', category: '数据可视化', glyph: 'CHART', year: '2025', status: '示例',
+        title: '图表卡片', category: '数据可视化', glyph: 'CHART', year: '2026', status: '已上线',
         description: '把关键指标做成可直接复用的图表卡片，兼顾趋势、对比和窄屏降级。',
         tags: ['SVG', 'DataViz'],
-        demo: '', repo: '',
+        demo: './lab/charts/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/charts',
         problem: '仪表盘上的图表风格不统一，数字和单位经常对不上。',
         approach: '用内联 SVG 画趋势线和漏斗，颜色之外同时用标签区分系列，关键数值加粗。',
-        result: '示例结构：图表随容器宽度自适应，不依赖第三方图表库。'
+        result: '三张指标卡加趋势线、漏斗、占比条；趋势线可指针扫读也可 Tab 逐点聚焦，窄屏自动变单列。'
       },
       {
-        title: '表单流程', category: '中后台', glyph: 'FORM', year: '2025', status: '示例',
+        title: '表单流程', category: '中后台', glyph: 'FORM', year: '2026', status: '已上线',
         description: '多步骤表单的校验、暂存与错误提示方案，减少填写过程中的挫败感。',
-        tags: ['表单', '校验'],
-        demo: '', repo: '',
+        tags: ['表单', '校验', 'LocalStorage'],
+        demo: './lab/form/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/form',
         problem: '长表单一次提交报一堆错，用户不知道从哪改起。',
         approach: '标签在上、错误提示在字段下方，必填规则提前说明，每步只校验当前步骤。',
-        result: '示例结构：步骤可回退，校验即时反馈，提交按钮有加载态。'
+        result: '三步流程；草稿自动暂存并可恢复，提交有加载态，出错时焦点落在第一个问题字段。'
       },
       {
-        title: '快捷键面板', category: '工具', glyph: 'KEYS', year: '2025', status: '示例',
+        title: '快捷键面板', category: '工具', glyph: 'KEYS', year: '2026', status: '已上线',
         description: '全局快捷键与命令面板的原型，让常用操作不依赖鼠标。',
         tags: ['键盘', '命令面板'],
-        demo: '', repo: '',
+        demo: './lab/keys/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/keys',
         problem: '功能藏得深，用户记不住入口。',
         approach: '统一注册快捷键，按 / 或组合键唤起面板，焦点顺序与视觉顺序保持一致。',
-        result: '示例结构：所有操作键盘可达，焦点可见，Esc 可随时退出。'
+        result: '八个命令；单键快捷键在输入框里不触发，面板支持方向键、Enter、Esc，关闭后焦点回到触发处。'
       },
       {
-        title: '拖拽看板', category: '实验', glyph: 'BOARD', year: '2025', status: '示例',
+        title: '拖拽看板', category: '实验', glyph: 'BOARD', year: '2026', status: '已上线',
         description: '可拖拽的阶段看板，验证卡片排序、跨列移动和状态同步的交互细节。',
-        tags: ['Drag & Drop', '状态管理'],
-        demo: '', repo: '',
+        tags: ['Drag & Drop', '键盘可达'],
+        demo: './lab/board/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/board',
         problem: '看板类交互最容易在拖拽边界和撤销上出问题。',
-        approach: '用原生拖拽事件先跑通主流程，明确拖拽阈值和放下后的状态更新顺序。',
-        result: '示例结构：跨列拖拽即时更新阶段，刷新后恢复初始数据。'
+        approach: '用原生拖拽事件先跑通主流程，落点按指针与卡片中线判断，放下后先移除再插入。',
+        result: '四列八张卡片；跨列与排序即时更新，Alt+方向键和点选移动作为替代，重置可撤销。'
       }
     ];
 

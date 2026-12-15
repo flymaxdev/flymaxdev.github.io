@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>室内漫游场景 · flymaxdev</title>
+  <meta name="description" content="带碰撞与视角限制的室内漫游：相机高度固定、俯仰受限、包围盒碰撞失败时退回上一个可通行点，移动端可降级关闭阴影。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../vendor/three/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 14px; }
+    .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r-md); overflow: hidden; }
+    .seg button { border: 0; background: transparent; color: var(--sub); padding: 7px 14px; font-size: 13px; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+
+    .stage {
+      position: relative; height: 460px; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--bg-soft);
+    }
+    .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .stage canvas:active { cursor: grabbing; }
+    .hud { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+    .stats {
+      font-family: var(--mono); font-size: 10.5px; color: var(--sub); line-height: 1.5;
+      background: color-mix(in srgb, var(--bg) 72%, transparent); border: 1px solid var(--line); border-radius: var(--r-md); padding: 6px 10px;
+    }
+    .stats b { color: var(--text); font-weight: 500; }
+    .mini {
+      background: color-mix(in srgb, var(--bg) 72%, transparent); border: 1px solid var(--line); border-radius: var(--r-md); padding: 6px;
+    }
+    .mini svg { display: block; width: 150px; height: 120px; }
+    .mini .room { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+    .mini .box { fill: color-mix(in srgb, var(--text) 22%, transparent); stroke: var(--line-strong); stroke-width: 1; }
+    .mini .me { fill: var(--accent); }
+    .mini .dir { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+    .fallback { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; color: var(--sub); font-size: 14px; }
+    .fallback.show { display: grid; }
+
+    .pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .pad .btn { min-height: 44px; padding: 6px; user-select: none; -webkit-user-select: none; touch-action: none; }
+    @media (max-width: 560px) { .pad { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .readout { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+    .readout div { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
+    .readout dt { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
+    .readout dd { margin: 0; font-family: var(--mono); font-size: 15px; }
+    @media (max-width: 720px) { .stage { height: 340px; } .mini svg { width: 110px; height: 88px; } }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../three.html">← 3D 展廊</a>
+      <span class="lab-title">室内漫游场景</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / Walkthrough</p>
+      <h1>室内漫游场景</h1>
+      <p>给客户看平面布局时，漫游比图纸更直观。这里相机高度固定、俯仰角受限，用包围盒做碰撞：先分别尝试 X、Z 两个方向，都走不通就退回上一个可通行点。右上角的小地图会同步位置和朝向。</p>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="画质">
+          <button type="button" data-quality="high" aria-pressed="true">高画质</button>
+          <button type="button" data-quality="low" aria-pressed="false">低画质</button>
+        </div>
+        <span class="note">键盘 <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 或方向键移动，<span class="kbd">Q</span><span class="kbd">E</span> 转向；在画面上拖动也可以转头。触屏用下面的方向键。</span>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="canvas" role="img" aria-label="室内漫游场景预览"></canvas>
+        <div class="hud">
+          <div class="stats">
+            <div>位置 <b id="statPos">0.0, 3.2</b></div>
+            <div>朝向 <b id="statYaw">0°</b></div>
+            <div>受阻 <b id="statHits">0</b> 次</div>
+          </div>
+          <div class="mini">
+            <svg viewBox="0 0 200 160" role="img" aria-label="俯视小地图">
+              <rect class="room" x="1" y="1" width="198" height="158" rx="2"/>
+              <g id="miniBoxes"></g>
+              <line class="dir" id="miniDir" x1="100" y1="144" x2="100" y2="130"/>
+              <circle class="me" id="miniMe" cx="100" cy="144" r="4"/>
+            </svg>
+          </div>
+        </div>
+        <div class="fallback" id="fallback">当前环境无法创建 WebGL 上下文，漫游场景不可用。</div>
+      </div>
+
+      <div class="pad" role="group" aria-label="移动控制">
+        <button class="btn" type="button" data-key="forward">前进</button>
+        <button class="btn" type="button" data-key="back">后退</button>
+        <button class="btn" type="button" data-key="left">左移</button>
+        <button class="btn" type="button" data-key="right">右移</button>
+        <button class="btn" type="button" data-key="turnLeft">左转</button>
+        <button class="btn" type="button" data-key="turnRight">右转</button>
+      </div>
+
+      <dl class="readout">
+        <div><dt>相机高度</dt><dd>1.6 m</dd></div>
+        <div><dt>俯仰范围</dt><dd>±31°</dd></div>
+        <div><dt>碰撞半径</dt><dd>0.35 m</dd></div>
+        <div><dt>实时阴影</dt><dd id="roShadow">开</dd></div>
+        <div><dt>渲染分辨率</dt><dd id="roRatio">2x</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 室内漫游场景</footer>
+
+  <script>
+    setTimeout(function () {
+      if (window.__roomReady) return;
+      var box = document.getElementById('fallback');
+      box.textContent = '3D 模块没有加载成功：请检查 three.js 资源路径或网络后刷新页面。';
+      box.classList.add('show');
+    }, 6000);
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const ROOM = { minX: -5, maxX: 5, minZ: -4, maxZ: 4, height: 2.8 };
+    const EYE = 1.6;
+    const RADIUS = 0.35;
+    const PITCH_LIMIT = 0.55;
+
+    const FURNITURE = [
+      { name: '餐桌', size: [1.6, 0.75, 0.9], pos: [0, 0.375, 0] },
+      { name: '沙发', size: [2.0, 0.8, 0.9], pos: [-3.6, 0.4, -2.7] },
+      { name: '茶几', size: [0.9, 0.4, 0.6], pos: [-3.4, 0.2, -1.2] },
+      { name: '书柜', size: [0.4, 2.0, 1.6], pos: [4.6, 1.0, -1.2] },
+      { name: '绿植', size: [0.5, 1.2, 0.5], pos: [4.3, 0.6, 3.2] },
+      { name: '床', size: [2.0, 0.5, 1.6], pos: [2.6, 0.25, 2.8] }
+    ].map((f) => ({
+      ...f,
+      minX: f.pos[0] - f.size[0] / 2, maxX: f.pos[0] + f.size[0] / 2,
+      minZ: f.pos[2] - f.size[2] / 2, maxZ: f.pos[2] + f.size[2] / 2
+    }));
+
+    const stage = document.getElementById('stage');
+    const canvas = document.getElementById('canvas');
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const state = {
+      x: 0, z: 3.2, yaw: 0, pitch: 0, hits: 0,
+      quality: coarse ? 'low' : 'high',
+      keys: { forward: false, back: false, left: false, right: false, turnLeft: false, turnRight: false },
+      dirty: true, visible: true
+    };
+
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    } catch (e) {
+      document.getElementById('fallback').classList.add('show');
+    }
+
+    if (renderer) {
+      renderer.shadowMap.enabled = true;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 60);
+      camera.rotation.order = 'YXZ';
+
+      const hemi = new THREE.HemisphereLight(0xffffff, 0x666666, 0.9);
+      scene.add(hemi);
+      const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+      sun.position.set(3, 7, 4);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.camera.left = -7; sun.shadow.camera.right = 7;
+      sun.shadow.camera.top = 7; sun.shadow.camera.bottom = -7;
+      sun.shadow.camera.near = 0.5; sun.shadow.camera.far = 20;
+      scene.add(sun);
+
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x444444, roughness: 0.95 });
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 1 });
+      const boxMat = new THREE.MeshStandardMaterial({ color: 0x666666, roughness: 0.8 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: 0xd4ff4f, roughness: 0.6 });
+
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.maxX - ROOM.minX, ROOM.maxZ - ROOM.minZ), floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const grid = new THREE.GridHelper(10, 10, 0x888888, 0x555555);
+      grid.scale.z = 0.8;
+      grid.position.y = 0.002;
+      scene.add(grid);
+
+      const walls = [
+        { size: [10.2, ROOM.height, 0.2], pos: [0, ROOM.height / 2, ROOM.minZ - 0.1] },
+        { size: [10.2, ROOM.height, 0.2], pos: [0, ROOM.height / 2, ROOM.maxZ + 0.1] },
+        { size: [0.2, ROOM.height, 8.2], pos: [ROOM.minX - 0.1, ROOM.height / 2, 0] },
+        { size: [0.2, ROOM.height, 8.2], pos: [ROOM.maxX + 0.1, ROOM.height / 2, 0] }
+      ];
+      walls.forEach((w) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(...w.size), wallMat);
+        mesh.position.set(...w.pos);
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+      });
+
+      FURNITURE.forEach((f) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(...f.size), f.name === '绿植' ? accentMat : boxMat);
+        mesh.position.set(...f.pos);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+      });
+
+      // ---------- 碰撞 ----------
+      function blocked(x, z) {
+        if (x < ROOM.minX + RADIUS || x > ROOM.maxX - RADIUS || z < ROOM.minZ + RADIUS || z > ROOM.maxZ - RADIUS) return true;
+        return FURNITURE.some((f) => x > f.minX - RADIUS && x < f.maxX + RADIUS && z > f.minZ - RADIUS && z < f.maxZ + RADIUS);
+      }
+
+      function tryMove(dx, dz) {
+        if (!dx && !dz) return;
+        let x = state.x;
+        let z = state.z;
+        let hit = false;
+        if (dx && !blocked(x + dx, z)) x += dx; else if (dx) hit = true;
+        if (dz && !blocked(x, z + dz)) z += dz; else if (dz) hit = true;
+        // 两个方向都走不通时，退回上一个可通行点（当前位置）。
+        if (blocked(x, z)) { x = state.x; z = state.z; hit = true; }
+        if (hit) state.hits += 1;
+        state.x = x;
+        state.z = z;
+        state.dirty = true;
+      }
+
+      // ---------- 画质 ----------
+      function applyQuality(q) {
+        state.quality = q;
+        const high = q === 'high';
+        sun.castShadow = high;
+        const ratio = high ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+        renderer.setPixelRatio(ratio);
+        document.getElementById('roShadow').textContent = high ? '开' : '关';
+        document.getElementById('roRatio').textContent = `${ratio}x`;
+        document.querySelectorAll('[data-quality]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.quality === q)));
+        resize();
+      }
+
+      function syncColors() {
+        const cs = getComputedStyle(document.documentElement);
+        const bg = new THREE.Color(cs.getPropertyValue('--bg').trim() || '#0b0d0c');
+        const text = new THREE.Color(cs.getPropertyValue('--text').trim() || '#eae8e3');
+        const sub = new THREE.Color(cs.getPropertyValue('--sub').trim() || '#9d9d95');
+        wallMat.color.copy(bg).lerp(text, 0.16);
+        floorMat.color.copy(bg).lerp(text, 0.07);
+        boxMat.color.copy(bg).lerp(text, 0.34);
+        accentMat.color.set(cs.getPropertyValue('--accent').trim() || '#d4ff4f');
+        grid.material.opacity = 0.22;
+        grid.material.transparent = true;
+        scene.background = bg.clone();
+        state.dirty = true;
+      }
+
+      // ---------- 小地图 ----------
+      const miniX = (x) => (x - ROOM.minX) * 20;
+      const miniZ = (z) => (z - ROOM.minZ) * 20;
+      document.getElementById('miniBoxes').innerHTML = FURNITURE.map((f) =>
+        `<rect class="box" x="${miniX(f.minX)}" y="${miniZ(f.minZ)}" width="${(f.maxX - f.minX) * 20}" height="${(f.maxZ - f.minZ) * 20}"><title>${f.name}</title></rect>`
+      ).join('');
+
+      function updateHud() {
+        const deg = Math.round(((state.yaw * 180) / Math.PI) % 360);
+        document.getElementById('statPos').textContent = `${state.x.toFixed(1)}, ${state.z.toFixed(1)}`;
+        document.getElementById('statYaw').textContent = `${deg}°`;
+        document.getElementById('statHits').textContent = String(state.hits);
+        const mx = miniX(state.x);
+        const mz = miniZ(state.z);
+        const me = document.getElementById('miniMe');
+        const dir = document.getElementById('miniDir');
+        me.setAttribute('cx', mx.toFixed(1));
+        me.setAttribute('cy', mz.toFixed(1));
+        dir.setAttribute('x1', mx.toFixed(1));
+        dir.setAttribute('y1', mz.toFixed(1));
+        dir.setAttribute('x2', (mx - Math.sin(state.yaw) * 16).toFixed(1));
+        dir.setAttribute('y2', (mz - Math.cos(state.yaw) * 16).toFixed(1));
+      }
+
+      function resize() {
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        state.dirty = true;
+      }
+      window.addEventListener('resize', resize);
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => { state.visible = entries.some((e) => e.isIntersecting); }, { threshold: 0.02 }).observe(stage);
+      }
+
+      // ---------- 输入 ----------
+      const KEYMAP = {
+        KeyW: 'forward', ArrowUp: 'forward', KeyS: 'back', ArrowDown: 'back',
+        KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
+        KeyQ: 'turnLeft', KeyE: 'turnRight'
+      };
+      window.addEventListener('keydown', (e) => {
+        const key = KEYMAP[e.code];
+        if (!key || e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName ? e.target.tagName : '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        e.preventDefault();
+        state.keys[key] = true;
+      });
+      window.addEventListener('keyup', (e) => {
+        const key = KEYMAP[e.code];
+        if (key) state.keys[key] = false;
+      });
+      window.addEventListener('blur', () => { Object.keys(state.keys).forEach((k) => { state.keys[k] = false; }); });
+
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        state.yaw -= (e.clientX - lastX) * 0.005;
+        state.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, state.pitch - (e.clientY - lastY) * 0.005));
+        lastX = e.clientX;
+        lastY = e.clientY;
+        state.dirty = true;
+      });
+      const endDrag = () => { dragging = false; };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('pointerleave', endDrag);
+
+      document.querySelectorAll('[data-key]').forEach((btn) => {
+        const key = btn.dataset.key;
+        const set = (v) => (e) => { e.preventDefault(); state.keys[key] = v; };
+        btn.addEventListener('pointerdown', set(true));
+        btn.addEventListener('pointerup', set(false));
+        btn.addEventListener('pointerleave', set(false));
+        btn.addEventListener('pointercancel', set(false));
+        btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); state.keys[key] = true; } });
+        btn.addEventListener('keyup', () => { state.keys[key] = false; });
+      });
+
+      document.querySelectorAll('[data-quality]').forEach((btn) => {
+        btn.addEventListener('click', () => applyQuality(btn.dataset.quality));
+      });
+
+      // ---------- 循环 ----------
+      let last = performance.now();
+      function tick(now) {
+        requestAnimationFrame(tick);
+        if (!state.visible || document.hidden) { last = now; return; }
+        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+        last = now;
+        const k = state.keys;
+        const f = (k.forward ? 1 : 0) - (k.back ? 1 : 0);
+        const s = (k.right ? 1 : 0) - (k.left ? 1 : 0);
+        const turn = (k.turnLeft ? 1 : 0) - (k.turnRight ? 1 : 0);
+        if (turn) { state.yaw += turn * 1.8 * dt; state.dirty = true; }
+        if (f || s) {
+          const speed = 2.6 * dt;
+          const fx = -Math.sin(state.yaw);
+          const fz = -Math.cos(state.yaw);
+          const rx = Math.cos(state.yaw);
+          const rz = -Math.sin(state.yaw);
+          tryMove((fx * f + rx * s) * speed, (fz * f + rz * s) * speed);
+        }
+        if (!state.dirty) return;
+        camera.position.set(state.x, EYE, state.z);
+        camera.rotation.set(state.pitch, state.yaw, 0);
+        renderer.render(scene, camera);
+        updateHud();
+        state.dirty = false;
+      }
+
+      window.syncRoomTheme = () => { syncColors(); };
+      window.__room = {
+        state, camera, blocked, tryMove, applyQuality,
+        renderNow: () => {
+          camera.position.set(state.x, EYE, state.z);
+          camera.rotation.set(state.pitch, state.yaw, 0);
+          renderer.render(scene, camera);
+        }
+      };
+
+      applyQuality(state.quality);
+      syncColors();
+      camera.position.set(state.x, EYE, state.z);
+      renderer.render(scene, camera);
+      updateHud();
+      requestAnimationFrame(tick);
+    }
+
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      document.getElementById('themeToggle').textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      if (typeof window.syncRoomTheme === 'function') window.syncRoomTheme();
+    }
+
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+    window.__roomReady = true;
+  </script>
+</body>
+</html>
