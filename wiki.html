@@ -307,6 +307,10 @@
     .source-name { flex: 1; min-width: 0; color: var(--text); }
     .source-url { flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
     .source:hover .source-url { color: var(--accent); }
+    .kit-task { margin: 0 0 12px; color: var(--text); font-size: 14px; line-height: 1.75; }
+    .kit-task strong { margin-right: 8px; font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; color: var(--accent); }
+    .kit-links { display: grid; gap: 8px; margin-bottom: 12px; }
+    .kit-prompt { white-space: pre-wrap; overflow-x: visible; }
     .drawer-foot { display: flex; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line); }
     .drawer-foot .btn { flex: 1; }
 
@@ -680,6 +684,91 @@
       'NumPy': { s: 'The core library of scientific Python, giving you fast multidimensional arrays.', k: ['array', 'vectorization'] },
       'PyTorch': { s: 'An open-source deep learning framework, widely used in research and model training.', k: ['tensor', 'training'] }
     };
+
+    // 配套实战：每条词条一句练手任务（task），有站内成品时再挂链接（links，可省略）。
+    // 链接只写仓库里真实存在的页面，写不出来就不写，避免挂空链。
+    const PRACTICE = {
+      'HTML': { task: '用语义化标签重写你最近写过的一个 div 堆，删掉所有只为排版而存在的 class。' },
+      'CSS': { task: '给上面那个页面加一套深色主题，只用 CSS 变量，不改 HTML 结构。', links: [
+        { label: '交互实验：磁吸按钮、拖拽排序、弹簧卡片', url: './lab/motion/' },
+        { label: '笔记：用 Grid 重写三个老页面', url: './posts/grid-rewrite-three-pages.html' }
+      ] },
+      'JavaScript': { task: '写一个输入框，实时统计字数并限制 140 字，超出时提交按钮禁用。', links: [
+        { label: '效率工具页面：JSON / Base64 / 时间戳', url: './lab/tools/' },
+        { label: '表格与筛选器：筛选、排序、分页、空态', url: './lab/table/' }
+      ] },
+      'TypeScript': { task: '给一个已有的 JS 函数补上类型，让 tsc 报出三处你没想到的类型错误。', links: [
+        { label: 'CRM 后台源码（Vue 3 + Vite + TS）', url: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/crm-src' },
+        { label: '笔记：TypeScript 单元测试的最小闭环', url: './posts/typescript-unit-test-minimum.html' }
+      ] },
+      'DOM': { task: '用事件委托给一个动态生成的列表绑定删除按钮，再新增几项，验证旧按钮依然可用。', links: [
+        { label: '表单流程：分步校验与草稿暂存', url: './lab/form/' },
+        { label: '全局快捷键与命令面板', url: './lab/keys/' }
+      ] },
+      'HTTP': { task: '打开浏览器 Network 面板刷新本页，找出状态码、请求头里的 Accept 和响应头里的 Content-Type。' },
+      'Vue 3': { task: '用 ref + computed 写一个购物车小计，数量变化时总价自动更新。', links: [
+        { label: 'CRM 后台原型（在线体验）', url: './lab/crm/' },
+        { label: '笔记：Vue 3 组合式 API 的边界感', url: './posts/vue3-composition-api-boundaries.html' }
+      ] },
+      'React': { task: '写一个计数器组件，把状态提到父组件，再加一个只读展示的子组件。' },
+      'Angular': { task: '用 ng new 建一个项目，跑通默认组件，找到模板与数据绑定写在哪个文件里。' },
+      'Next.js': { task: '跑通官方入门，写一个页面并用 Link 在两个页面之间跳转。' },
+      'Tailwind CSS': { task: '把一个页面里的自定义 CSS 全部换成工具类，对比换之前后的代码行数。' },
+      'Three.js': { task: '在场景里放一个立方体，让它随时间旋转并跟随窗口缩放。', links: [
+        { label: '模型查看器', url: './lab/viewer/' },
+        { label: '着色器材质试验', url: './lab/shaders/' },
+        { label: '笔记：3D 展廊', url: './posts/threejs-3d-gallery.html' }
+      ] },
+      'Python': { task: '写一个脚本读取 CSV，统计某一列的最大值、最小值和平均值。' },
+      'Node.js': { task: '用内置 http 模块起一个服务，访问根路径时返回当前时间。' },
+      'Java': { task: '写一个 Student 类并重写 toString，再用集合存三个学生并遍历输出。' },
+      'Go': { task: '用 net/http 起一个服务，两个路由分别返回 JSON 和纯文本。' },
+      'Rust': { task: '写一个返回两数较大值的函数，故意传错类型，看编译器怎么提示。' },
+      'Express': { task: '给刚才的 Node 服务加一个 GET /api/list 接口，返回 JSON 数组。' },
+      'NestJS': { task: '用 nest new 建项目，新增一个带 GET 接口的模块并用 curl 调通。' },
+      'Gin': { task: '用 Gin 写一个带路径参数和查询参数的接口，并用 c.JSON 返回结果。' },
+      'REST API': { task: '把你写过的某个接口改写成 REST 风格：资源名用复数，动作交给 HTTP 方法。' },
+      'JWT 鉴权': { task: '在 jwt.io 调试器里签发一个 token，改掉 payload 里一个字符，验证签名失败。' },
+      'GraphQL': { task: '在官方沙盒里写一个查询只取两个字段，对比 REST 返回的体积。' },
+      'SQL': { task: '写一条查询：按分类统计数量，只保留数量大于 3 的分类并按数量倒序。' },
+      'MySQL': { task: '本地起一个 MySQL，建表插入 5 条数据，加索引前后各查一次看耗时。' },
+      'PostgreSQL': { task: '建一张带数组字段的表，插入一条数据，再用数组包含查询把它取出来。' },
+      'SQLite': { task: '用命令行建一个 .db 文件写入一张表，退出后重新打开确认数据还在。' },
+      'Redis': { task: '本地起 Redis，用 SET / GET 存一个值，再给它设 10 秒过期并验证它会消失。' },
+      'MongoDB': { task: '用 mongosh 插入三条文档，按条件筛出其中一条并更新它。' },
+      'Git': { task: '故意改坏一个文件，用 git diff 找出改动，再用 git checkout 恢复它。', links: [
+        { label: '笔记：第一次给开源项目提 PR', url: './posts/first-open-source-pr.html' },
+        { label: '笔记：用 PowerShell 串起一条发布链路', url: './posts/powershell-release-pipeline.html' }
+      ] },
+      'Docker': { task: '写一个 Dockerfile 把静态页面跑在 nginx 镜像里，本地访问确认。' },
+      'Linux': { task: '用 grep 找出某个日志里出现次数最多的前 5 个 IP。' },
+      'Markdown': { task: '用 Markdown 写一份 README，包含标题、列表、代码块、表格和一张图片。' },
+      'Vite': { task: '用 npm create vite 起一个项目，对比 dev 运行和 build 产物的差别。', links: [
+        { label: 'CRM 后台源码（看 vite.config.ts）', url: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/crm-src' }
+      ] },
+      'Nginx': { task: '写一份最小配置，把 /api 反向代理到本地 3000 端口并重启验证。' },
+      'CI/CD': { task: '给仓库加一个 GitHub Actions 工作流，每次推送时跑一次构建。', links: [
+        { label: '笔记：用 PowerShell 串起一条发布链路', url: './posts/powershell-release-pipeline.html' }
+      ] },
+      'Kubernetes': { task: '用 minikube 跑通官方 basics 的第一个 Deployment，并用 kubectl get pods 看到它。' },
+      'Serverless': { task: '用 Cloudflare Workers 写一个返回当前时间的函数，部署到预览地址。' },
+      '数据结构': { task: '用数组实现一个栈和一个队列，对比两者出队顺序的差别。' },
+      '算法': { task: '手写二分查找，分别测目标存在、目标不存在、数组为空三种情况。' },
+      '计算机网络': { task: '用 ping 和 tracert 观察一次请求经过的跳数与延迟。' },
+      '操作系统': { task: '打开任务管理器，对比两个进程的线程数和内存占用，找出占用最高的那个。' },
+      '正则表达式': { task: '写一个正则匹配手机号和邮箱，再用本页工坊验证它不会误伤正常文本。' },
+      '机器学习': { task: '用 sklearn 的鸢尾花数据集训练一个分类器，打印准确率，再故意改坏一个特征看变化。' },
+      '大语言模型': { task: '用同一个问题问两个模型并各追问一次，比较它们在「承认不知道」上的差别。', links: [
+        { label: '笔记：把 Agent 当同事', url: './posts/agent-as-colleague.html' }
+      ] },
+      'NumPy': { task: '用 NumPy 重写一段 for 循环的矩阵运算，对比两者耗时。' },
+      'PyTorch': { task: '训练一个最小的线性回归，打印每轮 loss，确认它在下降。' }
+    };
+
+    // 问 AI 的提示词模板：只填词条名，其他保持通用。
+    function practicePrompt(name) {
+      return `我在学 ${name}。请用大白话说明它是什么、解决什么问题；给我一个 10 分钟内能在本机跑通的最小示例；再出 3 道由浅入深的小练习，我答错时只给提示，不要直接给答案。`;
+    }
 
     const ENTRIES = [
       // ---------- 前端基础 ----------
@@ -2273,6 +2362,29 @@
           <div class="lab" id="labBox"></div>
         </div>
       ` : '';
+      const kit = PRACTICE[item.name];
+      const kitLinks = (kit && kit.links) || [];
+      const kitBlock = kit ? `
+        <div class="block" id="blk-kit">
+          <h3>配套实战</h3>
+          <p class="kit-task"><strong>练手任务</strong>${esc(kit.task)}</p>
+          ${kitLinks.length ? `<div class="kit-links">${kitLinks.map((l) => {
+            const ext = /^https?:/.test(l.url);
+            return `
+            <a class="source" href="${esc(l.url)}"${ext ? ' target="_blank" rel="noopener"' : ''}>
+              <span class="source-name">${esc(l.label)}</span>
+              <span class="source-url">${ext ? esc(hostOf(l.url)) : '站内'} ↗</span>
+            </a>`;
+          }).join('')}</div>` : ''}
+          <div class="demo">
+            <div class="demo-bar">
+              <span class="demo-lang">问 AI 的提示词</span>
+              <button class="demo-btn" id="kitCopy" type="button">复制</button>
+            </div>
+            <pre class="demo-code kit-prompt"><code>${esc(practicePrompt(item.name))}</code></pre>
+          </div>
+        </div>
+      ` : '';
       els.drawerBody.innerHTML = `
         <div class="keypoint"><strong>一句话重点</strong>${esc(item.summary)}${EN[item.name] ? `<p class="en" lang="en">${esc(EN[item.name].s)}</p>` : ''}</div>
         <nav class="toc" aria-label="本页目录">
@@ -2281,6 +2393,7 @@
           ${labKey ? '<button type="button" data-toc="blk-lab">互动工坊</button>' : ''}
           <button type="button" data-toc="blk-how">入门路径</button>
           <button type="button" data-toc="blk-tags">关键词</button>
+          ${kit ? '<button type="button" data-toc="blk-kit">配套实战</button>' : ''}
           <button type="button" data-toc="blk-src">官方出处</button>
         </nav>
         <div class="block" id="blk-what"><h3>它是什么</h3><p>${esc(item.what)}</p></div>
@@ -2288,6 +2401,7 @@
         ${labBlock}
         <div class="block" id="blk-how"><h3>入门路径</h3><ol class="steps">${(item.how || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
         <div class="block" id="blk-tags"><h3>关键词</h3><div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${EN[item.name] ? EN[item.name].k.map((t) => `<span class="tag" lang="en">${esc(t)}</span>`).join('') : ''}</div></div>
+        ${kitBlock}
         <div class="block" id="blk-src">
           <h3>官方出处</h3>
           <div class="source-list">
@@ -2319,6 +2433,13 @@
           });
         });
       }
+      const kitCopy = document.getElementById('kitCopy');
+      if (kitCopy) kitCopy.addEventListener('click', () => {
+        copyText(practicePrompt(item.name)).then((ok) => {
+          kitCopy.textContent = ok ? '已复制' : '复制失败';
+          setTimeout(() => { kitCopy.textContent = '复制'; }, 1400);
+        });
+      });
       const list = filtered();
       const pos = list.indexOf(item);
       const prev = pos > 0 ? ENTRIES.indexOf(list[pos - 1]) : -1;
