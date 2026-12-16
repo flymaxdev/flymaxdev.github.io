@@ -16,7 +16,7 @@
 | 前端原型 | [prototypes.html](https://flymaxdev.github.io/prototypes.html) | 8 个可运行的前端原型，详情抽屉看问题 / 做法 / 结果 |
 | 博客 | [blog.html](https://flymaxdev.github.io/blog.html) + `posts/` | 12 篇笔记：列表页按时间树 / 目录树组织，每篇有独立文章页 |
 | 3D 展廊 | [three.html](https://flymaxdev.github.io/three.html) | 5 个 Three.js 作品，预览可暂停 |
-| 百科入门 | [wiki.html](https://flymaxdev.github.io/wiki.html) | 47 条原创词条覆盖全栈（前端 / 后端 / 数据库 / 部署）+ Hello World 最小示例（7 条可在线运行）+ 12 步新手路线（进度存本地）+ 互动工坊（正则匹配器、二分查找演示）+ 大白话搜索，每条附官方出处 |
+| 百科入门 | [wiki.html](https://flymaxdev.github.io/wiki.html) | 47 条原创词条覆盖全栈（前端 / 后端 / 数据库 / 部署）+ Hello World 最小示例（7 条可在线运行）+ 12 步新手路线（进度存本地）+ 互动工坊（正则匹配器、二分查找演示）+ 大白话搜索 + 每条配英文一句话与英文关键词（可直接搜英文），每条附官方出处 |
 | Demo | [lab/](lab/) | 13 个可交互 Demo 的页面与源码，说明见 [lab/README.md](lab/README.md) |
 
 技术上两条线：五个主页面是手写的 HTML + CSS + 原生 JavaScript，样式和脚本全部内联；`lab/` 里的 Demo 多数也是静态页面，只有 CRM 是 Vue 3 + Vite 工程，源码在 `lab/crm-src/`，构建产物在 `lab/crm/`。
@@ -92,6 +92,7 @@ git push origin master
 | 百科新手路线 | `wiki.html` 的 `ROADMAP`（12 步，name 对应词条名） |
 | 百科大白话搜索 | `wiki.html` 的 `ALIASES`（口语词 → 词条名） |
 | 百科互动工坊 | `wiki.html` 的 `LABS` + `LAB_BY_NAME` |
+| 百科英文一句话与英文关键词 | `wiki.html` 的 `EN`（键名对应词条名） |
 | 文章正文 | `posts/<slug>.html` |
 | Demo 页面 | `lab/<slug>/` |
 | CRM 的 Mock 数据 | `lab/crm-src/src/mock/crm.ts` |

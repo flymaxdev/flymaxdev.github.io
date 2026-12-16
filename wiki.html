@@ -216,6 +216,8 @@
     .card h3 { margin: 8px 0 6px; font-family: var(--font-head); font-size: 19px; font-weight: 650; line-height: 1.4; letter-spacing: -.015em; }
     [data-theme="classic"] .card h3 { font-weight: 600; }
     .card p { margin: 0; color: var(--sub); font-size: 13.5px; line-height: 1.7; }
+    .card p.en { margin-top: 6px; color: var(--faint); font-size: 12.5px; line-height: 1.6; }
+    .keypoint .en { margin: 6px 0 0; color: var(--sub); font-size: 13px; line-height: 1.6; }
     .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
     .tag {
       font-family: var(--mono); font-size: 10.5px; color: var(--faint);
@@ -513,7 +515,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
         </svg>
-        <input class="search" id="search" type="search" placeholder="搜索词条、标签或关键词（按 / 聚焦）" aria-label="搜索词条">
+        <input class="search" id="search" type="search" placeholder="搜索词条、标签或关键词（英文也行）" aria-label="搜索词条">
       </div>
       <div class="count-line">
         <span id="count">0 条</span>
@@ -626,6 +628,58 @@
       serverless: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#FD5750"/><path d="M24 17V9M20.5 12.5L24 9l3.5 3.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="29" r="6" fill="#fff"/><circle cx="26" cy="25" r="8" fill="#fff"/><circle cx="32" cy="30" r="5" fill="#fff"/><rect x="14" y="29" width="22" height="6" rx="3" fill="#fff"/></svg>'
     };
     function iconSvg(key) { return ICONS[key] || ''; }
+
+    // 轻量双语：标题与正文保持中文，这里只放英文一句话（s）与英文关键词（k）。
+    // 用途有两个：页面里给中文摘要配一行英文；搜索时直接输入英文词也能命中词条。
+    const EN = {
+      'HTML': { s: 'The structure layer of a web page: tags say what each block of content is.', k: ['markup', 'structure'] },
+      'CSS': { s: 'Decides how a page looks: color, type, spacing and layout.', k: ['styling', 'layout'] },
+      'JavaScript': { s: 'The language of the browser, in charge of interaction and logic.', k: ['scripting', 'interactivity'] },
+      'TypeScript': { s: 'JavaScript plus static types; it compiles back to plain JavaScript.', k: ['static types', 'tooling'] },
+      'DOM': { s: 'The tree of objects the browser builds from a document, ready to be scripted.', k: ['document tree', 'events'] },
+      'HTTP': { s: 'The request-response protocol that clients and servers speak.', k: ['request', 'response'] },
+      'Vue 3': { s: 'A progressive front-end framework: change the data and the UI follows.', k: ['reactivity', 'components'] },
+      'React': { s: 'Describe the UI with components and JSX; it re-renders when state changes.', k: ['JSX', 'state'] },
+      'Angular': { s: 'An enterprise front-end framework with routing, dependency injection and strict conventions.', k: ['dependency injection', 'enterprise'] },
+      'Next.js': { s: 'A full-stack React framework with server rendering and static generation.', k: ['SSR', 'static generation'] },
+      'Tailwind CSS': { s: 'Compose styles directly on tags with utility classes; no custom CSS.', k: ['utility classes', 'design tokens'] },
+      'Three.js': { s: 'An open-source library for drawing 3D scenes with WebGL in the browser.', k: ['WebGL', '3D'] },
+      'Python': { s: 'A concise general-purpose language, a first choice in data and AI.', k: ['scripting', 'data science'] },
+      'Node.js': { s: 'A runtime that lets JavaScript leave the browser and run on the server.', k: ['runtime', 'server'] },
+      'Java': { s: 'An object-oriented, cross-platform language, a mainstay of enterprise systems.', k: ['JVM', 'enterprise'] },
+      'Go': { s: 'A server language that compiles fast, ships concurrency built in and deploys easily.', k: ['goroutines', 'compiled'] },
+      'Rust': { s: 'A systems language that stays memory-safe without a garbage collector.', k: ['ownership', 'memory safety'] },
+      'Express': { s: 'The most common web framework on Node.js; a few lines start an API.', k: ['middleware', 'routing'] },
+      'NestJS': { s: 'Organizes back ends with modules and dependency injection, in an Angular-like style.', k: ['modules', 'dependency injection'] },
+      'Gin': { s: 'A high-performance web framework for Go, with lightweight routing and middleware.', k: ['router', 'middleware'] },
+      'REST API': { s: 'Design interfaces with HTTP verbs and resource URLs: the shared contract between front end and back end.', k: ['resources', 'verbs'] },
+      'JWT 鉴权': { s: 'Signed tokens that confirm who you are in a stateless service.', k: ['token', 'stateless auth'] },
+      'GraphQL': { s: 'A query language and runtime where the client asks for exactly the fields it needs.', k: ['schema', 'query'] },
+      'SQL': { s: 'The declarative query language you use to talk to relational databases.', k: ['query', 'relational'] },
+      'MySQL': { s: 'One of the most widely used open-source relational databases.', k: ['RDBMS', 'open source'] },
+      'PostgreSQL': { s: 'A feature-rich, highly extensible open-source object-relational database.', k: ['ORDBMS', 'extensible'] },
+      'SQLite': { s: 'A lightweight relational database embedded in your program; the whole database is one file.', k: ['embedded', 'single file'] },
+      'Redis': { s: 'An in-memory key-value database, most often used as a cache.', k: ['cache', 'key-value'] },
+      'MongoDB': { s: 'A NoSQL database that stores data as documents.', k: ['document store', 'NoSQL'] },
+      'Git': { s: 'A distributed version control system that records every change to your code.', k: ['version control', 'branching'] },
+      'Docker': { s: 'Pack an app with its environment into an image and ship it as a container.', k: ['container', 'image'] },
+      'Linux': { s: 'An open-source operating system kernel, the workhorse of servers.', k: ['kernel', 'shell'] },
+      'Markdown': { s: 'A light markup language that formats documents with plain-text symbols.', k: ['markup', 'docs'] },
+      'Vite': { s: 'A front-end build tool that uses native ES modules in dev and bundles for production.', k: ['dev server', 'bundling'] },
+      'Nginx': { s: 'A reverse proxy and static file server: the usual front door of a deployed app.', k: ['reverse proxy', 'static files'] },
+      'CI/CD': { s: 'Turn build, test and release into a pipeline that runs on every push.', k: ['pipeline', 'automation'] },
+      'Kubernetes': { s: 'Schedules, scales and heals containers from declarative manifests.', k: ['orchestration', 'scaling'] },
+      'Serverless': { s: 'Write functions, skip the servers, and pay per actual invocation.', k: ['functions', 'pay per use'] },
+      '数据结构': { s: 'How data is organized, stored and accessed; it decides how fast a program runs.', k: ['array', 'tree', 'graph'] },
+      '算法': { s: 'A definite sequence of steps for solving a problem, judged by time and space complexity.', k: ['complexity', 'binary search'] },
+      '计算机网络': { s: 'The layered rules that let different devices talk to each other.', k: ['TCP/IP', 'layers'] },
+      '操作系统': { s: 'The system software that manages hardware and gives programs a place to run.', k: ['process', 'memory'] },
+      '正则表达式': { s: 'A compact notation for describing how strings should match.', k: ['pattern', 'matching'] },
+      '机器学习': { s: 'Instead of hard-coded rules, let a model learn patterns from data and predict.', k: ['training', 'prediction'] },
+      '大语言模型': { s: 'A model trained on massive text that understands and generates natural language.', k: ['LLM', 'generation'] },
+      'NumPy': { s: 'The core library of scientific Python, giving you fast multidimensional arrays.', k: ['array', 'vectorization'] },
+      'PyTorch': { s: 'An open-source deep learning framework, widely used in research and model training.', k: ['tensor', 'training'] }
+    };
 
     const ENTRIES = [
       // ---------- 前端基础 ----------
@@ -1920,7 +1974,9 @@
         if (state.category !== '全部' && item.cat !== state.category) return false;
         if (!kw) return true;
         if (aliases.has(item.name)) return true;
-        const hay = [item.name, item.summary, item.what, item.cat, ...(item.tags || [])].join(' ').toLowerCase();
+        const en = EN[item.name];
+        const hay = [item.name, item.summary, item.what, item.cat, ...(item.tags || []),
+          en ? en.s : '', ...(en ? en.k : [])].join(' ').toLowerCase();
         return hay.includes(kw);
       });
     }
@@ -1965,6 +2021,7 @@
               </div>
               <h3>${esc(item.name)}</h3>
               <p>${esc(item.summary)}</p>
+              ${EN[item.name] ? `<p class="en" lang="en">${esc(EN[item.name].s)}</p>` : ''}
               <div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
               <div class="actions">
                 ${first ? `<a class="btn primary" href="${esc(first.url)}" target="_blank" rel="noopener">出处 ↗</a>` : ''}
@@ -2217,7 +2274,7 @@
         </div>
       ` : '';
       els.drawerBody.innerHTML = `
-        <div class="keypoint"><strong>一句话重点</strong>${esc(item.summary)}</div>
+        <div class="keypoint"><strong>一句话重点</strong>${esc(item.summary)}${EN[item.name] ? `<p class="en" lang="en">${esc(EN[item.name].s)}</p>` : ''}</div>
         <nav class="toc" aria-label="本页目录">
           <button type="button" data-toc="blk-what">它是什么</button>
           ${demo ? '<button type="button" data-toc="blk-demo">Hello World</button>' : ''}
@@ -2230,7 +2287,7 @@
         ${demoBlock}
         ${labBlock}
         <div class="block" id="blk-how"><h3>入门路径</h3><ol class="steps">${(item.how || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
-        <div class="block" id="blk-tags"><h3>关键词</h3><div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div></div>
+        <div class="block" id="blk-tags"><h3>关键词</h3><div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${EN[item.name] ? EN[item.name].k.map((t) => `<span class="tag" lang="en">${esc(t)}</span>`).join('') : ''}</div></div>
         <div class="block" id="blk-src">
           <h3>官方出处</h3>
           <div class="source-list">
