@@ -202,14 +202,13 @@
       background: color-mix(in srgb, var(--bg) 70%, transparent);
     }
     .status.is-live { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
-    .glyph {
-      font-family: var(--mono); font-weight: 600; letter-spacing: .12em; color: var(--accent);
-      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-      background: color-mix(in srgb, var(--bg) 60%, transparent);
-      padding: 10px 16px; border-radius: var(--r-md); font-size: 16px;
-      transition: transform .2s var(--ease), background-color .2s var(--ease);
+    .tech-icon {
+      width: 64px; height: 64px; display: grid; place-items: center;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,.28));
+      transition: transform .2s var(--ease);
     }
-    .card:hover .glyph { transform: scale(1.04); }
+    .tech-icon svg { width: 100%; height: 100%; display: block; }
+    .card:hover .tech-icon { transform: scale(1.06); }
     .card-body { padding: 18px 20px 20px; display: flex; flex: 1; flex-direction: column; }
     .kicker { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); letter-spacing: .06em; text-transform: uppercase; }
     .kicker .cat { color: var(--accent); }
@@ -254,10 +253,10 @@
       border-bottom: 1px solid var(--line);
     }
     .drawer-glyph {
-      flex: 0 0 auto; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .1em;
-      color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-      border-radius: var(--r-sm); padding: 6px 9px;
+      flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center;
+      font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--accent);
     }
+    .drawer-glyph svg { width: 100%; height: 100%; display: block; }
     .drawer-title { flex: 1; min-width: 0; }
     .drawer-title h2 { margin: 0 0 6px; font-family: var(--font-head); font-size: 21px; line-height: 1.35; letter-spacing: -.02em; }
     .drawer-close {
@@ -454,10 +453,46 @@
   <script>
     // 数据入口：每条词条含 简介（summary）、它是什么（what）、入门路径（how）、标签（tags）与官方出处（sources）。
     // 文案均为本站原创整理，事实以 sources 中的原始出处为准。
+    // 原创绘制的技术图标：借用各技术约定俗成的识别色与通用符号，不复刻任何官方 Logo 文件。
+    const ICONS = {
+      html: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#E44D26"/><path d="M18 15l-7 9 7 9M30 15l7 9-7 9M27 13l-6 22" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      css: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#2965F1"/><path d="M21 13c-4.5 0-7 2.5-7 7v2.5c0 1.8-.8 2.5-2.5 2.5 1.7 0 2.5.7 2.5 2.5V30c0 4.5 2.5 7 7 7M27 13c4.5 0 7 2.5 7 7v2.5c0 1.8.8 2.5 2.5 2.5-1.7 0-2.5.7-2.5 2.5V30c0 4.5-2.5 7-7 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      js: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="8" fill="#F7DF1E"/><text x="24" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="800" fill="#1A1A1A">JS</text></svg>',
+      ts: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="8" fill="#3178C6"/><text x="24" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="800" fill="#fff">TS</text></svg>',
+      dom: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#334155"/><path d="M24 15v5M24 20l-9 6M24 20l9 6" fill="none" stroke="#7DD3FC" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="13" r="4" fill="#7DD3FC"/><circle cx="14" cy="28" r="4" fill="#fff"/><circle cx="34" cy="28" r="4" fill="#fff"/><path d="M14 32v3M34 32v3" stroke="#7DD3FC" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="37" r="2.6" fill="#7DD3FC"/><circle cx="34" cy="37" r="2.6" fill="#7DD3FC"/></svg>',
+      http: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#0EA5E9"/><path d="M12 18h22M28 12l6 6-6 6M36 30H14M20 24l-6 6 6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      py: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#3776AB"/><path d="M26 4h6a12 12 0 0 1 12 12v12H35a7 7 0 0 1-7-7V4z" fill="#FFD43B"/><text x="21" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="800" fill="#fff">Py</text></svg>',
+      node: '<svg viewBox="0 0 48 48"><path d="M24 4l17 9.8v20.4L24 44 7 34.2V13.8z" fill="#3C873A"/><path d="M18 31V18l12 12V18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      java: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#3B6E9E"/><path d="M15 26h17v5a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z" fill="#fff"/><path d="M32 28h2.5a3.5 3.5 0 0 1 0 7H32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20 13c-2 2 2 3 0 5M26 12c-2 2 2 3 0 5" fill="none" stroke="#F89820" stroke-width="2.6" stroke-linecap="round"/></svg>',
+      go: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#00ADD8"/><text x="24" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-style="italic" font-weight="800" fill="#fff">GO</text></svg>',
+      rust: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#1F2937"/><circle cx="24" cy="24" r="13" fill="none" stroke="#CE422B" stroke-width="6" stroke-dasharray="4.2 3.2"/><circle cx="24" cy="24" r="10.5" fill="#CE422B"/><text x="24" y="29" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="800" fill="#fff">R</text></svg>',
+      sql: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#475569"/><path d="M13 16v16c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5V16z" fill="#E2E8F0"/><ellipse cx="24" cy="16" rx="11" ry="4.5" fill="#fff"/><path d="M13 24c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5" fill="none" stroke="#94A3B8" stroke-width="2"/></svg>',
+      mysql: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#00758F"/><path d="M13 16v16c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5V16z" fill="#E6F6FA"/><ellipse cx="24" cy="16" rx="11" ry="4.5" fill="#F29111"/><path d="M13 24c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5" fill="none" stroke="#0B5C72" stroke-width="2"/></svg>',
+      pg: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#336791"/><text x="24" y="30" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="800" fill="#fff">PG</text></svg>',
+      sqlite: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#003B57"/><path d="M36 10c-11 1-20 9-23 20l-2 8 8-2c11-3 19-12 20-23z" fill="#44A8E0"/><path d="M13 36L32 15" stroke="#003B57" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      redis: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#DC382D"/><path d="M10 19l14-6 14 6-14 6z" fill="#fff"/><path d="M10 25l14 6 14-6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 31l14 6 14-6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" opacity=".7"/></svg>',
+      mongo: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#116149"/><path d="M24 6c7 7 11 14 11 21 0 5-3 9-8 11l-1 5h-4l-1-5c-5-2-8-6-8-11 0-7 4-14 11-21z" fill="#47A248"/><path d="M24 10v32" stroke="#116149" stroke-width="2"/></svg>',
+      git: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#F05032"/><circle cx="17" cy="36" r="4" fill="#fff"/><circle cx="17" cy="13" r="4" fill="#fff"/><circle cx="32" cy="20" r="4" fill="#fff"/><path d="M17 17v15M17 25c0 5 15 2 15-5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>',
+      docker: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#2496ED"/><rect x="12" y="22" width="6" height="6" rx="1" fill="#fff"/><rect x="19" y="22" width="6" height="6" rx="1" fill="#fff"/><rect x="26" y="22" width="6" height="6" rx="1" fill="#fff"/><rect x="19" y="15" width="6" height="6" rx="1" fill="#fff"/><path d="M10 31h26c2 0 4-1 5-3 1.5 2 2 5 0 8-2 3-6 4-11 4H18c-4 0-7-3-8-9z" fill="#fff"/></svg>',
+      linux: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#E2E8F0"/><ellipse cx="24" cy="26" rx="12" ry="15" fill="#111827"/><ellipse cx="24" cy="30" rx="7" ry="9" fill="#fff"/><circle cx="20" cy="18" r="2.2" fill="#fff"/><circle cx="28" cy="18" r="2.2" fill="#fff"/><path d="M24 20l4.5 3.5h-9z" fill="#F59E0B"/><path d="M13 39c2-2 4-2 6 0M29 39c2-2 4-2 6 0" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>',
+      md: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="10" fill="#334155"/><rect x="9" y="15" width="30" height="18" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M14 29V19l5 5 5-5v10" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 19v9M28.5 25l3.5 3.5 3.5-3.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      vite: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#646CFF"/><path d="M27 8L14 27h8l-2 13 15-20h-9z" fill="#FFD62E"/></svg>',
+      ds: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#0D9488"/><path d="M24 15v5M24 20l-9 6M24 20l9 6" fill="none" stroke="#CCFBF1" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="13" r="4" fill="#fff"/><circle cx="14" cy="28" r="4" fill="#fff"/><circle cx="34" cy="28" r="4" fill="#fff"/><path d="M14 32v3M34 32v3" stroke="#CCFBF1" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="37" r="2.6" fill="#CCFBF1"/><circle cx="34" cy="37" r="2.6" fill="#CCFBF1"/></svg>',
+      algo: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#7C3AED"/><rect x="11" y="27" width="5" height="10" rx="1.5" fill="#fff" opacity=".65"/><rect x="19" y="22" width="5" height="15" rx="1.5" fill="#fff" opacity=".82"/><rect x="27" y="16" width="5" height="21" rx="1.5" fill="#fff"/><path d="M11 18l6-6 4 4 6-7" fill="none" stroke="#FDE047" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      net: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#2563EB"/><circle cx="24" cy="24" r="13" fill="none" stroke="#fff" stroke-width="2.6"/><ellipse cx="24" cy="24" rx="6" ry="13" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 24h26M13.5 17h21M13.5 31h21" fill="none" stroke="#fff" stroke-width="2.2"/></svg>',
+      os: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#0F766E"/><rect x="16" y="16" width="16" height="16" rx="3" fill="#fff"/><path d="M20 11v5M24 11v5M28 11v5M20 32v5M24 32v5M28 32v5M11 20h5M11 24h5M11 28h5M32 20h5M32 24h5M32 28h5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="20.5" y="20.5" width="7" height="7" rx="1.5" fill="#0F766E"/></svg>',
+      regex: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#16A34A"/><text x="24" y="30" text-anchor="middle" font-family="Consolas,monospace" font-size="19" font-weight="700" fill="#fff">.*</text></svg>',
+      ml: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#DB2777"/><path d="M14 16l20 8M14 24h20M14 32l20-8" fill="none" stroke="#FBCFE8" stroke-width="2" opacity=".9"/><circle cx="13" cy="16" r="3.2" fill="#fff"/><circle cx="13" cy="24" r="3.2" fill="#fff"/><circle cx="13" cy="32" r="3.2" fill="#fff"/><circle cx="35" cy="20" r="3.2" fill="#fff"/><circle cx="35" cy="28" r="3.2" fill="#fff"/></svg>',
+      llm: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#4F46E5"/><path d="M12 15h24a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H24l-7 5v-5h-5a3 3 0 0 1-3-3V18a3 3 0 0 1 3-3z" fill="#fff"/><circle cx="18" cy="24" r="2.2" fill="#4F46E5"/><circle cx="24" cy="24" r="2.2" fill="#4F46E5"/><circle cx="30" cy="24" r="2.2" fill="#4F46E5"/></svg>',
+      numpy: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#013243"/><rect x="11" y="11" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="20.5" y="11" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="30" y="11" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="11" y="20.5" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="20.5" y="20.5" width="7" height="7" rx="1.6" fill="#fff"/><rect x="30" y="20.5" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="11" y="30" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="20.5" y="30" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="30" y="30" width="7" height="7" rx="1.6" fill="#4DABCF"/></svg>',
+      torch: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#1F2937"/><path d="M25 8c1 6 8 9 8 18a9 9 0 0 1-18 0c0-4 2-6 4-9 1 3 3 4 4 4 0-5-1-9 2-13z" fill="#EE4C2C"/><circle cx="24" cy="29" r="4" fill="#FDE68A"/></svg>'
+    };
+    function iconSvg(key) { return ICONS[key] || ''; }
+
     const ENTRIES = [
       // ---------- 前端基础 ----------
       {
-        name: 'HTML', glyph: 'HTML', cat: '前端基础', level: '入门',
+        name: 'HTML', icon: 'html', cat: '前端基础', level: '入门',
         summary: '网页的结构层：用标签说明每一块内容是什么。',
         demo: { lang: 'HTML', run: true, code: [
           '<!DOCTYPE html>',
@@ -484,7 +519,7 @@
         ]
       },
       {
-        name: 'CSS', glyph: 'CSS', cat: '前端基础', level: '入门',
+        name: 'CSS', icon: 'css', cat: '前端基础', level: '入门',
         summary: '决定网页长什么样：颜色、字体、间距与布局。',
         demo: { lang: 'HTML + CSS', run: true, code: [
           '<!DOCTYPE html>',
@@ -513,7 +548,7 @@
         ]
       },
       {
-        name: 'JavaScript', glyph: 'JS', cat: '前端基础', level: '入门',
+        name: 'JavaScript', icon: 'js', cat: '前端基础', level: '入门',
         summary: '浏览器里的编程语言，负责网页的交互与逻辑。',
         demo: { lang: 'HTML + JS', run: true, code: [
           '<!DOCTYPE html>',
@@ -540,7 +575,7 @@
         ]
       },
       {
-        name: 'TypeScript', glyph: 'TS', cat: '前端基础', level: '进阶',
+        name: 'TypeScript', icon: 'ts', cat: '前端基础', level: '进阶',
         summary: '给 JavaScript 加上静态类型，编译后仍是 JavaScript。',
         demo: { lang: 'TypeScript', code: [
           'const greet = (name: string): string => "Hello World, " + name + "!";',
@@ -559,7 +594,7 @@
         ]
       },
       {
-        name: 'DOM', glyph: 'DOM', cat: '前端基础', level: '入门',
+        name: 'DOM', icon: 'dom', cat: '前端基础', level: '入门',
         summary: '浏览器把文档解析成一棵可编程的对象树。',
         demo: { lang: 'HTML + DOM', run: true, code: [
           '<!DOCTYPE html>',
@@ -586,7 +621,7 @@
         ]
       },
       {
-        name: 'HTTP', glyph: 'HTTP', cat: '前端基础', level: '入门',
+        name: 'HTTP', icon: 'http', cat: '前端基础', level: '入门',
         summary: '客户端与服务器之间「请求—响应」的应用层协议。',
         demo: { lang: 'HTTP', code: [
           'GET /hello HTTP/1.1',
@@ -612,7 +647,7 @@
 
       // ---------- 语言与后端 ----------
       {
-        name: 'Python', glyph: 'PY', cat: '语言与后端', level: '入门',
+        name: 'Python', icon: 'py', cat: '语言与后端', level: '入门',
         summary: '语法简洁的通用编程语言，数据与 AI 领域的首选之一。',
         demo: { lang: 'Python', code: [
           'print("Hello World")'
@@ -630,7 +665,7 @@
         ]
       },
       {
-        name: 'Node.js', glyph: 'NODE', cat: '语言与后端', level: '入门',
+        name: 'Node.js', icon: 'node', cat: '语言与后端', level: '入门',
         summary: '让 JavaScript 离开浏览器，运行在服务器端的运行时。',
         demo: { lang: 'Node.js', code: [
           '// hello.js',
@@ -649,7 +684,7 @@
         ]
       },
       {
-        name: 'Java', glyph: 'JAVA', cat: '语言与后端', level: '入门',
+        name: 'Java', icon: 'java', cat: '语言与后端', level: '入门',
         summary: '面向对象、跨平台的工业级语言，企业系统的主力之一。',
         demo: { lang: 'Java', code: [
           'public class HelloWorld {',
@@ -671,7 +706,7 @@
         ]
       },
       {
-        name: 'Go', glyph: 'GO', cat: '语言与后端', level: '入门',
+        name: 'Go', icon: 'go', cat: '语言与后端', level: '入门',
         summary: '编译迅速、并发内置、部署简单的服务端语言。',
         demo: { lang: 'Go', code: [
           'package main',
@@ -695,7 +730,7 @@
         ]
       },
       {
-        name: 'Rust', glyph: 'RS', cat: '语言与后端', level: '进阶',
+        name: 'Rust', icon: 'rust', cat: '语言与后端', level: '进阶',
         summary: '不依赖垃圾回收也能保证内存安全的系统级语言。',
         demo: { lang: 'Rust', code: [
           'fn main() {',
@@ -717,7 +752,7 @@
 
       // ---------- 数据库 ----------
       {
-        name: 'SQL', glyph: 'SQL', cat: '数据库', level: '入门',
+        name: 'SQL', icon: 'sql', cat: '数据库', level: '入门',
         summary: '与关系型数据库对话的声明式查询语言。',
         demo: { lang: 'SQL', code: [
           "SELECT 'Hello World' AS greeting;"
@@ -735,7 +770,7 @@
         ]
       },
       {
-        name: 'MySQL', glyph: 'MY', cat: '数据库', level: '入门',
+        name: 'MySQL', icon: 'mysql', cat: '数据库', level: '入门',
         summary: '使用最广泛的开源关系型数据库之一。',
         demo: { lang: 'MySQL', code: [
           'CREATE TABLE hello (msg VARCHAR(50));',
@@ -755,7 +790,7 @@
         ]
       },
       {
-        name: 'PostgreSQL', glyph: 'PG', cat: '数据库', level: '进阶',
+        name: 'PostgreSQL', icon: 'pg', cat: '数据库', level: '进阶',
         summary: '功能完整、可扩展性强的开源对象关系型数据库。',
         demo: { lang: 'PostgreSQL', code: [
           "SELECT 'Hello World'::text AS greeting;"
@@ -773,7 +808,7 @@
         ]
       },
       {
-        name: 'SQLite', glyph: 'SQLITE', cat: '数据库', level: '入门',
+        name: 'SQLite', icon: 'sqlite', cat: '数据库', level: '入门',
         summary: '嵌入在程序里的轻量级关系型数据库，整个库就是一个文件。',
         demo: { lang: 'SQL · sqlite3', code: [
           'sqlite3 hello.db',
@@ -794,7 +829,7 @@
         ]
       },
       {
-        name: 'Redis', glyph: 'REDIS', cat: '数据库', level: '入门',
+        name: 'Redis', icon: 'redis', cat: '数据库', level: '入门',
         summary: '数据放在内存里的键值数据库，常用来做缓存。',
         demo: { lang: 'Redis', code: [
           'SET greeting "Hello World"',
@@ -813,7 +848,7 @@
         ]
       },
       {
-        name: 'MongoDB', glyph: 'MONGO', cat: '数据库', level: '入门',
+        name: 'MongoDB', icon: 'mongo', cat: '数据库', level: '入门',
         summary: '以文档为单位存储数据的 NoSQL 数据库。',
         demo: { lang: 'MongoDB', code: [
           "db.greetings.insertOne({ msg: 'Hello World' })",
@@ -833,7 +868,7 @@
 
       // ---------- 工程化 ----------
       {
-        name: 'Git', glyph: 'GIT', cat: '工程化', level: '入门',
+        name: 'Git', icon: 'git', cat: '工程化', level: '入门',
         summary: '记录代码每一次变化的分布式版本控制系统。',
         demo: { lang: 'Git', code: [
           'git init',
@@ -855,7 +890,7 @@
         ]
       },
       {
-        name: 'Docker', glyph: 'DOCKER', cat: '工程化', level: '入门',
+        name: 'Docker', icon: 'docker', cat: '工程化', level: '入门',
         summary: '把应用和运行环境一起打包成镜像，用容器交付。',
         demo: { lang: 'Dockerfile', code: [
           '# Dockerfile',
@@ -879,7 +914,7 @@
         ]
       },
       {
-        name: 'Linux', glyph: 'LINUX', cat: '工程化', level: '入门',
+        name: 'Linux', icon: 'linux', cat: '工程化', level: '入门',
         summary: '开源的操作系统内核，也是服务器领域的主力系统。',
         demo: { lang: 'Shell', code: [
           'echo "Hello World" > hello.txt',
@@ -898,7 +933,7 @@
         ]
       },
       {
-        name: 'Markdown', glyph: 'MD', cat: '工程化', level: '入门',
+        name: 'Markdown', icon: 'md', cat: '工程化', level: '入门',
         summary: '用纯文本符号排版文档的轻量标记语言。',
         demo: { lang: 'Markdown', code: [
           '# Hello World',
@@ -918,7 +953,7 @@
         ]
       },
       {
-        name: 'Vite', glyph: 'VITE', cat: '工程化', level: '进阶',
+        name: 'Vite', icon: 'vite', cat: '工程化', level: '进阶',
         summary: '开发时走浏览器原生 ES 模块、生产环境再打包的前端构建工具。',
         demo: { lang: 'Shell + JavaScript', code: [
           '# 终端：创建并启动一个原生项目',
@@ -943,7 +978,7 @@
 
       // ---------- 计算机基础 ----------
       {
-        name: '数据结构', glyph: 'DS', cat: '计算机基础', level: '进阶',
+        name: '数据结构', icon: 'ds', cat: '计算机基础', level: '进阶',
         summary: '组织、存储与访问数据的方式，决定程序跑得快不快。',
         demo: { lang: 'JavaScript', code: [
           '// 用数组（顺序表）按顺序存下每个字符，再依次读出来',
@@ -965,7 +1000,7 @@
         ]
       },
       {
-        name: '算法', glyph: 'ALGO', cat: '计算机基础', level: '进阶',
+        name: '算法', icon: 'algo', cat: '计算机基础', level: '进阶',
         summary: '解决问题的明确步骤，用时间与空间复杂度衡量优劣。',
         demo: { lang: 'JavaScript', code: [
           '// 顺序查找：从前往后逐个比对',
@@ -988,7 +1023,7 @@
         ]
       },
       {
-        name: '计算机网络', glyph: 'NET', cat: '计算机基础', level: '进阶',
+        name: '计算机网络', icon: 'net', cat: '计算机基础', level: '进阶',
         summary: '让不同设备能够互相通信的分层规则体系。',
         demo: { lang: 'Shell', code: [
           '# 1. DNS：把域名解析成 IP',
@@ -1009,7 +1044,7 @@
         ]
       },
       {
-        name: '操作系统', glyph: 'OS', cat: '计算机基础', level: '进阶',
+        name: '操作系统', icon: 'os', cat: '计算机基础', level: '进阶',
         summary: '管理硬件资源、为程序提供运行环境的系统软件。',
         demo: { lang: 'C · POSIX', code: [
           '#include <stdio.h>',
@@ -1034,7 +1069,7 @@
         ]
       },
       {
-        name: '正则表达式', glyph: 'REGEX', cat: '计算机基础', level: '入门',
+        name: '正则表达式', icon: 'regex', cat: '计算机基础', level: '入门',
         summary: '用一套紧凑的符号描述字符串的匹配规则。',
         demo: { lang: 'JavaScript', code: [
           'const text = "Hello World";',
@@ -1056,7 +1091,7 @@
 
       // ---------- 数据与 AI ----------
       {
-        name: '机器学习', glyph: 'ML', cat: '数据与 AI', level: '进阶',
+        name: '机器学习', icon: 'ml', cat: '数据与 AI', level: '进阶',
         summary: '不写死规则，而是让模型从数据中学习规律并做预测。',
         demo: { lang: 'Python · scikit-learn', code: [
           'from sklearn.datasets import load_iris',
@@ -1079,7 +1114,7 @@
         ]
       },
       {
-        name: '大语言模型', glyph: 'LLM', cat: '数据与 AI', level: '进阶',
+        name: '大语言模型', icon: 'llm', cat: '数据与 AI', level: '进阶',
         summary: '在海量文本上训练、能理解和生成自然语言的模型。',
         demo: { lang: 'Python · OpenAI SDK', code: [
           'from openai import OpenAI',
@@ -1104,7 +1139,7 @@
         ]
       },
       {
-        name: 'NumPy', glyph: 'NUMPY', cat: '数据与 AI', level: '入门',
+        name: 'NumPy', icon: 'numpy', cat: '数据与 AI', level: '入门',
         summary: 'Python 科学计算的核心库，提供高效的多维数组。',
         demo: { lang: 'Python · NumPy', code: [
           'import numpy as np',
@@ -1124,7 +1159,7 @@
         ]
       },
       {
-        name: 'PyTorch', glyph: 'TORCH', cat: '数据与 AI', level: '进阶',
+        name: 'PyTorch', icon: 'torch', cat: '数据与 AI', level: '进阶',
         summary: '开源深度学习框架，在研究与模型训练中广泛使用。',
         demo: { lang: 'Python · PyTorch', code: [
           'import torch',
@@ -1233,7 +1268,7 @@
             <div class="cover">
               <span class="cover-index">${String(index + 1).padStart(2, '0')}</span>
               <span class="status${item.level === '入门' ? ' is-live' : ''}">${esc(item.level)}</span>
-              <span class="glyph">${esc(item.glyph)}</span>
+              <span class="tech-icon" aria-hidden="true">${iconSvg(item.icon)}</span>
             </div>
             <div class="card-body">
               <div class="kicker">
@@ -1265,7 +1300,7 @@
       state.openIndex = index;
       lastFocus = document.activeElement;
 
-      document.getElementById('drawerGlyph').textContent = item.glyph || 'WIKI';
+      document.getElementById('drawerGlyph').innerHTML = iconSvg(item.icon) || esc((item.name || 'W').charAt(0));
       document.getElementById('drawerTitle').textContent = item.name;
       document.getElementById('drawerKicker').innerHTML = `
         <span class="cat">${esc(item.cat)}</span><span class="dot"></span><span>${esc(item.level)}</span>
