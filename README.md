@@ -8,7 +8,7 @@
 
 一个纯静态的个人站点，托管在 GitHub Pages。仓库就是发布源：往 `master` 推代码，线上就更新。没有构建步骤，没有后端，没有框架。
 
-站点分四块：
+站点分五块：
 
 | 栏目 | 页面 | 内容 |
 | --- | --- | --- |
@@ -16,9 +16,10 @@
 | 前端原型 | [prototypes.html](https://flymaxdev.github.io/prototypes.html) | 8 个可运行的前端原型，详情抽屉看问题 / 做法 / 结果 |
 | 博客 | [blog.html](https://flymaxdev.github.io/blog.html) + `posts/` | 12 篇笔记：列表页按时间树 / 目录树组织，每篇有独立文章页 |
 | 3D 展廊 | [three.html](https://flymaxdev.github.io/three.html) | 5 个 Three.js 作品，预览可暂停 |
+| 百科入门 | [wiki.html](https://flymaxdev.github.io/wiki.html) | 30 条原创词条，按 6 个主题筛选与搜索，每条附官方出处 |
 | Demo | [lab/](lab/) | 13 个可交互 Demo 的页面与源码，说明见 [lab/README.md](lab/README.md) |
 
-技术上两条线：四个主页面是手写的 HTML + CSS + 原生 JavaScript，样式和脚本全部内联；`lab/` 里的 Demo 多数也是静态页面，只有 CRM 是 Vue 3 + Vite 工程，源码在 `lab/crm-src/`，构建产物在 `lab/crm/`。
+技术上两条线：五个主页面是手写的 HTML + CSS + 原生 JavaScript，样式和脚本全部内联；`lab/` 里的 Demo 多数也是静态页面，只有 CRM 是 Vue 3 + Vite 工程，源码在 `lab/crm-src/`，构建产物在 `lab/crm/`。
 
 ### 目录结构
 
@@ -28,12 +29,13 @@
 ├── prototypes.html               前端原型列表（数据：页面内 PROJECTS 数组）
 ├── blog.html                     博客树（数据：页面内 POSTS 数组）
 ├── three.html                    3D 展廊（数据：页面内 WORKS 数组）
+├── wiki.html                     百科入门（数据：页面内 ENTRIES 数组）
 ├── posts/                        12 篇文章页
 ├── lab/                          13 个 Demo、CRM 源码、本地化 three.js r187
 ├── assets/                       og-image.png、post.css
 ├── 404.html                      自定义 404 页
 ├── robots.txt                    爬虫规则
-├── sitemap.xml                   站点地图（29 个地址）
+├── sitemap.xml                   站点地图（30 个地址）
 ├── baidu_verify_9BEVbomJkO.html  百度搜索资源平台验证文件
 └── .nojekyll                     关闭 Jekyll 处理，按原样发布静态文件
 ```
@@ -86,6 +88,7 @@ git push origin master
 | 原型条目 | `prototypes.html` 的 `PROJECTS` |
 | 笔记条目与链接 | `blog.html` 的 `POSTS` |
 | 3D 作品条目 | `three.html` 的 `WORKS` |
+| 百科词条 | `wiki.html` 的 `ENTRIES` |
 | 文章正文 | `posts/<slug>.html` |
 | Demo 页面 | `lab/<slug>/` |
 | CRM 的 Mock 数据 | `lab/crm-src/src/mock/crm.ts` |
@@ -106,13 +109,13 @@ git push origin master
 ### 加一个新页面
 
 1. 复制一个现有列表页当骨架，保留三主题变量、主题初始化脚本和 `localStorage.homeTheme` 逻辑。
-2. 在 `prototypes.html`、`blog.html`、`three.html` 的 `<nav class="nav-links">` 里各加一个链接，首页的栏目入口也加一个。
+2. 在 `prototypes.html`、`blog.html`、`three.html`、`wiki.html` 的 `<nav class="nav-links">` 里各加一个链接，首页的栏目入口也加一个。
 3. 补 `<title>`、`description`、canonical、Open Graph、Twitter Card。
 4. 把地址加进 `sitemap.xml`。
 
 ### 改主题和样式
 
-主题变量是 CSS 自定义属性，定义在 8 个文件里：`index.html`、`prototypes.html`、`blog.html`、`three.html`、`404.html`、`assets/post.css`、`lab/assets/lab.css`、`lab/dataviz/index.html`。改一个主题色要同时改这 8 处，它们没有集中在一处。
+主题变量是 CSS 自定义属性，定义在 9 个文件里：`index.html`、`prototypes.html`、`blog.html`、`three.html`、`wiki.html`、`404.html`、`assets/post.css`、`lab/assets/lab.css`、`lab/dataviz/index.html`。改一个主题色要同时改这 9 处，它们没有集中在一处。
 
 ### 重建 CRM
 

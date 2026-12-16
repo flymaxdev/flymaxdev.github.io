@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>百科入门 · flymaxdev</title>
+  <meta name="description" content="flymaxdev 的百科入门：原创整理 30 个编程与计算机高频概念，覆盖前端基础、语言与后端、数据库、工程化、计算机基础与数据 AI，每条附官方文档出处。">
+  <link rel="canonical" href="https://flymaxdev.github.io/wiki.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="百科入门 · flymaxdev">
+  <meta property="og:description" content="flymaxdev 的百科入门：原创整理 30 个编程与计算机高频概念，每条附官方文档出处。">
+  <meta property="og:url" content="https://flymaxdev.github.io/wiki.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "百科入门 · flymaxdev",
+    "description": "flymaxdev 的百科入门：原创整理 30 个编程与计算机高频概念，每条附官方文档出处。",
+    "url": "https://flymaxdev.github.io/wiki.html",
+    "inLanguage": "zh-CN",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "飞翔的麦克斯 · 代码就是生命",
+      "url": "https://flymaxdev.github.io/"
+    }
+  }
+  </script>
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* ============ 主题变量 ============ */
+    :root {
+      --mono: "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --serif: "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --font-head: var(--sans);
+      --wrap: 1160px;
+      --r-sm: 6px;
+      --r-md: 10px;
+      --r-lg: 14px;
+      --ease: cubic-bezier(.22, .61, .36, 1);
+    }
+    [data-theme="dark"] {
+      --bg: #0b0d0c; --bg-soft: #121513; --text: #eae8e3; --sub: #9d9d95;
+      --faint: #6a6a63; --line: rgba(255,255,255,.09); --line-strong: rgba(255,255,255,.16);
+      --accent: #d4ff4f; --accent-ink: #10130a; --hover: rgba(255,255,255,.045);
+      --card: rgba(255,255,255,.03); --shadow: 0 20px 50px rgba(0,0,0,.35);
+      --grid: rgba(255,255,255,.035);
+    }
+    [data-theme="macaron"] {
+      --bg: #fdf4ef; --bg-soft: #f8ebe4; --text: #453d57; --sub: #7f7696;
+      --faint: #a79fba; --line: rgba(96,80,140,.14); --line-strong: rgba(96,80,140,.26);
+      --accent: #ef6fa8; --accent-ink: #ffffff; --hover: rgba(255,255,255,.55);
+      --card: rgba(255,255,255,.68); --shadow: 0 20px 44px rgba(126,91,130,.13);
+      --grid: rgba(96,80,140,.05);
+    }
+    [data-theme="classic"] {
+      --bg: #ece0c6; --bg-soft: #e4d6b6; --text: #3a2c1c; --sub: #7a6547;
+      --faint: #a08c68; --line: rgba(96,72,36,.2); --line-strong: rgba(96,72,36,.34);
+      --accent: #a8402c; --accent-ink: #fff8ec; --hover: rgba(120,90,40,.07);
+      --card: rgba(255,250,238,.66); --shadow: 0 20px 44px rgba(91,61,25,.16);
+      --grid: rgba(96,72,36,.06);
+      --font-head: var(--serif);
+    }
+
+    /* ============ 基础 ============ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--sans); font-size: 15px; line-height: 1.7;
+      transition: background-color .4s var(--ease), color .4s var(--ease);
+      -webkit-font-smoothing: antialiased;
+    }
+    body.is-locked { overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+
+    /* ============ 导航 ============ */
+    .site-header {
+      position: sticky; top: 0; z-index: 30;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      backdrop-filter: blur(16px) saturate(1.2);
+    }
+    .nav { max-width: var(--wrap); margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12.5px; color: var(--sub); }
+    .brand img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); object-fit: cover; }
+    .nav-links { margin-left: auto; display: flex; gap: 2px; }
+    .nav-links a {
+      padding: 7px 12px; border-radius: 999px; font-size: 13px; color: var(--sub);
+      transition: color .15s var(--ease), background-color .15s var(--ease);
+    }
+    .nav-links a:hover { color: var(--text); background: var(--hover); }
+    .nav-links a[aria-current="page"] { color: var(--text); background: var(--hover); }
+    .theme-btn {
+      border: 1px solid var(--line-strong); background: transparent; color: var(--sub);
+      border-radius: 999px; width: 34px; height: 34px; font-size: 12px; cursor: pointer;
+      display: grid; place-items: center; transition: all .16s var(--ease);
+    }
+    .theme-btn:hover { color: var(--accent); border-color: var(--accent); transform: rotate(-8deg); }
+
+    /* ============ 版心 ============ */
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px 80px; }
+
+    /* ============ Hero ============ */
+    .hero { padding: 76px 0 36px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: end; }
+    .eyebrow {
+      margin: 0 0 20px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    h1 {
+      font-family: var(--font-head); font-size: clamp(38px, 5.4vw, 64px); font-weight: 700;
+      line-height: 1.06; letter-spacing: -.035em; margin: 0 0 22px;
+    }
+    [data-theme="classic"] h1 { letter-spacing: -.02em; font-weight: 600; }
+    .lede { margin: 0; max-width: 36em; color: var(--sub); font-size: 16px; line-height: 1.75; }
+    .hero-side { border-left: 1px solid var(--line); padding-left: 24px; display: grid; gap: 18px; }
+    .stat { display: flex; align-items: baseline; gap: 10px; }
+    .stat-num { font-family: var(--mono); font-size: 30px; line-height: 1; font-weight: 500; letter-spacing: -.03em; color: var(--text); }
+    .stat-label { font-size: 12px; color: var(--faint); letter-spacing: .04em; }
+
+    /* ============ 原创与出处说明 ============ */
+    .notice {
+      display: flex; gap: 12px; align-items: flex-start;
+      margin: 0 0 8px; padding: 14px 18px;
+      border: 1px solid var(--line); border-left: 3px solid var(--accent);
+      border-radius: var(--r-md); background: var(--card);
+      font-size: 13px; line-height: 1.75; color: var(--sub);
+    }
+    .notice strong { flex: none; color: var(--text); font-weight: 600; }
+
+    /* ============ 工具栏 ============ */
+    .toolbar {
+      position: sticky; top: 59px; z-index: 20; display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; padding: 14px 0; margin-bottom: 28px; margin-top: 20px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--line); background: transparent; color: var(--sub);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+      transition: all .16s var(--ease);
+    }
+    .chip:hover { color: var(--text); border-color: var(--line-strong); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .search-wrap { position: relative; margin-left: auto; display: flex; align-items: center; }
+    .search-wrap svg { position: absolute; left: 12px; width: 15px; height: 15px; stroke: var(--faint); pointer-events: none; }
+    .search {
+      width: 260px; border: 1px solid var(--line); background: transparent; color: var(--text);
+      border-radius: var(--r-md); padding: 9px 12px 9px 34px; outline: none; font-size: 13px;
+      transition: border-color .16s var(--ease), background-color .16s var(--ease);
+      -webkit-appearance: none; appearance: none;
+    }
+    .search::placeholder { color: var(--faint); }
+    .search:focus { border-color: var(--accent); background: var(--hover); }
+    .search::-webkit-search-cancel-button { -webkit-appearance: none; }
+    .count-line { width: 100%; font-family: var(--mono); font-size: 11.5px; color: var(--faint); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .clear-filter {
+      border: 0; background: transparent; color: var(--accent); cursor: pointer; font-family: var(--mono);
+      font-size: 11.5px; padding: 0; text-decoration: underline; text-underline-offset: 3px;
+    }
+
+    /* ============ 卡片网格 ============ */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+    .card {
+      display: flex; flex-direction: column; overflow: hidden; cursor: pointer;
+      border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card);
+      transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+    }
+    .grid.is-first .card { animation: rise .3s var(--ease) both; }
+    .grid.is-first .card:nth-child(2) { animation-delay: .03s; }
+    .grid.is-first .card:nth-child(3) { animation-delay: .06s; }
+    .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: var(--shadow); }
+    .cover {
+      position: relative; height: 132px; display: grid; place-items: center;
+      border-bottom: 1px solid var(--line);
+      background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .cover-index {
+      position: absolute; left: 16px; top: 13px; font-family: var(--mono); font-size: 11px;
+      color: var(--faint); letter-spacing: .08em;
+    }
+    .status {
+      position: absolute; right: 14px; top: 12px; font-family: var(--mono); font-size: 10.5px;
+      color: var(--sub); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px;
+      background: color-mix(in srgb, var(--bg) 70%, transparent);
+    }
+    .status.is-live { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+    .glyph {
+      font-family: var(--mono); font-weight: 600; letter-spacing: .12em; color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+      background: color-mix(in srgb, var(--bg) 60%, transparent);
+      padding: 10px 16px; border-radius: var(--r-md); font-size: 16px;
+      transition: transform .2s var(--ease), background-color .2s var(--ease);
+    }
+    .card:hover .glyph { transform: scale(1.04); }
+    .card-body { padding: 18px 20px 20px; display: flex; flex: 1; flex-direction: column; }
+    .kicker { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); letter-spacing: .06em; text-transform: uppercase; }
+    .kicker .cat { color: var(--accent); }
+    .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); }
+    .card h3 { margin: 8px 0 6px; font-family: var(--font-head); font-size: 19px; font-weight: 650; line-height: 1.4; letter-spacing: -.015em; }
+    [data-theme="classic"] .card h3 { font-weight: 600; }
+    .card p { margin: 0; color: var(--sub); font-size: 13.5px; line-height: 1.7; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag {
+      font-family: var(--mono); font-size: 10.5px; color: var(--faint);
+      border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
+    }
+    .actions { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 36px;
+      border-radius: var(--r-md); padding: 7px 14px; font-size: 13px; cursor: pointer;
+      border: 1px solid var(--line-strong); color: var(--text); background: transparent;
+      transition: all .16s var(--ease); white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .btn.primary:hover { filter: brightness(.94); color: var(--accent-ink); }
+    .btn.ghost { margin-left: auto; border-color: transparent; color: var(--sub); padding: 7px 6px; }
+    .btn.ghost:hover { color: var(--accent); }
+
+    /* ============ 详情抽屉 ============ */
+    .scrim {
+      position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45);
+      opacity: 0; pointer-events: none; transition: opacity .22s var(--ease);
+    }
+    .scrim.is-open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(520px, 100vw);
+      background: var(--bg); border-left: 1px solid var(--line);
+      transform: translateX(100%); visibility: hidden;
+      transition: transform .26s var(--ease), visibility 0s linear .26s;
+      display: flex; flex-direction: column;
+    }
+    .drawer.is-open { transform: none; visibility: visible; transition: transform .26s var(--ease), visibility 0s; }
+    .drawer-head {
+      display: flex; align-items: flex-start; gap: 14px; padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-glyph {
+      flex: 0 0 auto; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .1em;
+      color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+      border-radius: var(--r-sm); padding: 6px 9px;
+    }
+    .drawer-title { flex: 1; min-width: 0; }
+    .drawer-title h2 { margin: 0 0 6px; font-family: var(--font-head); font-size: 21px; line-height: 1.35; letter-spacing: -.02em; }
+    .drawer-close {
+      flex: 0 0 auto; width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line);
+      background: transparent; color: var(--sub); cursor: pointer; font-size: 16px; line-height: 1;
+      transition: all .16s var(--ease);
+    }
+    .drawer-close:hover { color: var(--accent); border-color: var(--accent); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 22px 24px 28px; }
+    .block { margin-bottom: 24px; }
+    .block:last-child { margin-bottom: 0; }
+    .block h3 {
+      margin: 0 0 8px; font-family: var(--mono); font-size: 10.5px; font-weight: 500;
+      letter-spacing: .16em; text-transform: uppercase; color: var(--faint);
+    }
+    .block p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.75; }
+    .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 10px; }
+    .steps li {
+      counter-increment: step; position: relative; padding-left: 34px;
+      color: var(--sub); font-size: 14px; line-height: 1.7;
+    }
+    .steps li::before {
+      content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 1px;
+      font-family: var(--mono); font-size: 11px; color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+      border-radius: var(--r-sm); padding: 1px 6px;
+    }
+    .source-list { display: grid; gap: 8px; }
+    .source {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border: 1px solid var(--line); border-radius: var(--r-md); font-size: 13.5px;
+      transition: border-color .16s var(--ease), background-color .16s var(--ease);
+    }
+    .source:hover { border-color: var(--accent); background: var(--hover); }
+    .source-name { flex: 1; min-width: 0; color: var(--text); }
+    .source-url { flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+    .source:hover .source-url { color: var(--accent); }
+    .drawer-foot { display: flex; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line); }
+    .drawer-foot .btn { flex: 1; }
+
+    /* ============ 空态 / 页脚 ============ */
+    .empty {
+      display: none; border: 1px dashed var(--line-strong); border-radius: var(--r-lg);
+      padding: 64px 24px; text-align: center; color: var(--sub);
+    }
+    .empty.show { display: block; }
+    .empty strong { display: block; margin-bottom: 8px; color: var(--text); font-size: 16px; }
+    .empty button {
+      margin-top: 16px; border: 1px solid var(--line-strong); background: transparent; color: var(--text);
+      border-radius: var(--r-md); padding: 8px 18px; cursor: pointer; font-size: 13px;
+    }
+    .empty button:hover { border-color: var(--accent); color: var(--accent); }
+    .site-footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 26px 24px 44px; color: var(--faint); font-family: var(--mono); font-size: 11.5px; }
+    .site-footer .inner { max-width: var(--wrap); margin: 0 auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .site-footer a:hover { color: var(--accent); }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px;
+    }
+
+    /* ============ 响应式 ============ */
+    @media (max-width: 1024px) {
+      .hero { grid-template-columns: 1fr; gap: 34px; align-items: start; }
+      .hero-side { border-left: 0; border-top: 1px solid var(--line); padding: 20px 0 0; grid-auto-flow: column; justify-content: start; gap: 34px; }
+    }
+    @media (max-width: 720px) {
+      .wrap { padding: 0 16px 64px; }
+      .nav { padding: 10px 16px; gap: 8px; }
+      .nav-links { gap: 0; overflow-x: auto; scrollbar-width: none; }
+      .nav-links a { padding: 7px 9px; font-size: 12.5px; }
+      .brand span { display: none; }
+      .hero { padding: 44px 0 26px; }
+      .lede { font-size: 14.5px; }
+      .stat-num { font-size: 24px; }
+      .notice { flex-direction: column; gap: 4px; padding: 12px 14px; }
+      .toolbar { position: static; padding: 12px 0; }
+      .chips { width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding-bottom: 2px; }
+      .chips::-webkit-scrollbar { display: none; }
+      .chip { flex: 0 0 auto; }
+      .search-wrap { width: 100%; margin-left: 0; }
+      .search { width: 100%; }
+      .grid { grid-template-columns: 1fr; gap: 16px; }
+      .drawer { width: 100vw; }
+      .drawer-head { padding: 18px 16px 14px; }
+      .drawer-body { padding: 18px 16px 24px; }
+      .drawer-foot { padding: 14px 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav">
+      <a class="brand" href="./index.html">
+        <img src="https://avatars.githubusercontent.com/u/28507298?v=4" alt="flymaxdev 头像">
+        <span>flymaxdev</span>
+      </a>
+      <nav class="nav-links" aria-label="站点导航">
+        <a href="./index.html">首页</a>
+        <a href="./prototypes.html">原型</a>
+        <a href="./blog.html">博客</a>
+        <a href="./three.html">3D</a>
+        <a href="./wiki.html" aria-current="page">百科</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Encyclopedia · 百科入门</p>
+        <h1>先弄明白，<br>再动手。</h1>
+        <p class="lede">
+          这里收录编程与计算机领域最常被提到的名词：每条用几句话讲清它是什么、第一步该怎么学，并附上官方文档出处。内容为独立整理的原创版本，不转载、不复刻任何第三方教程。
+        </p>
+      </div>
+      <div class="hero-side">
+        <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">个词条</span></div>
+        <div class="stat"><span class="stat-num" id="statCats">0</span><span class="stat-label">个主题</span></div>
+        <div class="stat"><span class="stat-num" id="statSources">0</span><span class="stat-label">条官方出处</span></div>
+      </div>
+    </section>
+
+    <div class="notice" role="note">
+      <strong>原创说明</strong>
+      <span>本页词条均为本站独立撰写的原创整理；定义与事实参考各项目官方文档、RFC 与公开教材，并逐条附上原文链接。版式、命名与文案均为本站原创，与任何第三方教程网站无关。</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="chips" role="group" aria-label="按主题筛选"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input class="search" id="search" type="search" placeholder="搜索词条、标签或关键词（按 / 聚焦）" aria-label="搜索词条">
+      </div>
+      <div class="count-line">
+        <span id="count">0 条</span>
+        <span id="filterHint"></span>
+        <button class="clear-filter" id="clearFilter" type="button" hidden>清除筛选</button>
+      </div>
+    </div>
+
+    <section class="grid" id="grid" aria-live="polite"></section>
+    <noscript>
+      <div class="empty show"><strong>需要启用 JavaScript</strong><span>词条列表由页面脚本渲染，请允许 JavaScript 后刷新。</span></div>
+    </noscript>
+    <div class="empty" id="empty">
+      <strong>没有匹配的词条</strong>
+      <span>换个关键词，或者换个主题筛选。</span>
+      <br>
+      <button type="button" id="emptyReset">重置筛选</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯 · 百科入门</span>
+      <span><a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a></span>
+    </div>
+  </footer>
+
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-head">
+      <span class="drawer-glyph" id="drawerGlyph">WIKI</span>
+      <div class="drawer-title">
+        <h2 id="drawerTitle">词条标题</h2>
+        <div class="kicker" id="drawerKicker"></div>
+      </div>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭详情">×</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot" id="drawerFoot"></div>
+  </aside>
+
+  <script>
+    // 数据入口：每条词条含 简介（summary）、它是什么（what）、入门路径（how）、标签（tags）与官方出处（sources）。
+    // 文案均为本站原创整理，事实以 sources 中的原始出处为准。
+    const ENTRIES = [
+      // ---------- 前端基础 ----------
+      {
+        name: 'HTML', glyph: 'HTML', cat: '前端基础', level: '入门',
+        summary: '网页的结构层：用标签说明每一块内容是什么。',
+        what: 'HTML（超文本标记语言）负责描述网页的内容与结构——标题、段落、链接、图片各自用什么元素表达。它不决定页面长什么样，外观交给 CSS，行为交给 JavaScript。',
+        how: [
+          '先认识常用元素与文档骨架：head、body、标题、段落、列表、链接、图片。',
+          '练习用语义化标签（header、nav、main、article、footer）搭一个静态页面。',
+          '遇到不认识的元素或属性，回到 MDN 的 HTML 参考页查证。'
+        ],
+        tags: ['标记语言', '结构层'],
+        sources: [
+          { label: 'MDN Web 文档 · HTML（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/HTML' },
+          { label: 'WHATWG · HTML 标准', url: 'https://html.spec.whatwg.org/multipage/' }
+        ]
+      },
+      {
+        name: 'CSS', glyph: 'CSS', cat: '前端基础', level: '入门',
+        summary: '决定网页长什么样：颜色、字体、间距与布局。',
+        what: 'CSS（层叠样式表）用规则描述 HTML 元素的呈现方式：选择器选中元素，声明决定它的颜色、字号、盒模型、定位或响应式布局。「层叠」意味着多条规则会按优先级合并出最终样式。',
+        how: [
+          '从选择器、盒模型和常见属性入手，改一改现成页面的颜色与间距。',
+          '掌握 Flex 与 Grid 两种现代布局，能独立还原简单的页面结构。',
+          '用浏览器的开发者工具实时查看和调试样式。'
+        ],
+        tags: ['样式', '布局'],
+        sources: [
+          { label: 'MDN Web 文档 · CSS（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/CSS' },
+          { label: 'MDN · CSS 第一步', url: 'https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Styling_basics' }
+        ]
+      },
+      {
+        name: 'JavaScript', glyph: 'JS', cat: '前端基础', level: '入门',
+        summary: '浏览器里的编程语言，负责网页的交互与逻辑。',
+        what: 'JavaScript 是 Web 平台的原生脚本语言，在浏览器中通过 DOM 与事件改变页面内容、响应用户操作，也能借助 Node.js 运行在服务端。它采用动态类型与原型继承，语言标准由 ECMAScript 规范定义。',
+        how: [
+          '先掌握变量、函数、数组与对象、条件与循环。',
+          '理解闭包、原型、this、异步（Promise 与 async/await）这几块核心内容。',
+          '用 DOM 操作写一个不依赖框架的小交互，再去选一门框架。'
+        ],
+        tags: ['编程语言', 'ECMAScript'],
+        sources: [
+          { label: 'MDN · JavaScript 指南（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide' },
+          { label: 'TC39 · ECMA-262 语言规范', url: 'https://tc39.es/ecma262/' }
+        ]
+      },
+      {
+        name: 'TypeScript', glyph: 'TS', cat: '前端基础', level: '进阶',
+        summary: '给 JavaScript 加上静态类型，编译后仍是 JavaScript。',
+        what: 'TypeScript 是 JavaScript 的超集：在语法之上增加类型注解、接口与泛型，在编写阶段就能发现类型错误，再由编译器擦除类型、输出可在任何 JS 环境运行的代码。',
+        how: [
+          '先打好 JavaScript 基础，再了解基础类型、interface 与类型推断。',
+          '学会给函数参数、数组与对象标注类型，读懂编译错误。',
+          '在项目里打开严格模式，逐步理解泛型与工具类型。'
+        ],
+        tags: ['静态类型', '超集'],
+        sources: [
+          { label: 'TypeScript 官方文档（中文）', url: 'https://www.typescriptlang.org/zh/docs/' },
+          { label: 'TypeScript Handbook', url: 'https://www.typescriptlang.org/docs/handbook/intro.html' }
+        ]
+      },
+      {
+        name: 'DOM', glyph: 'DOM', cat: '前端基础', level: '入门',
+        summary: '浏览器把文档解析成一棵可编程的对象树。',
+        what: '文档对象模型（DOM）把 HTML 或 XML 文档表示为树形结构：每个元素、文本、属性都是一个节点。脚本通过 DOM 接口查询、修改或监听这棵树，页面的动态变化由此发生。',
+        how: [
+          '理解 document、节点与元素三者之间的关系。',
+          '练习 querySelector、createElement、appendChild 这类基础操作。',
+          '分清 innerHTML、textContent、classList 的用途与安全边界。'
+        ],
+        tags: ['浏览器 API', '对象树'],
+        sources: [
+          { label: 'MDN Web 文档 · DOM（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/API/Document_Object_Model' },
+          { label: 'WHATWG · DOM 标准', url: 'https://dom.spec.whatwg.org/' }
+        ]
+      },
+      {
+        name: 'HTTP', glyph: 'HTTP', cat: '前端基础', level: '入门',
+        summary: '客户端与服务器之间「请求—响应」的应用层协议。',
+        what: 'HTTP 是 Web 的通信基础：浏览器发出请求（方法、路径、首部），服务器返回响应（状态码、首部、正文）。HTTP/2 起支持多路复用，HTTP/3 改用基于 UDP 的 QUIC 传输。',
+        how: [
+          '先弄懂一次 GET 请求的组成，以及 200、301、404、500 等常见状态码。',
+          '分清 GET 与 POST 的语义，了解请求头与响应头分别做什么。',
+          '在开发者工具的「网络」面板里观察真实请求。'
+        ],
+        tags: ['协议', '请求响应'],
+        sources: [
+          { label: 'MDN · HTTP 指南（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/HTTP' },
+          { label: 'RFC 9110 · HTTP 语义', url: 'https://www.rfc-editor.org/rfc/rfc9110.html' }
+        ]
+      },
+
+      // ---------- 语言与后端 ----------
+      {
+        name: 'Python', glyph: 'PY', cat: '语言与后端', level: '入门',
+        summary: '语法简洁的通用编程语言，数据与 AI 领域的首选之一。',
+        what: 'Python 是一门解释执行的高级语言，用缩进表示代码块，标准库覆盖面很广。它常用于脚本自动化、Web 后端、数据处理和机器学习。',
+        how: [
+          '跟着官方教程跑通交互式解释器，熟悉数字、字符串与列表。',
+          '掌握函数、模块、异常处理与虚拟环境（venv）。',
+          '按方向选一个常用库继续深入，例如数据分析库或 Web 框架。'
+        ],
+        tags: ['解释型', '通用语言'],
+        sources: [
+          { label: 'Python 官方教程（中文）', url: 'https://docs.python.org/zh-cn/3/tutorial/' },
+          { label: 'Python 官网', url: 'https://www.python.org/' }
+        ]
+      },
+      {
+        name: 'Node.js', glyph: 'NODE', cat: '语言与后端', level: '入门',
+        summary: '让 JavaScript 离开浏览器，运行在服务器端的运行时。',
+        what: 'Node.js 是基于 V8 引擎的 JavaScript 运行时，以事件循环处理并发，适合 I/O 密集的网络服务、命令行工具和前端构建脚本，并自带包管理器 npm。',
+        how: [
+          '先理解模块导入、文件读写与异步编程模型。',
+          '用内置 http 模块写一个最简单的接口服务。',
+          '学会用 npm 初始化项目并管理依赖。'
+        ],
+        tags: ['运行时', '事件循环'],
+        sources: [
+          { label: 'Node.js 学习指南（中文）', url: 'https://nodejs.org/zh-cn/learn' },
+          { label: 'Node.js API 文档', url: 'https://nodejs.org/api/' }
+        ]
+      },
+      {
+        name: 'Java', glyph: 'JAVA', cat: '语言与后端', level: '入门',
+        summary: '面向对象、跨平台的工业级语言，企业系统的主力之一。',
+        what: 'Java 通过虚拟机（JVM）实现「一次编写，到处运行」，拥有成熟的类型系统、垃圾回收与庞大的生态，常用于企业后端、Android 开发和大数据组件。',
+        how: [
+          '从类、对象、接口与继承这些面向对象概念学起。',
+          '熟悉 Maven 或 Gradle 管理依赖，并了解 JUnit 单元测试。',
+          '选一个 Web 框架（如 Spring）做出一个小服务。'
+        ],
+        tags: ['面向对象', 'JVM'],
+        sources: [
+          { label: 'Java 官方学习中心 · Learn', url: 'https://dev.java/learn/' },
+          { label: 'Oracle · Java 文档', url: 'https://docs.oracle.com/en/java/' }
+        ]
+      },
+      {
+        name: 'Go', glyph: 'GO', cat: '语言与后端', level: '入门',
+        summary: '编译迅速、并发内置、部署简单的服务端语言。',
+        what: 'Go 由 Google 团队设计，用 goroutine 和 channel 表达并发，标准库自带 HTTP 服务与测试工具，编译结果是单个可执行文件，广泛用于云原生基础设施和网络服务。',
+        how: [
+          '从官方交互式教程开始，掌握语法、切片、map 与结构体。',
+          '理解 goroutine、channel 与 sync 包的配合方式。',
+          '用标准库写一个 JSON 接口，并学会用 go test 写测试。'
+        ],
+        tags: ['编译型', '并发'],
+        sources: [
+          { label: 'Go 官方教程 · Tutorial', url: 'https://go.dev/doc/tutorial/' },
+          { label: 'Go 语言规范 · Spec', url: 'https://go.dev/ref/spec' }
+        ]
+      },
+      {
+        name: 'Rust', glyph: 'RS', cat: '语言与后端', level: '进阶',
+        summary: '不依赖垃圾回收也能保证内存安全的系统级语言。',
+        what: 'Rust 用所有权、借用检查与生命周期在编译期排除数据竞争和悬垂引用，性能接近 C 与 C++，常用于命令行工具、嵌入式、浏览器引擎与高性能服务。',
+        how: [
+          '读官方电子书《Rust 程序设计语言》，理解所有权与借用。',
+          '熟悉用 Result 与 Option 处理错误和空值的写法。',
+          '用 Cargo 管理项目，并完成一个小型命令行工具。'
+        ],
+        tags: ['系统编程', '内存安全'],
+        sources: [
+          { label: 'Rust 官网 · 学习资源（中文）', url: 'https://www.rust-lang.org/zh-CN/learn' },
+          { label: 'The Rust Programming Language', url: 'https://doc.rust-lang.org/book/' }
+        ]
+      },
+
+      // ---------- 数据库 ----------
+      {
+        name: 'SQL', glyph: 'SQL', cat: '数据库', level: '入门',
+        summary: '与关系型数据库对话的声明式查询语言。',
+        what: 'SQL 用接近自然语言的语句描述「要什么数据」而不是「怎么一步步取」，涵盖数据查询、定义、操纵与权限控制，是绝大多数关系型数据库共同使用的语言。',
+        how: [
+          '先学 SELECT、WHERE、ORDER BY 与基本的聚合函数。',
+          '理解 JOIN 如何关联多张表，以及主键与外键的作用。',
+          '练习建表、插入、更新，以及事务的提交与回滚。'
+        ],
+        tags: ['查询语言', '关系型'],
+        sources: [
+          { label: 'PostgreSQL 文档 · SQL 语言', url: 'https://www.postgresql.org/docs/current/sql.html' },
+          { label: 'SQLite 文档 · SQL 语法', url: 'https://www.sqlite.org/lang.html' }
+        ]
+      },
+      {
+        name: 'MySQL', glyph: 'MY', cat: '数据库', level: '入门',
+        summary: '使用最广泛的开源关系型数据库之一。',
+        what: 'MySQL 是开源的关系型数据库管理系统，默认存储引擎为 InnoDB，支持事务与行级锁，性能稳定、资料丰富，常用于 Web 应用的数据存储。',
+        how: [
+          '装好 MySQL 后用命令行或客户端连接，熟悉库、表与基本增删改查。',
+          '学习索引原理，并用 EXPLAIN 查看执行计划。',
+          '了解事务隔离级别与备份恢复的基本做法。'
+        ],
+        tags: ['关系型', 'InnoDB'],
+        sources: [
+          { label: 'MySQL 8.4 参考手册', url: 'https://dev.mysql.com/doc/refman/8.4/en/' },
+          { label: 'MySQL 手册 · What is MySQL?', url: 'https://dev.mysql.com/doc/refman/8.4/en/what-is-mysql.html' }
+        ]
+      },
+      {
+        name: 'PostgreSQL', glyph: 'PG', cat: '数据库', level: '进阶',
+        summary: '功能完整、可扩展性强的开源对象关系型数据库。',
+        what: 'PostgreSQL 以高度兼容标准 SQL 著称，支持事务、并发控制、JSON、全文检索与地理数据等能力，用户还可以自行扩展函数、数据类型和索引。',
+        how: [
+          '跟着官方教程第一部分，熟悉建库、建表与查询。',
+          '学习约束、索引与事务。',
+          '按需使用扩展，例如全文检索或向量存储相关的扩展。'
+        ],
+        tags: ['关系型', '开源'],
+        sources: [
+          { label: 'PostgreSQL 官方文档', url: 'https://www.postgresql.org/docs/current/' },
+          { label: 'PostgreSQL 教程 · Part I', url: 'https://www.postgresql.org/docs/current/tutorial.html' }
+        ]
+      },
+      {
+        name: 'Redis', glyph: 'REDIS', cat: '数据库', level: '入门',
+        summary: '数据放在内存里的键值数据库，常用来做缓存。',
+        what: 'Redis 是基于内存的键值存储，支持字符串、哈希、列表、集合、有序集合等数据结构，读写延迟低，也常用于消息队列、会话存储与实时计数。',
+        how: [
+          '先熟悉 Redis 命令行：SET、GET、HASH 与 EXPIRE。',
+          '理解缓存过期、淘汰策略以及缓存穿透和缓存击穿。',
+          '了解持久化方式（RDB、AOF）与主从、集群部署。'
+        ],
+        tags: ['键值', '缓存'],
+        sources: [
+          { label: 'Redis 官方文档', url: 'https://redis.io/docs/latest/' },
+          { label: 'Redis 文档 · 数据类型', url: 'https://redis.io/docs/latest/develop/data-types/' }
+        ]
+      },
+      {
+        name: 'MongoDB', glyph: 'MONGO', cat: '数据库', level: '入门',
+        summary: '以文档为单位存储数据的 NoSQL 数据库。',
+        what: 'MongoDB 把数据存成类 JSON 的 BSON 文档并放在集合中，模式灵活，支持索引、聚合管道和分片横向扩展，适合字段经常变化的内容型数据。',
+        how: [
+          '分清文档、集合与数据库这三个概念。',
+          '练习增删改查与聚合管道。',
+          '为高频查询建立索引，并用 explain 查看效果。'
+        ],
+        tags: ['文档型', 'NoSQL'],
+        sources: [
+          { label: 'MongoDB 官方手册', url: 'https://www.mongodb.com/docs/manual/' }
+        ]
+      },
+
+      // ---------- 工程化 ----------
+      {
+        name: 'Git', glyph: 'GIT', cat: '工程化', level: '入门',
+        summary: '记录代码每一次变化的分布式版本控制系统。',
+        what: 'Git 把项目的每次提交保存成不可变的快照，开发者可以在本地分支上独立修改、再合并回主线，多人协作时依然能追溯每一行改动。',
+        how: [
+          '先掌握 init、add、commit、status、log 这一组日常命令。',
+          '理解分支与合并，学会通过远程仓库协作（fetch、pull、push）。',
+          '遇到冲突时读懂冲突标记，必要时用 rebase 整理提交历史。'
+        ],
+        tags: ['版本控制', '协作'],
+        sources: [
+          { label: 'Git 官方电子书（中文）', url: 'https://git-scm.com/book/zh/v2' },
+          { label: 'Git 官网', url: 'https://git-scm.com/' }
+        ]
+      },
+      {
+        name: 'Docker', glyph: 'DOCKER', cat: '工程化', level: '入门',
+        summary: '把应用和运行环境一起打包成镜像，用容器交付。',
+        what: 'Docker 借助容器隔离技术，把应用及其依赖打包成可移植的镜像，在任何装有容器运行时的机器上都能启动，从而消除「在我电脑上能跑」的环境差异。',
+        how: [
+          '先分清镜像与容器这两个概念。',
+          '学会用 Dockerfile 构建镜像，用 docker run 启动并映射端口。',
+          '用 Docker Compose 编排应用与数据库等多个服务。'
+        ],
+        tags: ['容器', '部署'],
+        sources: [
+          { label: 'Docker 官方文档 · 入门', url: 'https://docs.docker.com/get-started/' },
+          { label: 'Docker 官方文档', url: 'https://docs.docker.com/' }
+        ]
+      },
+      {
+        name: 'Linux', glyph: 'LINUX', cat: '工程化', level: '入门',
+        summary: '开源的操作系统内核，也是服务器领域的主力系统。',
+        what: 'Linux 是类 Unix 的开源内核，配合 GNU 工具与各类发行版（如 Ubuntu、Debian）构成完整的操作系统，绝大多数 Web 服务器和云主机都运行在它上面。',
+        how: [
+          '熟悉常用命令：文件操作、权限、管道、grep 与查找。',
+          '学会用包管理器安装软件，理解进程、端口与日志。',
+          '动手配置 SSH 与 Nginx，把一个小服务部署到服务器。'
+        ],
+        tags: ['操作系统', '服务器'],
+        sources: [
+          { label: 'Linux 内核官方文档', url: 'https://www.kernel.org/doc/html/latest/' },
+          { label: 'Linux 内核官网', url: 'https://www.kernel.org/' }
+        ]
+      },
+      {
+        name: 'Markdown', glyph: 'MD', cat: '工程化', level: '入门',
+        summary: '用纯文本符号排版文档的轻量标记语言。',
+        what: 'Markdown 用 #、*、- 等紧凑的符号表示标题、列表、强调和代码，易读易写，能在 README、笔记、博客与文档站点中渲染成 HTML。',
+        how: [
+          '掌握标题、加粗、列表、链接、图片、代码块与表格。',
+          '了解 CommonMark 与 GFM 在表格、任务列表等语法上的差异。',
+          '用编辑器的实时预览，给自己的项目写一份 README。'
+        ],
+        tags: ['标记语言', '写作'],
+        sources: [
+          { label: 'GitHub Flavored Markdown 规范', url: 'https://github.github.com/gfm/' },
+          { label: 'Markdown Guide', url: 'https://www.markdownguide.org/' }
+        ]
+      },
+      {
+        name: 'Vite', glyph: 'VITE', cat: '工程化', level: '进阶',
+        summary: '开发时走浏览器原生 ES 模块、生产环境再打包的前端构建工具。',
+        what: 'Vite 在开发阶段不打包源码，直接以浏览器原生 ES 模块按需加载并即时更新；生产构建再由 Rollup 生成优化后的静态资源。它支持 Vue、React、Svelte 等框架，也是 Vue 官方推荐的构建工具。',
+        how: [
+          '用 npm create vite 创建一个模板项目并跑通开发服务器。',
+          '理解配置文件、环境变量与静态资源的处理方式。',
+          '学会构建产物与本地预览，必要时写一个简单的插件。'
+        ],
+        tags: ['构建工具', '开发服务器'],
+        sources: [
+          { label: 'Vite 官方文档（中文）', url: 'https://cn.vitejs.dev/guide/' },
+          { label: 'Vite 官网 · Guide', url: 'https://vite.dev/guide/' }
+        ]
+      },
+
+      // ---------- 计算机基础 ----------
+      {
+        name: '数据结构', glyph: 'DS', cat: '计算机基础', level: '进阶',
+        summary: '组织、存储与访问数据的方式，决定程序跑得快不快。',
+        what: '数据结构研究数据在计算机中的组织方式，例如数组、链表、栈、队列、哈希表、树与图；不同的结构决定了查找、插入、遍历等操作的效率。',
+        how: [
+          '先弄清楚数组、链表、栈、队列、哈希表各自适合什么场景。',
+          '学会估算时间与空间复杂度（大 O 表示法）。',
+          '在 OI Wiki 上按专题动手实现树、堆与图。'
+        ],
+        tags: ['基础', '复杂度'],
+        sources: [
+          { label: 'OI Wiki · 数据结构', url: 'https://oi-wiki.org/ds/' },
+          { label: 'OI Wiki · 复杂度', url: 'https://oi-wiki.org/basic/complexity/' }
+        ]
+      },
+      {
+        name: '算法', glyph: 'ALGO', cat: '计算机基础', level: '进阶',
+        summary: '解决问题的明确步骤，用时间与空间复杂度衡量优劣。',
+        what: '算法是把输入转换为输出的一系列有限步骤。排序、查找、递归、分治、动态规划与贪心是常见的算法思想，衡量它们时要同时看正确性、时间复杂度与空间复杂度。',
+        how: [
+          '先从简单排序和二分查找理解复杂度。',
+          '掌握递归与分治，再进入动态规划和图算法。',
+          '每学一种算法都亲手实现，并分析它的最坏情况。'
+        ],
+        tags: ['基础', '排序', '动态规划'],
+        sources: [
+          { label: 'OI Wiki · 算法基础', url: 'https://oi-wiki.org/basic/' },
+          { label: 'OI Wiki · 搜索与动态规划', url: 'https://oi-wiki.org/dp/' }
+        ]
+      },
+      {
+        name: '计算机网络', glyph: 'NET', cat: '计算机基础', level: '进阶',
+        summary: '让不同设备能够互相通信的分层规则体系。',
+        what: '计算机网络通常按五层或 TCP/IP 四层模型来理解：从物理介质、IP 寻址与路由，到 TCP 的可靠传输，再到 HTTP 等应用层协议，每一层只关心自己负责的事。',
+        how: [
+          '先分清 IP、端口、DNS 各自解决什么问题。',
+          '理解 TCP 三次握手、重传与拥塞控制的基本思想。',
+          '用浏览器网络面板和 ping、traceroute 观察真实通信过程。'
+        ],
+        tags: ['TCP/IP', '协议分层'],
+        sources: [
+          { label: 'RFC 9293 · TCP 规范', url: 'https://www.rfc-editor.org/rfc/rfc9293.html' },
+          { label: 'MDN · 互联网是如何工作的', url: 'https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Howto/Web_mechanics/How_does_the_Internet_work' }
+        ]
+      },
+      {
+        name: '操作系统', glyph: 'OS', cat: '计算机基础', level: '进阶',
+        summary: '管理硬件资源、为程序提供运行环境的系统软件。',
+        what: '操作系统负责调度 CPU、管理内存与外设、组织文件系统，并向应用程序提供进程、线程与系统调用等抽象。现代操作系统普遍采用虚拟内存和抢占式调度。',
+        how: [
+          '理解进程与线程的区别，以及并发和并行的不同。',
+          '了解虚拟内存、页表与缓存的基本原理。',
+          '读一读《操作系统导论》（OSTEP）中进程与内存的章节。'
+        ],
+        tags: ['系统软件', '进程', '内存'],
+        sources: [
+          { label: 'Operating Systems: Three Easy Pieces', url: 'https://pages.cs.wisc.edu/~remzi/OSTEP/' },
+          { label: 'Linux 内核官方文档', url: 'https://www.kernel.org/doc/html/latest/' }
+        ]
+      },
+      {
+        name: '正则表达式', glyph: 'REGEX', cat: '计算机基础', level: '入门',
+        summary: '用一套紧凑的符号描述字符串的匹配规则。',
+        what: '正则表达式用字符类、量词、分组与断言描述文本模式，广泛用于输入校验、查找替换与日志提取。不同语言的方言略有差异，JavaScript 与 PCRE 系最常见。',
+        how: [
+          '先掌握字符类、量词（* + ? {n,m}）与锚点（^ $）。',
+          '学会分组、捕获与反向引用，再用断言处理边界。',
+          '小心灾难性回溯：写完后用测试工具验证边界用例。'
+        ],
+        tags: ['文本处理', '模式匹配'],
+        sources: [
+          { label: 'MDN · 正则表达式指南（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Regular_expressions' },
+          { label: 'Python 文档 · re 模块（中文）', url: 'https://docs.python.org/zh-cn/3/library/re.html' }
+        ]
+      },
+
+      // ---------- 数据与 AI ----------
+      {
+        name: '机器学习', glyph: 'ML', cat: '数据与 AI', level: '进阶',
+        summary: '不写死规则，而是让模型从数据中学习规律并做预测。',
+        what: '机器学习通过算法从训练数据中拟合规律，用于分类、回归、聚类等任务。常见分支有监督学习、无监督学习和强化学习；评估时要用没见过的数据衡量泛化能力。',
+        how: [
+          '先搞清楚特征、标签、训练集与测试集的含义。',
+          '从线性回归、逻辑回归与决策树入门，理解过拟合与欠拟合。',
+          '用 scikit-learn 跑通一个完整的训练与评估流程。'
+        ],
+        tags: ['AI', '模型', 'scikit-learn'],
+        sources: [
+          { label: '动手学深度学习（中文）', url: 'https://zh.d2l.ai/' },
+          { label: 'scikit-learn 中文社区', url: 'https://scikit-learn.org.cn/' }
+        ]
+      },
+      {
+        name: '大语言模型', glyph: 'LLM', cat: '数据与 AI', level: '进阶',
+        summary: '在海量文本上训练、能理解和生成自然语言的模型。',
+        what: '大语言模型通常基于 Transformer 架构，通过预测下一个词的方式在大规模语料上训练。参数规模与数据量达到一定程度后，模型表现出问答、总结、翻译、代码生成等通用能力。',
+        how: [
+          '先了解词元（Token）、上下文窗口与生成采样的基本概念。',
+          '学会用提示词把任务说清楚，理解幻觉与知识截止等局限。',
+          '再了解检索增强生成（RAG）与工具调用等扩展方式。'
+        ],
+        tags: ['Transformer', '生成式 AI'],
+        sources: [
+          { label: '《Happy-LLM》开源教程', url: 'https://datawhalechina.github.io/happy-llm/' },
+          { label: 'arXiv · Attention Is All You Need', url: 'https://arxiv.org/abs/1706.03762' }
+        ]
+      },
+      {
+        name: 'NumPy', glyph: 'NUMPY', cat: '数据与 AI', level: '入门',
+        summary: 'Python 科学计算的核心库，提供高效的多维数组。',
+        what: 'NumPy 的核心是 ndarray 多维数组，配合广播与向量化运算，把大量数值计算交给底层 C 代码完成；它是 pandas、SciPy、scikit-learn 等数据工具的基础。',
+        how: [
+          '先学会创建数组，查看形状与数据类型。',
+          '掌握索引、切片、变形与广播规则。',
+          '用向量化运算替代 for 循环，体会性能差异。'
+        ],
+        tags: ['数组', '科学计算'],
+        sources: [
+          { label: 'NumPy 官方文档', url: 'https://numpy.org/doc/stable/' }
+        ]
+      },
+      {
+        name: 'PyTorch', glyph: 'TORCH', cat: '数据与 AI', level: '进阶',
+        summary: '开源深度学习框架，在研究与模型训练中广泛使用。',
+        what: 'PyTorch 以张量（Tensor）和自动求导为核心，计算图在运行时动态构建，调试直观；torch.nn 提供神经网络组件，生态覆盖视觉、语音与自然语言处理。',
+        how: [
+          '先理解张量的创建与运算，以及自动求导的用法。',
+          '跟着官方入门教程训练一个图像分类器。',
+          '再学习 DataLoader、模型保存与使用 GPU 训练。'
+        ],
+        tags: ['深度学习', '张量'],
+        sources: [
+          { label: 'PyTorch 官方教程', url: 'https://pytorch.org/tutorials/' },
+          { label: 'PyTorch 官网', url: 'https://pytorch.org/' }
+        ]
+      }
+    ];
+
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+    }
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    const state = { category: '全部', keyword: '', openIndex: -1, rendered: false };
+    const els = {
+      grid: document.getElementById('grid'),
+      chips: document.getElementById('chips'),
+      search: document.getElementById('search'),
+      count: document.getElementById('count'),
+      hint: document.getElementById('filterHint'),
+      clear: document.getElementById('clearFilter'),
+      empty: document.getElementById('empty'),
+      scrim: document.getElementById('scrim'),
+      drawer: document.getElementById('drawer')
+    };
+
+    const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; } };
+
+    function filtered() {
+      const kw = state.keyword.trim().toLowerCase();
+      return ENTRIES.filter((item) => {
+        if (state.category !== '全部' && item.cat !== state.category) return false;
+        if (!kw) return true;
+        const hay = [item.name, item.summary, item.what, item.cat, ...(item.tags || [])].join(' ').toLowerCase();
+        return hay.includes(kw);
+      });
+    }
+
+    function renderChips() {
+      const cats = ['全部', ...new Set(ENTRIES.map((e) => e.cat))];
+      els.chips.innerHTML = cats.map((cat) => `
+        <button class="chip" type="button" data-cat="${esc(cat)}" aria-pressed="${cat === state.category}">${esc(cat)}</button>
+      `).join('');
+    }
+
+    function renderStats() {
+      document.getElementById('statTotal').textContent = ENTRIES.length;
+      document.getElementById('statCats').textContent = new Set(ENTRIES.map((e) => e.cat)).size;
+      document.getElementById('statSources').textContent = ENTRIES.reduce((n, e) => n + (e.sources || []).length, 0);
+    }
+
+    function render() {
+      const list = filtered();
+      const hasFilter = state.category !== '全部' || Boolean(state.keyword.trim());
+      els.count.textContent = hasFilter ? `${list.length} / ${ENTRIES.length} 条词条` : `${list.length} 条词条`;
+      els.hint.textContent = state.category !== '全部' ? `主题：${state.category}` : '';
+      els.clear.hidden = !hasFilter;
+      els.empty.classList.toggle('show', list.length === 0);
+
+      els.grid.innerHTML = list.map((item) => {
+        const index = ENTRIES.indexOf(item);
+        const first = (item.sources || [])[0];
+        return `
+          <article class="card" data-index="${index}">
+            <div class="cover">
+              <span class="cover-index">${String(index + 1).padStart(2, '0')}</span>
+              <span class="status${item.level === '入门' ? ' is-live' : ''}">${esc(item.level)}</span>
+              <span class="glyph">${esc(item.glyph)}</span>
+            </div>
+            <div class="card-body">
+              <div class="kicker">
+                <span class="cat">${esc(item.cat)}</span>
+                <span class="dot"></span>
+                <span>${esc(item.level)}</span>
+              </div>
+              <h3>${esc(item.name)}</h3>
+              <p>${esc(item.summary)}</p>
+              <div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+              <div class="actions">
+                ${first ? `<a class="btn primary" href="${esc(first.url)}" target="_blank" rel="noopener">出处 ↗</a>` : ''}
+                <button class="btn ghost" type="button" data-open="${index}">详情 →</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      els.grid.classList.toggle('is-first', !state.rendered);
+      state.rendered = true;
+    }
+
+    // ---------- 详情抽屉 ----------
+    let lastFocus = null;
+    function openDrawer(index) {
+      const item = ENTRIES[index];
+      if (!item) return;
+      state.openIndex = index;
+      lastFocus = document.activeElement;
+
+      document.getElementById('drawerGlyph').textContent = item.glyph || 'WIKI';
+      document.getElementById('drawerTitle').textContent = item.name;
+      document.getElementById('drawerKicker').innerHTML = `
+        <span class="cat">${esc(item.cat)}</span><span class="dot"></span><span>${esc(item.level)}</span>
+      `;
+      const sources = item.sources || [];
+      document.getElementById('drawerBody').innerHTML = `
+        <div class="block"><h3>它是什么</h3><p>${esc(item.what)}</p></div>
+        <div class="block"><h3>入门路径</h3><ol class="steps">${(item.how || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
+        <div class="block"><h3>关键词</h3><div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div></div>
+        <div class="block">
+          <h3>官方出处</h3>
+          <div class="source-list">
+            ${sources.map((s) => `
+              <a class="source" href="${esc(s.url)}" target="_blank" rel="noopener">
+                <span class="source-name">${esc(s.label)}</span>
+                <span class="source-url">${esc(hostOf(s.url))} ↗</span>
+              </a>`).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('drawerFoot').innerHTML = sources[0]
+        ? `<a class="btn primary" href="${esc(sources[0].url)}" target="_blank" rel="noopener">打开首要出处 ↗</a>`
+        : '';
+
+      els.scrim.classList.add('is-open');
+      els.drawer.classList.add('is-open');
+      els.drawer.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('is-locked');
+      setTimeout(() => document.getElementById('drawerClose').focus(), 0);
+    }
+
+    function closeDrawer() {
+      if (state.openIndex < 0) return;
+      state.openIndex = -1;
+      els.scrim.classList.remove('is-open');
+      els.drawer.classList.remove('is-open');
+      els.drawer.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-locked');
+      if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    }
+
+    els.grid.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      const btn = e.target.closest('[data-open]');
+      if (btn) { openDrawer(Number(btn.dataset.open)); return; }
+      const card = e.target.closest('.card');
+      if (card) openDrawer(Number(card.dataset.index));
+    });
+    document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+    els.scrim.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+      if (e.key === '/' && document.activeElement !== els.search && state.openIndex < 0) {
+        e.preventDefault();
+        els.search.focus();
+      }
+    });
+
+    // ---------- 筛选 ----------
+    els.chips.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      renderChips();
+      render();
+    });
+
+    let searchTimer;
+    els.search.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { state.keyword = els.search.value; render(); }, 120);
+    });
+
+    function resetFilters() {
+      state.category = '全部';
+      state.keyword = '';
+      els.search.value = '';
+      renderChips();
+      render();
+    }
+    els.clear.addEventListener('click', resetFilters);
+    document.getElementById('emptyReset').addEventListener('click', resetFilters);
+
+    renderStats();
+    renderChips();
+    render();
+  </script>
+</body>
+</html>
