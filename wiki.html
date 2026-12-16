@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>百科入门 · flymaxdev</title>
-  <meta name="description" content="flymaxdev 的百科入门：原创整理 30 个编程与计算机高频概念，每条配一段 Hello World 最小示例并附官方文档出处。">
+  <meta name="description" content="flymaxdev 的百科入门：原创整理 31 个编程与计算机高频概念，每条配一段 Hello World 最小示例并附官方文档出处。">
   <link rel="canonical" href="https://flymaxdev.github.io/wiki.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="飞翔的麦克斯">
@@ -770,6 +770,27 @@
         sources: [
           { label: 'PostgreSQL 官方文档', url: 'https://www.postgresql.org/docs/current/' },
           { label: 'PostgreSQL 教程 · Part I', url: 'https://www.postgresql.org/docs/current/tutorial.html' }
+        ]
+      },
+      {
+        name: 'SQLite', glyph: 'SQLITE', cat: '数据库', level: '入门',
+        summary: '嵌入在程序里的轻量级关系型数据库，整个库就是一个文件。',
+        demo: { lang: 'SQL · sqlite3', code: [
+          'sqlite3 hello.db',
+          'CREATE TABLE hello (msg TEXT);',
+          "INSERT INTO hello VALUES ('Hello World');",
+          'SELECT msg FROM hello;'
+        ].join('\n'), out: 'Hello World' },
+        what: 'SQLite 是用 C 编写的嵌入式关系型数据库引擎：没有独立的服务器进程，数据存放在单个跨平台文件里。它支持事务、索引与大部分标准 SQL，广泛用于手机应用、桌面软件、浏览器和嵌入式设备。',
+        how: [
+          '先用命令行工具 sqlite3 打开一个库文件，练习建表与增删改查。',
+          '了解它的动态类型存储类（INTEGER、TEXT、REAL、BLOB、NULL）与常见约束。',
+          '在自己的小工具里通过官方驱动或 ORM 集成 SQLite，并学会用 .dump 导出备份。'
+        ],
+        tags: ['关系型', '嵌入式'],
+        sources: [
+          { label: 'SQLite 官方文档', url: 'https://www.sqlite.org/docs.html' },
+          { label: 'SQLite 文档 · SQL 语法', url: 'https://www.sqlite.org/lang.html' }
         ]
       },
       {
