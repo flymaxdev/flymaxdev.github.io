@@ -308,6 +308,108 @@
     .drawer-foot { display: flex; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line); }
     .drawer-foot .btn { flex: 1; }
 
+    /* ============ 新手路线 ============ */
+    .route-btn { border-style: dashed; color: var(--text); }
+    .roadmap { display: none; margin-bottom: 8px; }
+    .roadmap.show { display: block; }
+    .roadmap-head {
+      display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; align-items: end;
+      border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); padding: 22px 24px;
+    }
+    .roadmap-head h2 { margin: 0 0 8px; font-family: var(--font-head); font-size: 22px; letter-spacing: -.02em; }
+    .roadmap-head p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.75; }
+    .progress { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s var(--ease); }
+    .progress-text { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+    .roadmap-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 18px; }
+    .rm-step {
+      display: flex; gap: 14px; padding: 16px 18px; cursor: pointer; text-align: left;
+      color: var(--text); font: inherit;
+      border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card);
+      transition: transform .2s var(--ease), border-color .2s var(--ease);
+    }
+    .rm-step:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+    .rm-num {
+      flex: none; width: 30px; height: 30px; display: grid; place-items: center;
+      font-family: var(--mono); font-size: 12px; color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--r-sm);
+    }
+    .rm-step.is-done .rm-num { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .rm-body { min-width: 0; flex: 1; display: block; }
+    .rm-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-head); font-size: 16px; font-weight: 650; }
+    .rm-step.is-done .rm-title { color: var(--sub); }
+    .rm-why { display: block; margin: 6px 0 0; color: var(--sub); font-size: 13px; line-height: 1.7; }
+    .rm-state { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+    .rm-step.is-done .rm-state { color: var(--accent); }
+
+    /* ============ 抽屉：重点卡 / 本页目录 / 底部导航 ============ */
+    .keypoint {
+      margin-bottom: 16px; padding: 12px 14px; border-radius: var(--r-md);
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+      border-left: 3px solid var(--accent);
+      background: color-mix(in srgb, var(--accent) 8%, var(--card));
+      color: var(--text); font-size: 14px; line-height: 1.7;
+    }
+    .keypoint strong {
+      display: block; margin-bottom: 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 500;
+      letter-spacing: .16em; color: var(--accent);
+    }
+    .toc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
+    .toc button {
+      border: 1px solid var(--line); background: transparent; color: var(--sub); cursor: pointer;
+      border-radius: 999px; padding: 4px 11px; font-size: 12px; transition: all .16s var(--ease);
+    }
+    .toc button:hover { color: var(--accent); border-color: var(--accent); }
+    .block { scroll-margin-top: 18px; }
+    .drawer-foot { flex-wrap: wrap; }
+    .drawer-foot .btn { flex: 1 1 40%; }
+    .btn.is-on { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn:disabled:hover { border-color: var(--line-strong); color: var(--text); }
+    .done-flag {
+      position: absolute; left: 14px; bottom: 12px; font-family: var(--mono); font-size: 10.5px;
+      color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+      border-radius: 999px; padding: 1px 8px; background: color-mix(in srgb, var(--bg) 70%, transparent);
+    }
+
+    /* ============ 互动工坊 ============ */
+    .lab { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+    .lab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12.5px; color: var(--sub); }
+    .lab-slash { font-family: var(--mono); color: var(--faint); }
+    .lab-input, .lab-area {
+      flex: 1; min-width: 0; border: 1px solid var(--line); background: transparent; color: var(--text);
+      border-radius: var(--r-sm); padding: 7px 10px; font-family: var(--mono); font-size: 12.5px; outline: none;
+    }
+    .lab-area { display: block; width: 100%; min-height: 76px; resize: vertical; line-height: 1.7; margin-bottom: 10px; }
+    .lab-input:focus, .lab-area:focus { border-color: var(--accent); }
+    .lab-flag { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 11.5px; color: var(--faint); cursor: pointer; }
+    .lab-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .lab-presets button {
+      border: 1px solid var(--line); background: transparent; color: var(--sub); cursor: pointer;
+      border-radius: 999px; padding: 3px 10px; font-size: 12px; transition: all .16s var(--ease);
+    }
+    .lab-presets button:hover { color: var(--accent); border-color: var(--accent); }
+    .lab-result { display: grid; gap: 6px; font-size: 12.5px; }
+    .lab-hit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); }
+    .lab-idx { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+    .lab-hit code { font-family: var(--mono); color: var(--accent); word-break: break-all; }
+    .lab-pos, .lab-group { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+    .lab-err { color: #ef6f6f; font-size: 12.5px; }
+    .lab-dim { color: var(--faint); font-size: 12.5px; }
+    .lab-cells { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+    .lab-cell {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: var(--r-sm);
+      border: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--faint);
+      transition: all .2s var(--ease);
+    }
+    .lab-cell.in { color: var(--text); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+    .lab-cell.mid { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .lab-cell.found { outline: 2px solid var(--accent); outline-offset: 2px; color: var(--text); }
+    .lab-cell.out { opacity: .35; text-decoration: line-through; }
+    .lab-stat { font-family: var(--mono); font-size: 11.5px; color: var(--faint); margin-left: auto; }
+    .lab-note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--faint); }
+    .lab input[type="range"], .lab input[type="checkbox"] { accent-color: var(--accent); }
+
     /* ============ 空态 / 页脚 ============ */
     .empty {
       display: none; border: 1px dashed var(--line-strong); border-radius: var(--r-lg);
@@ -356,6 +458,8 @@
       .drawer-head { padding: 18px 16px 14px; }
       .drawer-body { padding: 18px 16px 24px; }
       .drawer-foot { padding: 14px 16px; }
+      .roadmap-head { grid-template-columns: 1fr; gap: 18px; padding: 18px 16px; }
+      .roadmap-steps { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -404,6 +508,7 @@
 
     <div class="toolbar">
       <div class="chips" id="chips" role="group" aria-label="按主题筛选"></div>
+      <button class="chip route-btn" id="routeToggle" type="button" aria-pressed="false">新手路线</button>
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
@@ -418,6 +523,23 @@
     </div>
 
     <section class="grid" id="grid" aria-live="polite"></section>
+
+    <section class="roadmap" id="roadmap" aria-label="新手入门路线">
+      <div class="roadmap-head">
+        <div>
+          <h2>12 步入门路线</h2>
+          <p>从零基础到能把一个全栈小应用跑上线，按这个顺序学最省力。每一步都只依赖前面学过的内容，学完点开词条标记「已掌握」，进度只存在你自己的浏览器里。</p>
+        </div>
+        <div>
+          <div class="progress"><i id="routeBar"></i></div>
+          <div class="progress-text">
+            <span id="routeCount">0 / 12</span>
+            <button class="clear-filter" id="routeReset" type="button">重置进度</button>
+          </div>
+        </div>
+      </div>
+      <div class="roadmap-steps" id="routeSteps"></div>
+    </section>
     <noscript>
       <div class="empty show"><strong>需要启用 JavaScript</strong><span>词条列表由页面脚本渲染，请允许 JavaScript 后刷新。</span></div>
     </noscript>
@@ -1663,6 +1785,63 @@
       }
     ];
 
+    // 新手路线：按依赖顺序编排的 12 步，name 与 ENTRIES 中的词条名一一对应。
+    const ROADMAP = [
+      { name: 'HTML', why: '先能写出看得见的东西：结构是一切网页的地基。' },
+      { name: 'CSS', why: '让页面从「能看」变成「好看」，顺手把布局练熟。' },
+      { name: 'JavaScript', why: '给页面加上行为，理解变量、函数与事件。' },
+      { name: 'HTTP', why: '搞懂浏览器和服务器之间到底是怎么对话的。' },
+      { name: 'Git', why: '代码要能回退、能协作，先把版本管理用起来。' },
+      { name: 'Linux', why: '服务器基本都是 Linux，提前熟悉命令行。' },
+      { name: 'SQL', why: '数据要存得下、查得出，这是几乎所有应用的刚需。' },
+      { name: 'Node.js', why: '已经会 JavaScript 了，直接用同一门语言写后端。' },
+      { name: 'Express', why: '把后端从「能跑」变成「有接口可调用」。' },
+      { name: 'Vue 3', why: '前端工程化从这里开始，组件化让项目长得大。' },
+      { name: 'Docker', why: '把应用和环境一起打包，换台机器不再崩。' },
+      { name: 'Nginx', why: '让写好的服务真正能被外面的人访问到。' }
+    ];
+
+    // 大白话搜索：把口语说法映射到词条名，输入「上线」「越权」这类词也能找到对应概念。
+    const ALIASES = {
+      '上线': ['Nginx', 'CI/CD', 'Docker', 'Kubernetes', 'Serverless'],
+      '部署': ['Nginx', 'CI/CD', 'Docker', 'Kubernetes', 'Serverless'],
+      '本地打不开': ['Nginx', 'Serverless'],
+      '别人访问不了': ['Nginx', 'Serverless', 'CI/CD'],
+      'localhost': ['Nginx', 'Serverless'],
+      '越权': ['JWT 鉴权', 'REST API'],
+      '权限': ['JWT 鉴权', 'REST API'],
+      '登录': ['JWT 鉴权'],
+      '密码': ['JWT 鉴权'],
+      '接口': ['REST API', 'GraphQL', 'Express', 'NestJS', 'Gin'],
+      '失忆': ['大语言模型'],
+      '省钱': ['Serverless', 'Redis'],
+      '缓存': ['Redis'],
+      '卡顿': ['算法', '数据结构'],
+      '太慢': ['算法', '数据结构', 'Redis'],
+      '好看': ['CSS', 'Tailwind CSS'],
+      '毛玻璃': ['CSS', 'Tailwind CSS'],
+      '样式': ['CSS', 'Tailwind CSS'],
+      '打包': ['Docker', 'Vite'],
+      '版本': ['Git'],
+      '服务器': ['Linux', 'Nginx', 'Docker', 'Kubernetes'],
+      '数据库': ['SQL', 'MySQL', 'PostgreSQL', 'SQLite', 'Redis', 'MongoDB'],
+      '模型': ['机器学习', '大语言模型', 'PyTorch'],
+      'ai': ['机器学习', '大语言模型', 'PyTorch', 'NumPy'],
+      '3d': ['Three.js'],
+      '动画': ['Three.js', 'CSS'],
+      '搜索': ['SQL', 'Redis'],
+      '报错': ['JavaScript', 'HTTP'],
+      '调试': ['JavaScript', 'HTTP'],
+      '组件': ['Vue 3', 'React', 'Angular'],
+      '框架': ['Vue 3', 'React', 'Angular', 'Next.js', 'NestJS', 'Gin', 'Express'],
+      '容器': ['Docker', 'Kubernetes'],
+      '自动化': ['CI/CD'],
+      '并发': ['Go', 'Node.js', 'Nginx']
+    };
+
+    // 互动工坊：词条名 → 工坊实现 key。
+    const LAB_BY_NAME = { '正则表达式': 'regex', '算法': 'algo' };
+
     const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
     const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
 
@@ -1681,7 +1860,7 @@
       applyTheme(order[(order.indexOf(current) + 1) % order.length]);
     });
 
-    const state = { category: '全部', keyword: '', openIndex: -1, rendered: false };
+    const state = { category: '全部', keyword: '', openIndex: -1, rendered: false, view: 'grid', learned: new Set() };
     const els = {
       grid: document.getElementById('grid'),
       chips: document.getElementById('chips'),
@@ -1691,8 +1870,21 @@
       clear: document.getElementById('clearFilter'),
       empty: document.getElementById('empty'),
       scrim: document.getElementById('scrim'),
-      drawer: document.getElementById('drawer')
+      drawer: document.getElementById('drawer'),
+      drawerBody: document.getElementById('drawerBody'),
+      drawerFoot: document.getElementById('drawerFoot'),
+      roadmap: document.getElementById('roadmap'),
+      routeSteps: document.getElementById('routeSteps'),
+      routeToggle: document.getElementById('routeToggle'),
+      routeBar: document.getElementById('routeBar'),
+      routeCount: document.getElementById('routeCount'),
+      routeReset: document.getElementById('routeReset')
     };
+
+    // 学习进度：只存在浏览器 localStorage，不上传任何服务器。
+    const LEARN_KEY = 'wikiLearned';
+    try { state.learned = new Set(JSON.parse(localStorage.getItem(LEARN_KEY) || '[]')); } catch (e) { state.learned = new Set(); }
+    function saveLearned() { try { localStorage.setItem(LEARN_KEY, JSON.stringify([...state.learned])); } catch (e) {} }
 
     const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; } };
@@ -1711,11 +1903,23 @@
       } catch (e) { return Promise.resolve(false); }
     }
 
+    // 大白话搜索：输入「上线」「越权」这类口语词时，命中 ALIASES 里对应的词条。
+    function aliasHit(kw) {
+      const hit = new Set();
+      if (kw.length < 2) return hit;
+      for (const [key, names] of Object.entries(ALIASES)) {
+        if (key.includes(kw) || kw.includes(key)) names.forEach((n) => hit.add(n));
+      }
+      return hit;
+    }
+
     function filtered() {
       const kw = state.keyword.trim().toLowerCase();
+      const aliases = aliasHit(kw);
       return ENTRIES.filter((item) => {
         if (state.category !== '全部' && item.cat !== state.category) return false;
         if (!kw) return true;
+        if (aliases.has(item.name)) return true;
         const hay = [item.name, item.summary, item.what, item.cat, ...(item.tags || [])].join(' ').toLowerCase();
         return hay.includes(kw);
       });
@@ -1750,6 +1954,7 @@
             <div class="cover">
               <span class="cover-index">${String(index + 1).padStart(2, '0')}</span>
               <span class="status${item.level === '入门' ? ' is-live' : ''}">${esc(item.level)}</span>
+              ${state.learned.has(item.name) ? '<span class="done-flag">已掌握</span>' : ''}
               <span class="tech-icon" aria-hidden="true">${iconSvg(item.icon)}</span>
             </div>
             <div class="card-body">
@@ -1774,6 +1979,205 @@
       state.rendered = true;
     }
 
+    // ---------- 新手路线 ----------
+    function renderRoute() {
+      const total = ROADMAP.length;
+      const done = ROADMAP.filter((s) => state.learned.has(s.name)).length;
+      els.routeBar.style.width = `${(done / total) * 100}%`;
+      els.routeCount.textContent = `已掌握 ${done} / ${total}`;
+      els.routeSteps.innerHTML = ROADMAP.map((step, i) => {
+        const index = ENTRIES.findIndex((e) => e.name === step.name);
+        const isDone = state.learned.has(step.name);
+        return `
+          <button class="rm-step${isDone ? ' is-done' : ''}" type="button" data-open="${index}">
+            <span class="rm-num">${String(i + 1).padStart(2, '0')}</span>
+            <span class="rm-body">
+              <span class="rm-title">${esc(step.name)}<span class="rm-state">${isDone ? '已掌握' : '未学'}</span></span>
+              <span class="rm-why">${esc(step.why)}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setView(view) {
+      state.view = view;
+      const isRoute = view === 'route';
+      els.roadmap.classList.toggle('show', isRoute);
+      els.grid.style.display = isRoute ? 'none' : '';
+      els.chips.style.display = isRoute ? 'none' : '';
+      els.empty.classList.remove('show');
+      els.routeToggle.setAttribute('aria-pressed', String(isRoute));
+      renderChips();
+      els.count.textContent = isRoute ? `${ROADMAP.length} 步路线` : `${ENTRIES.length} 条词条`;
+      els.hint.textContent = '';
+      els.clear.hidden = true;
+      if (isRoute) renderRoute(); else render();
+    }
+
+    function toggleLearn(name) {
+      if (state.learned.has(name)) state.learned.delete(name); else state.learned.add(name);
+      saveLearned();
+      if (state.view === 'route') renderRoute(); else render();
+      return state.learned.has(name);
+    }
+
+    // ---------- 互动工坊：在浏览器里直接动手，边改边看结果 ----------
+    const LABS = {
+      // 正则表达式：实时匹配器
+      regex(box) {
+        box.innerHTML = `
+          <div class="lab-row">
+            <span class="lab-slash">/</span>
+            <input class="lab-input" id="labRe" type="text" value="\\d{3}-\\d{4}-\\d{4}" spellcheck="false" aria-label="正则表达式">
+            <span class="lab-slash">/</span>
+            <label class="lab-flag"><input type="checkbox" id="labG" checked> g</label>
+            <label class="lab-flag"><input type="checkbox" id="labI"> i</label>
+          </div>
+          <textarea class="lab-area" id="labText" rows="3" spellcheck="false" aria-label="待匹配文本">联系邮箱：hi@example.com
+备用电话：138-0013-8000
+官网：https://example.com</textarea>
+          <div class="lab-presets">
+            <button type="button" data-re="\\d{3}-\\d{4}-\\d{4}">手机号</button>
+            <button type="button" data-re="[\\w.-]+@[\\w.-]+">邮箱</button>
+            <button type="button" data-re="https?:\\/\\/[^\\s]+">网址</button>
+            <button type="button" data-re="(\\w+)@(\\w+)">捕获组</button>
+          </div>
+          <div class="lab-result" id="labOut"></div>
+        `;
+        const re = box.querySelector('#labRe');
+        const text = box.querySelector('#labText');
+        const g = box.querySelector('#labG');
+        const i = box.querySelector('#labI');
+        const out = box.querySelector('#labOut');
+
+        function run() {
+          const src = re.value.trim();
+          if (!src) { out.innerHTML = '<span class="lab-dim">在上面输入一个正则表达式，匹配结果会实时出现在这里。</span>'; return; }
+          let rx;
+          try {
+            rx = new RegExp(src, (g.checked ? 'g' : '') + (i.checked ? 'i' : ''));
+          } catch (e) {
+            out.innerHTML = '<span class="lab-err">正则有误：' + esc(e.message) + '</span>';
+            return;
+          }
+          const list = [];
+          if (rx.global) {
+            let m;
+            while ((m = rx.exec(text.value)) !== null) {
+              list.push(m);
+              if (m[0] === '') rx.lastIndex++;
+              if (list.length >= 100) break;
+            }
+          } else {
+            const m = rx.exec(text.value);
+            if (m) list.push(m);
+          }
+          if (!list.length) { out.innerHTML = '<span class="lab-dim">没有匹配到内容，换个表达式或打开 g 再试。</span>'; return; }
+          out.innerHTML = list.map((m, n) => `
+            <div class="lab-hit">
+              <span class="lab-idx">#${n + 1}</span>
+              <code>${m[0] === '' ? '<i>（空匹配）</i>' : esc(m[0])}</code>
+              <span class="lab-pos">位置 ${m.index}</span>
+              ${m.length > 1 ? '<span class="lab-group">捕获组：' + m.slice(1).map((x) => esc(x === undefined ? '未捕获' : x)).join(' | ') + '</span>' : ''}
+            </div>
+          `).join('');
+        }
+
+        [re, text, g, i].forEach((el) => el.addEventListener('input', run));
+        box.querySelector('.lab-presets').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-re]');
+          if (!b) return;
+          re.value = b.dataset.re;
+          run();
+        });
+        run();
+      },
+
+      // 算法：二分查找逐步演示
+      algo(box) {
+        box.innerHTML = `
+          <div class="lab-row">
+            <label>数组长度 <input type="range" id="labN" min="7" max="15" value="9"></label>
+            <span id="labNVal">9</span>
+            <label>目标 <select class="lab-input" id="labT" style="flex:0 0 auto;width:auto"></select></label>
+          </div>
+          <div class="lab-cells" id="labCells"></div>
+          <div class="lab-row">
+            <button class="btn" id="labStep" type="button">下一步</button>
+            <button class="btn ghost" id="labReset" type="button">重置</button>
+            <span class="lab-stat" id="labStat"></span>
+          </div>
+          <p class="lab-note">高亮的是当前查找区间，绿色是这一步取的中点，划掉的是已经排除的部分。点「下一步」看它每次砍掉多少。</p>
+        `;
+        const nInput = box.querySelector('#labN');
+        const nVal = box.querySelector('#labNVal');
+        const tSel = box.querySelector('#labT');
+        const cells = box.querySelector('#labCells');
+        const stat = box.querySelector('#labStat');
+        const stepBtn = box.querySelector('#labStep');
+        const resetBtn = box.querySelector('#labReset');
+        let arr = [], target = 0, lo = 0, hi = 0, steps = 0, done = false, mid = -1;
+
+        function paint() {
+          cells.innerHTML = arr.map((v, idx) => {
+            let cls = 'lab-cell';
+            if (done && idx === mid && v === target) cls += ' found';
+            else if (idx === mid && !done) cls += ' mid';
+            else if (idx < lo || idx > hi) cls += ' out';
+            else cls += ' in';
+            return `<span class="${cls}">${v}</span>`;
+          }).join('');
+        }
+        function reset() {
+          const pick = Number(tSel.value);
+          target = pick >= 0 ? arr[pick] : arr[arr.length - 1] + 1;
+          lo = 0; hi = arr.length - 1; steps = 0; done = false; mid = (lo + hi) >> 1;
+          stepBtn.disabled = false;
+          stat.textContent = `目标 ${target}，点「下一步」开始`;
+          paint();
+        }
+        function build() {
+          const n = Number(nInput.value);
+          nVal.textContent = n;
+          arr = Array.from({ length: n }, (_, idx) => idx * 3 + 2);
+          tSel.innerHTML = arr.map((v, idx) => `<option value="${idx}">${v}</option>`).join('')
+            + `<option value="-1">不存在的数（${arr[n - 1] + 1}）</option>`;
+          reset();
+        }
+        function step() {
+          if (done) return;
+          mid = (lo + hi) >> 1;
+          steps++;
+          if (arr[mid] === target) {
+            done = true;
+            stat.textContent = `找到 ${target}（下标 ${mid}），共比较 ${steps} 次`;
+          } else if (arr[mid] < target) {
+            lo = mid + 1;
+          } else {
+            hi = mid - 1;
+          }
+          if (!done) {
+            if (lo > hi) {
+              done = true; mid = -1;
+              stat.textContent = `区间已空，${target} 不在数组里，共比较 ${steps} 次`;
+            } else {
+              mid = (lo + hi) >> 1;
+              stat.textContent = `比较 ${steps} 次，区间缩小到 [${lo}, ${hi}]`;
+            }
+          }
+          if (done) stepBtn.disabled = true;
+          paint();
+        }
+
+        nInput.addEventListener('input', build);
+        tSel.addEventListener('change', reset);
+        stepBtn.addEventListener('click', step);
+        resetBtn.addEventListener('click', reset);
+        build();
+      }
+    };
+
     // ---------- 详情抽屉 ----------
     let lastFocus = null;
     function openDrawer(index) {
@@ -1789,8 +2193,9 @@
       `;
       const sources = item.sources || [];
       const demo = item.demo;
+      const labKey = LAB_BY_NAME[item.name];
       const demoBlock = demo ? `
-        <div class="block">
+        <div class="block" id="blk-demo">
           <h3>Hello World 最小示例</h3>
           <div class="demo">
             <div class="demo-bar">
@@ -1805,12 +2210,28 @@
           </div>
         </div>
       ` : '';
-      document.getElementById('drawerBody').innerHTML = `
-        <div class="block"><h3>它是什么</h3><p>${esc(item.what)}</p></div>
+      const labBlock = labKey ? `
+        <div class="block" id="blk-lab">
+          <h3>互动工坊 · 动手改一改</h3>
+          <div class="lab" id="labBox"></div>
+        </div>
+      ` : '';
+      els.drawerBody.innerHTML = `
+        <div class="keypoint"><strong>一句话重点</strong>${esc(item.summary)}</div>
+        <nav class="toc" aria-label="本页目录">
+          <button type="button" data-toc="blk-what">它是什么</button>
+          ${demo ? '<button type="button" data-toc="blk-demo">Hello World</button>' : ''}
+          ${labKey ? '<button type="button" data-toc="blk-lab">互动工坊</button>' : ''}
+          <button type="button" data-toc="blk-how">入门路径</button>
+          <button type="button" data-toc="blk-tags">关键词</button>
+          <button type="button" data-toc="blk-src">官方出处</button>
+        </nav>
+        <div class="block" id="blk-what"><h3>它是什么</h3><p>${esc(item.what)}</p></div>
         ${demoBlock}
-        <div class="block"><h3>入门路径</h3><ol class="steps">${(item.how || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
-        <div class="block"><h3>关键词</h3><div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div></div>
-        <div class="block">
+        ${labBlock}
+        <div class="block" id="blk-how"><h3>入门路径</h3><ol class="steps">${(item.how || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
+        <div class="block" id="blk-tags"><h3>关键词</h3><div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div></div>
+        <div class="block" id="blk-src">
           <h3>官方出处</h3>
           <div class="source-list">
             ${sources.map((s) => `
@@ -1821,6 +2242,8 @@
           </div>
         </div>
       `;
+      els.drawerBody.scrollTop = 0;
+      if (labKey && LABS[labKey]) LABS[labKey](document.getElementById('labBox'));
       if (demo) {
         const frame = document.getElementById('demoFrame');
         const runBtn = document.getElementById('demoRun');
@@ -1839,9 +2262,17 @@
           });
         });
       }
-      document.getElementById('drawerFoot').innerHTML = sources[0]
-        ? `<a class="btn primary" href="${esc(sources[0].url)}" target="_blank" rel="noopener">打开首要出处 ↗</a>`
-        : '';
+      const list = filtered();
+      const pos = list.indexOf(item);
+      const prev = pos > 0 ? ENTRIES.indexOf(list[pos - 1]) : -1;
+      const next = pos >= 0 && pos < list.length - 1 ? ENTRIES.indexOf(list[pos + 1]) : -1;
+      const learned = state.learned.has(item.name);
+      els.drawerFoot.innerHTML = `
+        <button class="btn" type="button" data-nav="${prev}" ${prev < 0 ? 'disabled' : ''}>← 上一条</button>
+        <button class="btn" type="button" data-nav="${next}" ${next < 0 ? 'disabled' : ''}>下一条 →</button>
+        <button class="btn${learned ? ' is-on' : ''}" type="button" id="learnBtn" data-name="${esc(item.name)}">${learned ? '✓ 已掌握' : '标记已掌握'}</button>
+        ${sources[0] ? `<a class="btn primary" href="${esc(sources[0].url)}" target="_blank" rel="noopener">首要出处 ↗</a>` : ''}
+      `;
 
       els.scrim.classList.add('is-open');
       els.drawer.classList.add('is-open');
@@ -1867,6 +2298,32 @@
       const card = e.target.closest('.card');
       if (card) openDrawer(Number(card.dataset.index));
     });
+    els.routeSteps.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-open]');
+      if (btn) openDrawer(Number(btn.dataset.open));
+    });
+    els.drawerBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-toc]');
+      if (!btn) return;
+      const target = document.getElementById(btn.dataset.toc);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    els.drawerFoot.addEventListener('click', (e) => {
+      const nav = e.target.closest('[data-nav]');
+      if (nav && !nav.disabled) { openDrawer(Number(nav.dataset.nav)); return; }
+      const learn = e.target.closest('#learnBtn');
+      if (learn) {
+        const on = toggleLearn(learn.dataset.name);
+        learn.classList.toggle('is-on', on);
+        learn.textContent = on ? '✓ 已掌握' : '标记已掌握';
+      }
+    });
+    els.routeToggle.addEventListener('click', () => setView(state.view === 'route' ? 'grid' : 'route'));
+    els.routeReset.addEventListener('click', () => {
+      state.learned.clear();
+      saveLearned();
+      renderRoute();
+    });
     document.getElementById('drawerClose').addEventListener('click', closeDrawer);
     els.scrim.addEventListener('click', closeDrawer);
     document.addEventListener('keydown', (e) => {
@@ -1882,6 +2339,7 @@
       const btn = e.target.closest('.chip');
       if (!btn) return;
       state.category = btn.dataset.cat;
+      if (state.view === 'route') { setView('grid'); return; }
       renderChips();
       render();
     });
@@ -1889,13 +2347,18 @@
     let searchTimer;
     els.search.addEventListener('input', () => {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => { state.keyword = els.search.value; render(); }, 120);
+      searchTimer = setTimeout(() => {
+        state.keyword = els.search.value;
+        if (state.view === 'route') { setView('grid'); return; }
+        render();
+      }, 120);
     });
 
     function resetFilters() {
       state.category = '全部';
       state.keyword = '';
       els.search.value = '';
+      if (state.view === 'route') { setView('grid'); return; }
       renderChips();
       render();
     }
