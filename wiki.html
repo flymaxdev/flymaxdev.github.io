@@ -1,1 +1,2430 @@
-<PLACEHOLDER>
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>百科入门 · flymaxdev</title>
+  <meta name="description" content="flymaxdev 的百科入门：原创整理 47 个编程与计算机高频概念，每条配一段 Hello World 最小示例并附官方文档出处。">
+  <link rel="canonical" href="https://flymaxdev.github.io/wiki.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="百科入门 · flymaxdev">
+  <meta property="og:description" content="flymaxdev 的百科入门：原创整理 47 个编程与计算机高频概念，每条配 Hello World 最小示例并附官方文档出处。">
+  <meta property="og:url" content="https://flymaxdev.github.io/wiki.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "百科入门 · flymaxdev",
+    "description": "flymaxdev 的百科入门：原创整理 47 个编程与计算机高频概念，每条配 Hello World 最小示例并附官方文档出处。",
+    "url": "https://flymaxdev.github.io/wiki.html",
+    "inLanguage": "zh-CN",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "飞翔的麦克斯 · 代码就是生命",
+      "url": "https://flymaxdev.github.io/"
+    }
+  }
+  </script>
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* ============ 主题变量 ============ */
+    :root {
+      --mono: "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --serif: "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --font-head: var(--sans);
+      --wrap: 1160px;
+      --r-sm: 6px;
+      --r-md: 10px;
+      --r-lg: 14px;
+      --ease: cubic-bezier(.22, .61, .36, 1);
+    }
+    [data-theme="dark"] {
+      --bg: #0b0d0c; --bg-soft: #121513; --text: #eae8e3; --sub: #9d9d95;
+      --faint: #6a6a63; --line: rgba(255,255,255,.09); --line-strong: rgba(255,255,255,.16);
+      --accent: #d4ff4f; --accent-ink: #10130a; --hover: rgba(255,255,255,.045);
+      --card: rgba(255,255,255,.03); --shadow: 0 20px 50px rgba(0,0,0,.35);
+      --grid: rgba(255,255,255,.035);
+    }
+    [data-theme="macaron"] {
+      --bg: #fdf4ef; --bg-soft: #f8ebe4; --text: #453d57; --sub: #7f7696;
+      --faint: #a79fba; --line: rgba(96,80,140,.14); --line-strong: rgba(96,80,140,.26);
+      --accent: #ef6fa8; --accent-ink: #ffffff; --hover: rgba(255,255,255,.55);
+      --card: rgba(255,255,255,.68); --shadow: 0 20px 44px rgba(126,91,130,.13);
+      --grid: rgba(96,80,140,.05);
+    }
+    [data-theme="classic"] {
+      --bg: #ece0c6; --bg-soft: #e4d6b6; --text: #3a2c1c; --sub: #7a6547;
+      --faint: #a08c68; --line: rgba(96,72,36,.2); --line-strong: rgba(96,72,36,.34);
+      --accent: #a8402c; --accent-ink: #fff8ec; --hover: rgba(120,90,40,.07);
+      --card: rgba(255,250,238,.66); --shadow: 0 20px 44px rgba(91,61,25,.16);
+      --grid: rgba(96,72,36,.06);
+      --font-head: var(--serif);
+    }
+
+    /* ============ 基础 ============ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--sans); font-size: 15px; line-height: 1.7;
+      transition: background-color .4s var(--ease), color .4s var(--ease);
+      -webkit-font-smoothing: antialiased;
+    }
+    body.is-locked { overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+
+    /* ============ 导航 ============ */
+    .site-header {
+      position: sticky; top: 0; z-index: 30;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      backdrop-filter: blur(16px) saturate(1.2);
+    }
+    .nav { max-width: var(--wrap); margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12.5px; color: var(--sub); }
+    .brand img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); object-fit: cover; }
+    .nav-links { margin-left: auto; display: flex; gap: 2px; }
+    .nav-links a {
+      padding: 7px 12px; border-radius: 999px; font-size: 13px; color: var(--sub);
+      transition: color .15s var(--ease), background-color .15s var(--ease);
+    }
+    .nav-links a:hover { color: var(--text); background: var(--hover); }
+    .nav-links a[aria-current="page"] { color: var(--text); background: var(--hover); }
+    .theme-btn {
+      border: 1px solid var(--line-strong); background: transparent; color: var(--sub);
+      border-radius: 999px; width: 34px; height: 34px; font-size: 12px; cursor: pointer;
+      display: grid; place-items: center; transition: all .16s var(--ease);
+    }
+    .theme-btn:hover { color: var(--accent); border-color: var(--accent); transform: rotate(-8deg); }
+
+    /* ============ 版心 ============ */
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px 80px; }
+
+    /* ============ Hero ============ */
+    .hero { padding: 76px 0 36px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: end; }
+    .eyebrow {
+      margin: 0 0 20px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    h1 {
+      font-family: var(--font-head); font-size: clamp(38px, 5.4vw, 64px); font-weight: 700;
+      line-height: 1.06; letter-spacing: -.035em; margin: 0 0 22px;
+    }
+    [data-theme="classic"] h1 { letter-spacing: -.02em; font-weight: 600; }
+    .lede { margin: 0; max-width: 36em; color: var(--sub); font-size: 16px; line-height: 1.75; }
+    .hero-side { border-left: 1px solid var(--line); padding-left: 24px; display: grid; gap: 18px; }
+    .stat { display: flex; align-items: baseline; gap: 10px; }
+    .stat-num { font-family: var(--mono); font-size: 30px; line-height: 1; font-weight: 500; letter-spacing: -.03em; color: var(--text); }
+    .stat-label { font-size: 12px; color: var(--faint); letter-spacing: .04em; }
+
+    /* ============ 原创与出处说明 ============ */
+    .notice {
+      display: flex; gap: 12px; align-items: flex-start;
+      margin: 0 0 8px; padding: 14px 18px;
+      border: 1px solid var(--line); border-left: 3px solid var(--accent);
+      border-radius: var(--r-md); background: var(--card);
+      font-size: 13px; line-height: 1.75; color: var(--sub);
+    }
+    .notice strong { flex: none; color: var(--text); font-weight: 600; }
+
+    /* ============ 工具栏 ============ */
+    .toolbar {
+      position: sticky; top: 59px; z-index: 20; display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; padding: 14px 0; margin-bottom: 28px; margin-top: 20px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--line); background: transparent; color: var(--sub);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+      transition: all .16s var(--ease);
+    }
+    .chip:hover { color: var(--text); border-color: var(--line-strong); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .search-wrap { position: relative; margin-left: auto; display: flex; align-items: center; }
+    .search-wrap svg { position: absolute; left: 12px; width: 15px; height: 15px; stroke: var(--faint); pointer-events: none; }
+    .search {
+      width: 260px; border: 1px solid var(--line); background: transparent; color: var(--text);
+      border-radius: var(--r-md); padding: 9px 12px 9px 34px; outline: none; font-size: 13px;
+      transition: border-color .16s var(--ease), background-color .16s var(--ease);
+      -webkit-appearance: none; appearance: none;
+    }
+    .search::placeholder { color: var(--faint); }
+    .search:focus { border-color: var(--accent); background: var(--hover); }
+    .search::-webkit-search-cancel-button { -webkit-appearance: none; }
+    .count-line { width: 100%; font-family: var(--mono); font-size: 11.5px; color: var(--faint); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .clear-filter {
+      border: 0; background: transparent; color: var(--accent); cursor: pointer; font-family: var(--mono);
+      font-size: 11.5px; padding: 0; text-decoration: underline; text-underline-offset: 3px;
+    }
+
+    /* ============ 卡片网格 ============ */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+    .card {
+      display: flex; flex-direction: column; overflow: hidden; cursor: pointer;
+      border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card);
+      transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+    }
+    .grid.is-first .card { animation: rise .3s var(--ease) both; }
+    .grid.is-first .card:nth-child(2) { animation-delay: .03s; }
+    .grid.is-first .card:nth-child(3) { animation-delay: .06s; }
+    .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: var(--shadow); }
+    .cover {
+      position: relative; height: 132px; display: grid; place-items: center;
+      border-bottom: 1px solid var(--line);
+      background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .cover-index {
+      position: absolute; left: 16px; top: 13px; font-family: var(--mono); font-size: 11px;
+      color: var(--faint); letter-spacing: .08em;
+    }
+    .status {
+      position: absolute; right: 14px; top: 12px; font-family: var(--mono); font-size: 10.5px;
+      color: var(--sub); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px;
+      background: color-mix(in srgb, var(--bg) 70%, transparent);
+    }
+    .status.is-live { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+    .tech-icon {
+      width: 64px; height: 64px; display: grid; place-items: center;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,.28));
+      transition: transform .2s var(--ease);
+    }
+    .tech-icon svg { width: 100%; height: 100%; display: block; }
+    .card:hover .tech-icon { transform: scale(1.06); }
+    .card-body { padding: 18px 20px 20px; display: flex; flex: 1; flex-direction: column; }
+    .kicker { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); letter-spacing: .06em; text-transform: uppercase; }
+    .kicker .cat { color: var(--accent); }
+    .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); }
+    .card h3 { margin: 8px 0 6px; font-family: var(--font-head); font-size: 19px; font-weight: 650; line-height: 1.4; letter-spacing: -.015em; }
+    [data-theme="classic"] .card h3 { font-weight: 600; }
+    .card p { margin: 0; color: var(--sub); font-size: 13.5px; line-height: 1.7; }
+    .card p.en { margin-top: 6px; color: var(--faint); font-size: 12.5px; line-height: 1.6; }
+    .keypoint .en { margin: 6px 0 0; color: var(--sub); font-size: 13px; line-height: 1.6; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag {
+      font-family: var(--mono); font-size: 10.5px; color: var(--faint);
+      border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
+    }
+    .actions { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 36px;
+      border-radius: var(--r-md); padding: 7px 14px; font-size: 13px; cursor: pointer;
+      border: 1px solid var(--line-strong); color: var(--text); background: transparent;
+      transition: all .16s var(--ease); white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .btn.primary:hover { filter: brightness(.94); color: var(--accent-ink); }
+    .btn.ghost { margin-left: auto; border-color: transparent; color: var(--sub); padding: 7px 6px; }
+    .btn.ghost:hover { color: var(--accent); }
+
+    /* ============ 详情抽屉 ============ */
+    .scrim {
+      position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45);
+      opacity: 0; pointer-events: none; transition: opacity .22s var(--ease);
+    }
+    .scrim.is-open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(520px, 100vw);
+      background: var(--bg); border-left: 1px solid var(--line);
+      transform: translateX(100%); visibility: hidden;
+      transition: transform .26s var(--ease), visibility 0s linear .26s;
+      display: flex; flex-direction: column;
+    }
+    .drawer.is-open { transform: none; visibility: visible; transition: transform .26s var(--ease), visibility 0s; }
+    .drawer-head {
+      display: flex; align-items: flex-start; gap: 14px; padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-glyph {
+      flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center;
+      font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--accent);
+    }
+    .drawer-glyph svg { width: 100%; height: 100%; display: block; }
+    .drawer-title { flex: 1; min-width: 0; }
+    .drawer-title h2 { margin: 0 0 6px; font-family: var(--font-head); font-size: 21px; line-height: 1.35; letter-spacing: -.02em; }
+    .drawer-close {
+      flex: 0 0 auto; width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line);
+      background: transparent; color: var(--sub); cursor: pointer; font-size: 16px; line-height: 1;
+      transition: all .16s var(--ease);
+    }
+    .drawer-close:hover { color: var(--accent); border-color: var(--accent); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 22px 24px 28px; }
+    .block { margin-bottom: 24px; }
+    .block:last-child { margin-bottom: 0; }
+    .block h3 {
+      margin: 0 0 8px; font-family: var(--mono); font-size: 10.5px; font-weight: 500;
+      letter-spacing: .16em; text-transform: uppercase; color: var(--faint);
+    }
+    .block p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.75; }
+    .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 10px; }
+    .steps li {
+      counter-increment: step; position: relative; padding-left: 34px;
+      color: var(--sub); font-size: 14px; line-height: 1.7;
+    }
+    .steps li::before {
+      content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 1px;
+      font-family: var(--mono); font-size: 11px; color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+      border-radius: var(--r-sm); padding: 1px 6px;
+    }
+    .source-list { display: grid; gap: 8px; }
+    /* Hello World 示例块 */
+    .demo { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+    .demo-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+    .demo-lang { margin-right: auto; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; color: var(--faint); text-transform: uppercase; }
+    .demo-btn { border: 0; background: transparent; color: var(--sub); cursor: pointer; font-family: var(--mono); font-size: 11px; padding: 2px 4px; transition: color .16s var(--ease); }
+    .demo-btn:hover { color: var(--accent); }
+    .demo-code { margin: 0; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.65; color: var(--text); }
+    .demo-code code { font-family: inherit; }
+    .demo-out { margin: 0; padding: 10px 14px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--sub); }
+    .demo-out code { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+    .demo-frame { display: block; width: 100%; height: 180px; border: 0; border-top: 1px solid var(--line); background: #fff; }
+    .source {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border: 1px solid var(--line); border-radius: var(--r-md); font-size: 13.5px;
+      transition: border-color .16s var(--ease), background-color .16s var(--ease);
+    }
+    .source:hover { border-color: var(--accent); background: var(--hover); }
+    .source-name { flex: 1; min-width: 0; color: var(--text); }
+    .source-url { flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+    .source:hover .source-url { color: var(--accent); }
+    .drawer-foot { display: flex; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line); }
+    .drawer-foot .btn { flex: 1; }
+
+    /* ============ 新手路线 ============ */
+    .route-btn { border-style: dashed; color: var(--text); }
+    .roadmap { display: none; margin-bottom: 8px; }
+    .roadmap.show { display: block; }
+    .roadmap-head {
+      display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; align-items: end;
+      border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); padding: 22px 24px;
+    }
+    .roadmap-head h2 { margin: 0 0 8px; font-family: var(--font-head); font-size: 22px; letter-spacing: -.02em; }
+    .roadmap-head p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.75; }
+    .progress { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s var(--ease); }
+    .progress-text { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+    .roadmap-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 18px; }
+    .rm-step {
+      display: flex; gap: 14px; padding: 16px 18px; cursor: pointer; text-align: left;
+      color: var(--text); font: inherit;
+      border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card);
+      transition: transform .2s var(--ease), border-color .2s var(--ease);
+    }
+    .rm-step:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+    .rm-num {
+      flex: none; width: 30px; height: 30px; display: grid; place-items: center;
+      font-family: var(--mono); font-size: 12px; color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: var(--r-sm);
+    }
+    .rm-step.is-done .rm-num { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .rm-body { min-width: 0; flex: 1; display: block; }
+    .rm-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-head); font-size: 16px; font-weight: 650; }
+    .rm-step.is-done .rm-title { color: var(--sub); }
+    .rm-why { display: block; margin: 6px 0 0; color: var(--sub); font-size: 13px; line-height: 1.7; }
+    .rm-state { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+    .rm-step.is-done .rm-state { color: var(--accent); }
+
+    /* ============ 抽屉：重点卡 / 本页目录 / 底部导航 ============ */
+    .keypoint {
+      margin-bottom: 16px; padding: 12px 14px; border-radius: var(--r-md);
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+      border-left: 3px solid var(--accent);
+      background: color-mix(in srgb, var(--accent) 8%, var(--card));
+      color: var(--text); font-size: 14px; line-height: 1.7;
+    }
+    .keypoint strong {
+      display: block; margin-bottom: 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 500;
+      letter-spacing: .16em; color: var(--accent);
+    }
+    .toc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
+    .toc button {
+      border: 1px solid var(--line); background: transparent; color: var(--sub); cursor: pointer;
+      border-radius: 999px; padding: 4px 11px; font-size: 12px; transition: all .16s var(--ease);
+    }
+    .toc button:hover { color: var(--accent); border-color: var(--accent); }
+    .block { scroll-margin-top: 18px; }
+    .drawer-foot { flex-wrap: wrap; }
+    .drawer-foot .btn { flex: 1 1 40%; }
+    .btn.is-on { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn:disabled:hover { border-color: var(--line-strong); color: var(--text); }
+    .done-flag {
+      position: absolute; left: 14px; bottom: 12px; font-family: var(--mono); font-size: 10.5px;
+      color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+      border-radius: 999px; padding: 1px 8px; background: color-mix(in srgb, var(--bg) 70%, transparent);
+    }
+
+    /* ============ 互动工坊 ============ */
+    .lab { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+    .lab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12.5px; color: var(--sub); }
+    .lab-slash { font-family: var(--mono); color: var(--faint); }
+    .lab-input, .lab-area {
+      flex: 1; min-width: 0; border: 1px solid var(--line); background: transparent; color: var(--text);
+      border-radius: var(--r-sm); padding: 7px 10px; font-family: var(--mono); font-size: 12.5px; outline: none;
+    }
+    .lab-area { display: block; width: 100%; min-height: 76px; resize: vertical; line-height: 1.7; margin-bottom: 10px; }
+    .lab-input:focus, .lab-area:focus { border-color: var(--accent); }
+    .lab-flag { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 11.5px; color: var(--faint); cursor: pointer; }
+    .lab-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .lab-presets button {
+      border: 1px solid var(--line); background: transparent; color: var(--sub); cursor: pointer;
+      border-radius: 999px; padding: 3px 10px; font-size: 12px; transition: all .16s var(--ease);
+    }
+    .lab-presets button:hover { color: var(--accent); border-color: var(--accent); }
+    .lab-result { display: grid; gap: 6px; font-size: 12.5px; }
+    .lab-hit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); }
+    .lab-idx { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+    .lab-hit code { font-family: var(--mono); color: var(--accent); word-break: break-all; }
+    .lab-pos, .lab-group { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+    .lab-err { color: #ef6f6f; font-size: 12.5px; }
+    .lab-dim { color: var(--faint); font-size: 12.5px; }
+    .lab-cells { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+    .lab-cell {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: var(--r-sm);
+      border: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--faint);
+      transition: all .2s var(--ease);
+    }
+    .lab-cell.in { color: var(--text); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+    .lab-cell.mid { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .lab-cell.found { outline: 2px solid var(--accent); outline-offset: 2px; color: var(--text); }
+    .lab-cell.out { opacity: .35; text-decoration: line-through; }
+    .lab-stat { font-family: var(--mono); font-size: 11.5px; color: var(--faint); margin-left: auto; }
+    .lab-note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--faint); }
+    .lab input[type="range"], .lab input[type="checkbox"] { accent-color: var(--accent); }
+
+    /* ============ 空态 / 页脚 ============ */
+    .empty {
+      display: none; border: 1px dashed var(--line-strong); border-radius: var(--r-lg);
+      padding: 64px 24px; text-align: center; color: var(--sub);
+    }
+    .empty.show { display: block; }
+    .empty strong { display: block; margin-bottom: 8px; color: var(--text); font-size: 16px; }
+    .empty button {
+      margin-top: 16px; border: 1px solid var(--line-strong); background: transparent; color: var(--text);
+      border-radius: var(--r-md); padding: 8px 18px; cursor: pointer; font-size: 13px;
+    }
+    .empty button:hover { border-color: var(--accent); color: var(--accent); }
+    .site-footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 26px 24px 44px; color: var(--faint); font-family: var(--mono); font-size: 11.5px; }
+    .site-footer .inner { max-width: var(--wrap); margin: 0 auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .site-footer a:hover { color: var(--accent); }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px;
+    }
+
+    /* ============ 响应式 ============ */
+    @media (max-width: 1024px) {
+      .hero { grid-template-columns: 1fr; gap: 34px; align-items: start; }
+      .hero-side { border-left: 0; border-top: 1px solid var(--line); padding: 20px 0 0; grid-auto-flow: column; justify-content: start; gap: 34px; }
+    }
+    @media (max-width: 720px) {
+      .wrap { padding: 0 16px 64px; }
+      .nav { padding: 10px 16px; gap: 8px; }
+      .nav-links { gap: 0; overflow-x: auto; scrollbar-width: none; }
+      .nav-links a { padding: 7px 9px; font-size: 12.5px; }
+      .brand span { display: none; }
+      .hero { padding: 44px 0 26px; }
+      .lede { font-size: 14.5px; }
+      .stat-num { font-size: 24px; }
+      .notice { flex-direction: column; gap: 4px; padding: 12px 14px; }
+      .toolbar { position: static; padding: 12px 0; }
+      .chips { width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding-bottom: 2px; }
+      .chips::-webkit-scrollbar { display: none; }
+      .chip { flex: 0 0 auto; }
+      .search-wrap { width: 100%; margin-left: 0; }
+      .search { width: 100%; }
+      .grid { grid-template-columns: 1fr; gap: 16px; }
+      .drawer { width: 100vw; }
+      .drawer-head { padding: 18px 16px 14px; }
+      .drawer-body { padding: 18px 16px 24px; }
+      .drawer-foot { padding: 14px 16px; }
+      .roadmap-head { grid-template-columns: 1fr; gap: 18px; padding: 18px 16px; }
+      .roadmap-steps { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav">
+      <a class="brand" href="./index.html">
+        <img src="https://avatars.githubusercontent.com/u/28507298?v=4" alt="flymaxdev 头像">
+        <span>flymaxdev</span>
+      </a>
+      <nav class="nav-links" aria-label="站点导航">
+        <a href="./index.html">首页</a>
+        <a href="./prototypes.html">原型</a>
+        <a href="./blog.html">博客</a>
+        <a href="./three.html">3D</a>
+        <a href="./wiki.html" aria-current="page">百科</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Encyclopedia · 百科入门</p>
+        <h1>先弄明白，<br>再动手。</h1>
+        <p class="lede">
+          这里收录编程与计算机领域最常被提到的名词：每条用几句话讲清它是什么，配一段 Hello World 最小示例，再给出第一步该怎么学，并附上官方文档出处。内容为独立整理的原创版本，不转载、不复刻任何第三方教程。
+        </p>
+      </div>
+      <div class="hero-side">
+        <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">个词条</span></div>
+        <div class="stat"><span class="stat-num" id="statCats">0</span><span class="stat-label">个主题</span></div>
+        <div class="stat"><span class="stat-num" id="statSources">0</span><span class="stat-label">条官方出处</span></div>
+      </div>
+    </section>
+
+    <div class="notice" role="note">
+      <strong>原创说明</strong>
+      <span>本页词条与示例代码均为本站独立撰写的原创整理；定义与事实参考各项目官方文档、RFC 与公开教材，并逐条附上原文链接。版式、命名与文案均为本站原创，与任何第三方教程网站无关。</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="chips" role="group" aria-label="按主题筛选"></div>
+      <button class="chip route-btn" id="routeToggle" type="button" aria-pressed="false">新手路线</button>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input class="search" id="search" type="search" placeholder="搜索词条、标签或关键词（英文也行）" aria-label="搜索词条">
+      </div>
+      <div class="count-line">
+        <span id="count">0 条</span>
+        <span id="filterHint"></span>
+        <button class="clear-filter" id="clearFilter" type="button" hidden>清除筛选</button>
+      </div>
+    </div>
+
+    <section class="grid" id="grid" aria-live="polite"></section>
+
+    <section class="roadmap" id="roadmap" aria-label="新手入门路线">
+      <div class="roadmap-head">
+        <div>
+          <h2>12 步入门路线</h2>
+          <p>从零基础到能把一个全栈小应用跑上线，按这个顺序学最省力。每一步都只依赖前面学过的内容，学完点开词条标记「已掌握」，进度只存在你自己的浏览器里。</p>
+        </div>
+        <div>
+          <div class="progress"><i id="routeBar"></i></div>
+          <div class="progress-text">
+            <span id="routeCount">0 / 12</span>
+            <button class="clear-filter" id="routeReset" type="button">重置进度</button>
+          </div>
+        </div>
+      </div>
+      <div class="roadmap-steps" id="routeSteps"></div>
+    </section>
+    <noscript>
+      <div class="empty show"><strong>需要启用 JavaScript</strong><span>词条列表由页面脚本渲染，请允许 JavaScript 后刷新。</span></div>
+    </noscript>
+    <div class="empty" id="empty">
+      <strong>没有匹配的词条</strong>
+      <span>换个关键词，或者换个主题筛选。</span>
+      <br>
+      <button type="button" id="emptyReset">重置筛选</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯 · 百科入门</span>
+      <span><a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a></span>
+    </div>
+  </footer>
+
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-head">
+      <span class="drawer-glyph" id="drawerGlyph">WIKI</span>
+      <div class="drawer-title">
+        <h2 id="drawerTitle">词条标题</h2>
+        <div class="kicker" id="drawerKicker"></div>
+      </div>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭详情">×</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot" id="drawerFoot"></div>
+  </aside>
+
+  <script>
+    // 数据入口：每条词条含 简介（summary）、它是什么（what）、入门路径（how）、标签（tags）与官方出处（sources）。
+    // 文案均为本站原创整理，事实以 sources 中的原始出处为准。
+    // 原创绘制的技术图标：借用各技术约定俗成的识别色与通用符号，不复刻任何官方 Logo 文件。
+    const ICONS = {
+      html: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#E44D26"/><path d="M18 15l-7 9 7 9M30 15l7 9-7 9M27 13l-6 22" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      css: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#2965F1"/><path d="M21 13c-4.5 0-7 2.5-7 7v2.5c0 1.8-.8 2.5-2.5 2.5 1.7 0 2.5.7 2.5 2.5V30c0 4.5 2.5 7 7 7M27 13c4.5 0 7 2.5 7 7v2.5c0 1.8.8 2.5 2.5 2.5-1.7 0-2.5.7-2.5 2.5V30c0 4.5-2.5 7-7 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      js: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="8" fill="#F7DF1E"/><text x="24" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="800" fill="#1A1A1A">JS</text></svg>',
+      ts: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="8" fill="#3178C6"/><text x="24" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="800" fill="#fff">TS</text></svg>',
+      dom: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#334155"/><path d="M24 15v5M24 20l-9 6M24 20l9 6" fill="none" stroke="#7DD3FC" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="13" r="4" fill="#7DD3FC"/><circle cx="14" cy="28" r="4" fill="#fff"/><circle cx="34" cy="28" r="4" fill="#fff"/><path d="M14 32v3M34 32v3" stroke="#7DD3FC" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="37" r="2.6" fill="#7DD3FC"/><circle cx="34" cy="37" r="2.6" fill="#7DD3FC"/></svg>',
+      http: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#0EA5E9"/><path d="M12 18h22M28 12l6 6-6 6M36 30H14M20 24l-6 6 6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      py: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#3776AB"/><path d="M26 4h6a12 12 0 0 1 12 12v12H35a7 7 0 0 1-7-7V4z" fill="#FFD43B"/><text x="21" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="800" fill="#fff">Py</text></svg>',
+      node: '<svg viewBox="0 0 48 48"><path d="M24 4l17 9.8v20.4L24 44 7 34.2V13.8z" fill="#3C873A"/><path d="M18 31V18l12 12V18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      java: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#3B6E9E"/><path d="M15 26h17v5a7 7 0 0 1-7 7h-3a7 7 0 0 1-7-7z" fill="#fff"/><path d="M32 28h2.5a3.5 3.5 0 0 1 0 7H32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M20 13c-2 2 2 3 0 5M26 12c-2 2 2 3 0 5" fill="none" stroke="#F89820" stroke-width="2.6" stroke-linecap="round"/></svg>',
+      go: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#00ADD8"/><text x="24" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-style="italic" font-weight="800" fill="#fff">GO</text></svg>',
+      rust: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#1F2937"/><circle cx="24" cy="24" r="13" fill="none" stroke="#CE422B" stroke-width="6" stroke-dasharray="4.2 3.2"/><circle cx="24" cy="24" r="10.5" fill="#CE422B"/><text x="24" y="29" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="800" fill="#fff">R</text></svg>',
+      sql: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#475569"/><path d="M13 16v16c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5V16z" fill="#E2E8F0"/><ellipse cx="24" cy="16" rx="11" ry="4.5" fill="#fff"/><path d="M13 24c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5" fill="none" stroke="#94A3B8" stroke-width="2"/></svg>',
+      mysql: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#00758F"/><path d="M13 16v16c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5V16z" fill="#E6F6FA"/><ellipse cx="24" cy="16" rx="11" ry="4.5" fill="#F29111"/><path d="M13 24c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5" fill="none" stroke="#0B5C72" stroke-width="2"/></svg>',
+      pg: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#336791"/><text x="24" y="30" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="800" fill="#fff">PG</text></svg>',
+      sqlite: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#003B57"/><path d="M36 10c-11 1-20 9-23 20l-2 8 8-2c11-3 19-12 20-23z" fill="#44A8E0"/><path d="M13 36L32 15" stroke="#003B57" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      redis: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#DC382D"/><path d="M10 19l14-6 14 6-14 6z" fill="#fff"/><path d="M10 25l14 6 14-6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 31l14 6 14-6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" opacity=".7"/></svg>',
+      mongo: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#116149"/><path d="M24 6c7 7 11 14 11 21 0 5-3 9-8 11l-1 5h-4l-1-5c-5-2-8-6-8-11 0-7 4-14 11-21z" fill="#47A248"/><path d="M24 10v32" stroke="#116149" stroke-width="2"/></svg>',
+      git: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#F05032"/><circle cx="17" cy="36" r="4" fill="#fff"/><circle cx="17" cy="13" r="4" fill="#fff"/><circle cx="32" cy="20" r="4" fill="#fff"/><path d="M17 17v15M17 25c0 5 15 2 15-5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>',
+      docker: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#2496ED"/><rect x="12" y="22" width="6" height="6" rx="1" fill="#fff"/><rect x="19" y="22" width="6" height="6" rx="1" fill="#fff"/><rect x="26" y="22" width="6" height="6" rx="1" fill="#fff"/><rect x="19" y="15" width="6" height="6" rx="1" fill="#fff"/><path d="M10 31h26c2 0 4-1 5-3 1.5 2 2 5 0 8-2 3-6 4-11 4H18c-4 0-7-3-8-9z" fill="#fff"/></svg>',
+      linux: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#E2E8F0"/><ellipse cx="24" cy="26" rx="12" ry="15" fill="#111827"/><ellipse cx="24" cy="30" rx="7" ry="9" fill="#fff"/><circle cx="20" cy="18" r="2.2" fill="#fff"/><circle cx="28" cy="18" r="2.2" fill="#fff"/><path d="M24 20l4.5 3.5h-9z" fill="#F59E0B"/><path d="M13 39c2-2 4-2 6 0M29 39c2-2 4-2 6 0" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>',
+      md: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="10" fill="#334155"/><rect x="9" y="15" width="30" height="18" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M14 29V19l5 5 5-5v10" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 19v9M28.5 25l3.5 3.5 3.5-3.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      vite: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#646CFF"/><path d="M27 8L14 27h8l-2 13 15-20h-9z" fill="#FFD62E"/></svg>',
+      ds: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#0D9488"/><path d="M24 15v5M24 20l-9 6M24 20l9 6" fill="none" stroke="#CCFBF1" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="13" r="4" fill="#fff"/><circle cx="14" cy="28" r="4" fill="#fff"/><circle cx="34" cy="28" r="4" fill="#fff"/><path d="M14 32v3M34 32v3" stroke="#CCFBF1" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="37" r="2.6" fill="#CCFBF1"/><circle cx="34" cy="37" r="2.6" fill="#CCFBF1"/></svg>',
+      algo: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#7C3AED"/><rect x="11" y="27" width="5" height="10" rx="1.5" fill="#fff" opacity=".65"/><rect x="19" y="22" width="5" height="15" rx="1.5" fill="#fff" opacity=".82"/><rect x="27" y="16" width="5" height="21" rx="1.5" fill="#fff"/><path d="M11 18l6-6 4 4 6-7" fill="none" stroke="#FDE047" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      net: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#2563EB"/><circle cx="24" cy="24" r="13" fill="none" stroke="#fff" stroke-width="2.6"/><ellipse cx="24" cy="24" rx="6" ry="13" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M11 24h26M13.5 17h21M13.5 31h21" fill="none" stroke="#fff" stroke-width="2.2"/></svg>',
+      os: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#0F766E"/><rect x="16" y="16" width="16" height="16" rx="3" fill="#fff"/><path d="M20 11v5M24 11v5M28 11v5M20 32v5M24 32v5M28 32v5M11 20h5M11 24h5M11 28h5M32 20h5M32 24h5M32 28h5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="20.5" y="20.5" width="7" height="7" rx="1.5" fill="#0F766E"/></svg>',
+      regex: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#16A34A"/><text x="24" y="30" text-anchor="middle" font-family="Consolas,monospace" font-size="19" font-weight="700" fill="#fff">.*</text></svg>',
+      ml: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#DB2777"/><path d="M14 16l20 8M14 24h20M14 32l20-8" fill="none" stroke="#FBCFE8" stroke-width="2" opacity=".9"/><circle cx="13" cy="16" r="3.2" fill="#fff"/><circle cx="13" cy="24" r="3.2" fill="#fff"/><circle cx="13" cy="32" r="3.2" fill="#fff"/><circle cx="35" cy="20" r="3.2" fill="#fff"/><circle cx="35" cy="28" r="3.2" fill="#fff"/></svg>',
+      llm: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#4F46E5"/><path d="M12 15h24a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H24l-7 5v-5h-5a3 3 0 0 1-3-3V18a3 3 0 0 1 3-3z" fill="#fff"/><circle cx="18" cy="24" r="2.2" fill="#4F46E5"/><circle cx="24" cy="24" r="2.2" fill="#4F46E5"/><circle cx="30" cy="24" r="2.2" fill="#4F46E5"/></svg>',
+      numpy: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#013243"/><rect x="11" y="11" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="20.5" y="11" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="30" y="11" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="11" y="20.5" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="20.5" y="20.5" width="7" height="7" rx="1.6" fill="#fff"/><rect x="30" y="20.5" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="11" y="30" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="20.5" y="30" width="7" height="7" rx="1.6" fill="#4DABCF"/><rect x="30" y="30" width="7" height="7" rx="1.6" fill="#4DABCF"/></svg>',
+      torch: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#1F2937"/><path d="M25 8c1 6 8 9 8 18a9 9 0 0 1-18 0c0-4 2-6 4-9 1 3 3 4 4 4 0-5-1-9 2-13z" fill="#EE4C2C"/><circle cx="24" cy="29" r="4" fill="#FDE68A"/></svg>',
+      vue: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#35495E"/><path d="M12 15l12 20 12-20" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 15L24 23l4.5-8" fill="none" stroke="#41B883" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      react: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#61DAFB"/><text x="24" y="32" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="800" fill="#20232A">R</text></svg>',
+      angular: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#DD0031"/><text x="24" y="32" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="800" fill="#fff">A</text></svg>',
+      next: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#111827"/><text x="21" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="800" fill="#fff">N</text><path d="M30 28h8M34.5 24l4 4-4 4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      tailwind: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#06B6D4"/><text x="24" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="800" fill="#fff">TW</text></svg>',
+      three: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#111827"/><path d="M24 10l12 7v14l-12 7-12-7V17z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 17l12 7 12-7M24 24v14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+      express: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#1F2937"/><text x="24" y="31" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="800" fill="#fff">EX</text></svg>',
+      nest: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#E0234E"/><text x="24" y="32" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="800" fill="#fff">N</text></svg>',
+      gin: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#00ADD8"/><path d="M11 19h6M11 24h5M11 29h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".75"/><text x="29" y="32" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="800" fill="#fff">G</text></svg>',
+      rest: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#F97316"/><text x="24" y="30" text-anchor="middle" font-family="Consolas,monospace" font-size="18" font-weight="700" fill="#fff">{ }</text></svg>',
+      jwt: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#D63AFF"/><rect x="15" y="22" width="18" height="14" rx="3" fill="#fff"/><path d="M19 22v-4a5 5 0 0 1 10 0v4" fill="none" stroke="#fff" stroke-width="3"/><circle cx="24" cy="29" r="2.2" fill="#D63AFF"/></svg>',
+      graphql: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#E10098"/><path d="M24 11l11 6.5v13L24 37l-11-6.5v-13z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 11v13M24 24l11-6.5M24 24l-11-6.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="24" cy="24" r="3.2" fill="#fff"/><circle cx="24" cy="11" r="2.4" fill="#fff"/><circle cx="35" cy="17.5" r="2.4" fill="#fff"/><circle cx="35" cy="30.5" r="2.4" fill="#fff"/><circle cx="24" cy="37" r="2.4" fill="#fff"/><circle cx="13" cy="30.5" r="2.4" fill="#fff"/><circle cx="13" cy="17.5" r="2.4" fill="#fff"/></svg>',
+      nginx: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#009639"/><text x="24" y="32" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="800" fill="#fff">N</text></svg>',
+      cicd: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#2088FF"/><path d="M14 31l10-12 10 12" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="31" r="3.6" fill="#fff"/><circle cx="24" cy="19" r="3.6" fill="#fff"/><circle cx="34" cy="31" r="3.6" fill="#fff"/></svg>',
+      k8s: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#326CE5"/><path d="M24 10l12 7v14l-12 7-12-7V17z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 10v9.5M34.5 17.5L28 21M34.5 30.5L28 27M24 38v-9.5M13.5 30.5L20 27M13.5 17.5L20 21" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="24" r="4.5" fill="#fff"/></svg>',
+      serverless: '<svg viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="12" fill="#FD5750"/><path d="M24 17V9M20.5 12.5L24 9l3.5 3.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="29" r="6" fill="#fff"/><circle cx="26" cy="25" r="8" fill="#fff"/><circle cx="32" cy="30" r="5" fill="#fff"/><rect x="14" y="29" width="22" height="6" rx="3" fill="#fff"/></svg>'
+    };
+    function iconSvg(key) { return ICONS[key] || ''; }
+
+    // 轻量双语：标题与正文保持中文，这里只放英文一句话（s）与英文关键词（k）。
+    // 用途有两个：页面里给中文摘要配一行英文；搜索时直接输入英文词也能命中词条。
+    const EN = {
+      'HTML': { s: 'The structure layer of a web page: tags say what each block of content is.', k: ['markup', 'structure'] },
+      'CSS': { s: 'Decides how a page looks: color, type, spacing and layout.', k: ['styling', 'layout'] },
+      'JavaScript': { s: 'The language of the browser, in charge of interaction and logic.', k: ['scripting', 'interactivity'] },
+      'TypeScript': { s: 'JavaScript plus static types; it compiles back to plain JavaScript.', k: ['static types', 'tooling'] },
+      'DOM': { s: 'The tree of objects the browser builds from a document, ready to be scripted.', k: ['document tree', 'events'] },
+      'HTTP': { s: 'The request-response protocol that clients and servers speak.', k: ['request', 'response'] },
+      'Vue 3': { s: 'A progressive front-end framework: change the data and the UI follows.', k: ['reactivity', 'components'] },
+      'React': { s: 'Describe the UI with components and JSX; it re-renders when state changes.', k: ['JSX', 'state'] },
+      'Angular': { s: 'An enterprise front-end framework with routing, dependency injection and strict conventions.', k: ['dependency injection', 'enterprise'] },
+      'Next.js': { s: 'A full-stack React framework with server rendering and static generation.', k: ['SSR', 'static generation'] },
+      'Tailwind CSS': { s: 'Compose styles directly on tags with utility classes; no custom CSS.', k: ['utility classes', 'design tokens'] },
+      'Three.js': { s: 'An open-source library for drawing 3D scenes with WebGL in the browser.', k: ['WebGL', '3D'] },
+      'Python': { s: 'A concise general-purpose language, a first choice in data and AI.', k: ['scripting', 'data science'] },
+      'Node.js': { s: 'A runtime that lets JavaScript leave the browser and run on the server.', k: ['runtime', 'server'] },
+      'Java': { s: 'An object-oriented, cross-platform language, a mainstay of enterprise systems.', k: ['JVM', 'enterprise'] },
+      'Go': { s: 'A server language that compiles fast, ships concurrency built in and deploys easily.', k: ['goroutines', 'compiled'] },
+      'Rust': { s: 'A systems language that stays memory-safe without a garbage collector.', k: ['ownership', 'memory safety'] },
+      'Express': { s: 'The most common web framework on Node.js; a few lines start an API.', k: ['middleware', 'routing'] },
+      'NestJS': { s: 'Organizes back ends with modules and dependency injection, in an Angular-like style.', k: ['modules', 'dependency injection'] },
+      'Gin': { s: 'A high-performance web framework for Go, with lightweight routing and middleware.', k: ['router', 'middleware'] },
+      'REST API': { s: 'Design interfaces with HTTP verbs and resource URLs: the shared contract between front end and back end.', k: ['resources', 'verbs'] },
+      'JWT 鉴权': { s: 'Signed tokens that confirm who you are in a stateless service.', k: ['token', 'stateless auth'] },
+      'GraphQL': { s: 'A query language and runtime where the client asks for exactly the fields it needs.', k: ['schema', 'query'] },
+      'SQL': { s: 'The declarative query language you use to talk to relational databases.', k: ['query', 'relational'] },
+      'MySQL': { s: 'One of the most widely used open-source relational databases.', k: ['RDBMS', 'open source'] },
+      'PostgreSQL': { s: 'A feature-rich, highly extensible open-source object-relational database.', k: ['ORDBMS', 'extensible'] },
+      'SQLite': { s: 'A lightweight relational database embedded in your program; the whole database is one file.', k: ['embedded', 'single file'] },
+      'Redis': { s: 'An in-memory key-value database, most often used as a cache.', k: ['cache', 'key-value'] },
+      'MongoDB': { s: 'A NoSQL database that stores data as documents.', k: ['document store', 'NoSQL'] },
+      'Git': { s: 'A distributed version control system that records every change to your code.', k: ['version control', 'branching'] },
+      'Docker': { s: 'Pack an app with its environment into an image and ship it as a container.', k: ['container', 'image'] },
+      'Linux': { s: 'An open-source operating system kernel, the workhorse of servers.', k: ['kernel', 'shell'] },
+      'Markdown': { s: 'A light markup language that formats documents with plain-text symbols.', k: ['markup', 'docs'] },
+      'Vite': { s: 'A front-end build tool that uses native ES modules in dev and bundles for production.', k: ['dev server', 'bundling'] },
+      'Nginx': { s: 'A reverse proxy and static file server: the usual front door of a deployed app.', k: ['reverse proxy', 'static files'] },
+      'CI/CD': { s: 'Turn build, test and release into a pipeline that runs on every push.', k: ['pipeline', 'automation'] },
+      'Kubernetes': { s: 'Schedules, scales and heals containers from declarative manifests.', k: ['orchestration', 'scaling'] },
+      'Serverless': { s: 'Write functions, skip the servers, and pay per actual invocation.', k: ['functions', 'pay per use'] },
+      '数据结构': { s: 'How data is organized, stored and accessed; it decides how fast a program runs.', k: ['array', 'tree', 'graph'] },
+      '算法': { s: 'A definite sequence of steps for solving a problem, judged by time and space complexity.', k: ['complexity', 'binary search'] },
+      '计算机网络': { s: 'The layered rules that let different devices talk to each other.', k: ['TCP/IP', 'layers'] },
+      '操作系统': { s: 'The system software that manages hardware and gives programs a place to run.', k: ['process', 'memory'] },
+      '正则表达式': { s: 'A compact notation for describing how strings should match.', k: ['pattern', 'matching'] },
+      '机器学习': { s: 'Instead of hard-coded rules, let a model learn patterns from data and predict.', k: ['training', 'prediction'] },
+      '大语言模型': { s: 'A model trained on massive text that understands and generates natural language.', k: ['LLM', 'generation'] },
+      'NumPy': { s: 'The core library of scientific Python, giving you fast multidimensional arrays.', k: ['array', 'vectorization'] },
+      'PyTorch': { s: 'An open-source deep learning framework, widely used in research and model training.', k: ['tensor', 'training'] }
+    };
+
+    const ENTRIES = [
+      // ---------- 前端基础 ----------
+      {
+        name: 'HTML', icon: 'html', cat: '前端基础', level: '入门',
+        summary: '网页的结构层：用标签说明每一块内容是什么。',
+        demo: { lang: 'HTML', run: true, code: [
+          '<!DOCTYPE html>',
+          '<html lang="zh-CN">',
+          '<head>',
+          '  <meta charset="UTF-8">',
+          '  <title>Hello World</title>',
+          '</head>',
+          '<body>',
+          '  <h1>Hello World</h1>',
+          '</body>',
+          '</html>'
+        ].join('\n') },
+        what: 'HTML（超文本标记语言）负责描述网页的内容与结构——标题、段落、链接、图片各自用什么元素表达。它不决定页面长什么样，外观交给 CSS，行为交给 JavaScript。',
+        how: [
+          '先认识常用元素与文档骨架：head、body、标题、段落、列表、链接、图片。',
+          '练习用语义化标签（header、nav、main、article、footer）搭一个静态页面。',
+          '遇到不认识的元素或属性，回到 MDN 的 HTML 参考页查证。'
+        ],
+        tags: ['标记语言', '结构层'],
+        sources: [
+          { label: 'MDN Web 文档 · HTML（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/HTML' },
+          { label: 'WHATWG · HTML 标准', url: 'https://html.spec.whatwg.org/multipage/' }
+        ]
+      },
+      {
+        name: 'CSS', icon: 'css', cat: '前端基础', level: '入门',
+        summary: '决定网页长什么样：颜色、字体、间距与布局。',
+        demo: { lang: 'HTML + CSS', run: true, code: [
+          '<!DOCTYPE html>',
+          '<html lang="zh-CN">',
+          '<head>',
+          '  <style>',
+          '    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f1412; }',
+          '    h1 { color: #d4ff4f; font: 700 30px/1.2 system-ui, sans-serif; letter-spacing: .04em; }',
+          '  </style>',
+          '</head>',
+          '<body>',
+          '  <h1>Hello World</h1>',
+          '</body>',
+          '</html>'
+        ].join('\n') },
+        what: 'CSS（层叠样式表）用规则描述 HTML 元素的呈现方式：选择器选中元素，声明决定它的颜色、字号、盒模型、定位或响应式布局。「层叠」意味着多条规则会按优先级合并出最终样式。',
+        how: [
+          '从选择器、盒模型和常见属性入手，改一改现成页面的颜色与间距。',
+          '掌握 Flex 与 Grid 两种现代布局，能独立还原简单的页面结构。',
+          '用浏览器的开发者工具实时查看和调试样式。'
+        ],
+        tags: ['样式', '布局'],
+        sources: [
+          { label: 'MDN Web 文档 · CSS（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/CSS' },
+          { label: 'MDN · CSS 第一步', url: 'https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Styling_basics' }
+        ]
+      },
+      {
+        name: 'JavaScript', icon: 'js', cat: '前端基础', level: '入门',
+        summary: '浏览器里的编程语言，负责网页的交互与逻辑。',
+        demo: { lang: 'HTML + JS', run: true, code: [
+          '<!DOCTYPE html>',
+          '<html lang="zh-CN">',
+          '<body>',
+          '  <p id="out">脚本还没运行</p>',
+          '  <script>',
+          '    const words = ["Hello", "World"];',
+          '    document.getElementById("out").textContent = words.join(" ");',
+          '  <\/script>',
+          '</body>',
+          '</html>'
+        ].join('\n') },
+        what: 'JavaScript 是 Web 平台的原生脚本语言，在浏览器中通过 DOM 与事件改变页面内容、响应用户操作，也能借助 Node.js 运行在服务端。它采用动态类型与原型继承，语言标准由 ECMAScript 规范定义。',
+        how: [
+          '先掌握变量、函数、数组与对象、条件与循环。',
+          '理解闭包、原型、this、异步（Promise 与 async/await）这几块核心内容。',
+          '用 DOM 操作写一个不依赖框架的小交互，再去选一门框架。'
+        ],
+        tags: ['编程语言', 'ECMAScript'],
+        sources: [
+          { label: 'MDN · JavaScript 指南（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide' },
+          { label: 'TC39 · ECMA-262 语言规范', url: 'https://tc39.es/ecma262/' }
+        ]
+      },
+      {
+        name: 'TypeScript', icon: 'ts', cat: '前端基础', level: '进阶',
+        summary: '给 JavaScript 加上静态类型，编译后仍是 JavaScript。',
+        demo: { lang: 'TypeScript', code: [
+          'const greet = (name: string): string => "Hello World, " + name + "!";',
+          'console.log(greet("flymaxdev"));'
+        ].join('\n'), out: 'Hello World, flymaxdev!' },
+        what: 'TypeScript 是 JavaScript 的超集：在语法之上增加类型注解、接口与泛型，在编写阶段就能发现类型错误，再由编译器擦除类型、输出可在任何 JS 环境运行的代码。',
+        how: [
+          '先打好 JavaScript 基础，再了解基础类型、interface 与类型推断。',
+          '学会给函数参数、数组与对象标注类型，读懂编译错误。',
+          '在项目里打开严格模式，逐步理解泛型与工具类型。'
+        ],
+        tags: ['静态类型', '超集'],
+        sources: [
+          { label: 'TypeScript 官方文档（中文）', url: 'https://www.typescriptlang.org/zh/docs/' },
+          { label: 'TypeScript Handbook', url: 'https://www.typescriptlang.org/docs/handbook/intro.html' }
+        ]
+      },
+      {
+        name: 'DOM', icon: 'dom', cat: '前端基础', level: '入门',
+        summary: '浏览器把文档解析成一棵可编程的对象树。',
+        demo: { lang: 'HTML + DOM', run: true, code: [
+          '<!DOCTYPE html>',
+          '<html lang="zh-CN">',
+          '<body style="background:#0f1412;color:#d4ff4f;font-family:sans-serif;padding:24px">',
+          '  <h1 id="title">等待脚本修改</h1>',
+          '  <script>',
+          '    const el = document.getElementById("title");',
+          '    el.textContent = "Hello World";',
+          '  <\/script>',
+          '</body>',
+          '</html>'
+        ].join('\n') },
+        what: '文档对象模型（DOM）把 HTML 或 XML 文档表示为树形结构：每个元素、文本、属性都是一个节点。脚本通过 DOM 接口查询、修改或监听这棵树，页面的动态变化由此发生。',
+        how: [
+          '理解 document、节点与元素三者之间的关系。',
+          '练习 querySelector、createElement、appendChild 这类基础操作。',
+          '分清 innerHTML、textContent、classList 的用途与安全边界。'
+        ],
+        tags: ['浏览器 API', '对象树'],
+        sources: [
+          { label: 'MDN Web 文档 · DOM（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/API/Document_Object_Model' },
+          { label: 'WHATWG · DOM 标准', url: 'https://dom.spec.whatwg.org/' }
+        ]
+      },
+      {
+        name: 'HTTP', icon: 'http', cat: '前端基础', level: '入门',
+        summary: '客户端与服务器之间「请求—响应」的应用层协议。',
+        demo: { lang: 'HTTP', code: [
+          'GET /hello HTTP/1.1',
+          'Host: example.com',
+          '',
+          'HTTP/1.1 200 OK',
+          'Content-Type: text/plain; charset=utf-8',
+          '',
+          'Hello World'
+        ].join('\n'), out: 'Hello World（响应正文）' },
+        what: 'HTTP 是 Web 的通信基础：浏览器发出请求（方法、路径、首部），服务器返回响应（状态码、首部、正文）。HTTP/2 起支持多路复用，HTTP/3 改用基于 UDP 的 QUIC 传输。',
+        how: [
+          '先弄懂一次 GET 请求的组成，以及 200、301、404、500 等常见状态码。',
+          '分清 GET 与 POST 的语义，了解请求头与响应头分别做什么。',
+          '在开发者工具的「网络」面板里观察真实请求。'
+        ],
+        tags: ['协议', '请求响应'],
+        sources: [
+          { label: 'MDN · HTTP 指南（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/HTTP' },
+          { label: 'RFC 9110 · HTTP 语义', url: 'https://www.rfc-editor.org/rfc/rfc9110.html' }
+        ]
+      },
+
+      // ---------- 前端框架 ----------
+      {
+        name: 'Vue 3', icon: 'vue', cat: '前端框架', level: '入门',
+        summary: '渐进式前端框架：数据变了，界面跟着变。',
+        demo: { lang: 'HTML + Vue', code: [
+          '<div id="app">{{ msg }}</div>',
+          '',
+          '<script src="https://unpkg.com/vue@3/dist/vue.global.js"><\/script>',
+          '<script>',
+          "  Vue.createApp({ data: () => ({ msg: 'Hello World' }) }).mount('#app');",
+          '<\/script>'
+        ].join('\n'), out: '页面渲染出 Hello World' },
+        what: 'Vue 3 以「响应式数据 + 模板」为核心：数据变化时界面自动更新。组合式 API（setup、ref、computed）让逻辑能按功能复用，单文件组件（.vue）把模板、逻辑与样式收在一个文件里。',
+        how: [
+          '先跑通官方快速上手，用 createApp 挂载一个最小页面。',
+          '掌握 ref、computed、watch，以及组件 props 与 emit 的通信方式。',
+          '再引入 Vue Router 与 Pinia，做一个多页面的小应用。'
+        ],
+        tags: ['响应式', '组件化'],
+        sources: [
+          { label: 'Vue 官方文档 · 简介（中文）', url: 'https://cn.vuejs.org/guide/introduction.html' },
+          { label: 'Vue 官方文档 · 快速上手', url: 'https://vuejs.org/guide/quick-start.html' }
+        ]
+      },
+      {
+        name: 'React', icon: 'react', cat: '前端框架', level: '入门',
+        summary: '用组件和 JSX 描述界面，状态变化时自动重渲染。',
+        demo: { lang: 'JSX', code: [
+          "import { createRoot } from 'react-dom/client';",
+          '',
+          'function App() {',
+          '  return <h1>Hello World</h1>;',
+          '}',
+          '',
+          "createRoot(document.getElementById('root')).render(<App />);"
+        ].join('\n'), out: '页面渲染出 Hello World' },
+        what: 'React 把界面拆成组件，组件返回 JSX 描述「长什么样」；状态（state）与属性（props）变化时由框架重新计算并最小化更新 DOM。Hooks 让函数组件也能拥有状态与副作用能力。',
+        how: [
+          '理解 JSX、组件与 props，先写几个无状态组件。',
+          '掌握 useState 与 useEffect 这两个最常用的 Hook。',
+          '再学列表渲染、受控表单与自定义 Hook。'
+        ],
+        tags: ['组件', 'Hooks'],
+        sources: [
+          { label: 'React 官方文档 · 学习（中文）', url: 'https://zh-hans.react.dev/learn' },
+          { label: 'React 官方文档 · 你的第一个组件', url: 'https://react.dev/learn/your-first-component' }
+        ]
+      },
+      {
+        name: 'Angular', icon: 'angular', cat: '前端框架', level: '进阶',
+        summary: '自带路由、依赖注入与强类型约定的企业级前端框架。',
+        demo: { lang: 'TypeScript · Angular', code: [
+          "import { Component } from '@angular/core';",
+          '',
+          '@Component({',
+          "  selector: 'app-root',",
+          "  template: '<h1>Hello World</h1>'",
+          '})',
+          'export class AppComponent {}'
+        ].join('\n'), out: '页面上显示 Hello World' },
+        what: 'Angular 是一套完整的前端平台：组件、模板、依赖注入、路由、表单与 HTTP 客户端开箱即用，配合 TypeScript 与 Angular CLI，适合结构规范、需要长期维护的大型项目。',
+        how: [
+          '用 Angular CLI 创建项目，理解组件与模板的基本结构。',
+          '掌握数据绑定、指令、依赖注入与服务的写法。',
+          '再学路由、响应式表单与 RxJS 的常见用法。'
+        ],
+        tags: ['企业级', 'TypeScript'],
+        sources: [
+          { label: 'Angular 官方文档 · 组件（中文）', url: 'https://angular.cn/guide/components' },
+          { label: 'Angular 官方文档 · 组件', url: 'https://angular.dev/guide/components' }
+        ]
+      },
+      {
+        name: 'Next.js', icon: 'next', cat: '前端框架', level: '进阶',
+        summary: '基于 React 的全栈框架，支持服务端渲染与静态生成。',
+        demo: { lang: 'JSX · App Router', code: [
+          '// app/page.js',
+          'export default function Page() {',
+          '  return <h1>Hello World</h1>;',
+          '}'
+        ].join('\n'), out: '访问 http://localhost:3000 显示 Hello World' },
+        what: 'Next.js 在 React 之上补齐了路由、渲染策略与后端能力：页面可以服务端渲染、静态生成或增量更新，还能用路由处理器（Route Handler）直接写接口，一套代码同时覆盖前后端。',
+        how: [
+          '理解 App Router 的文件路由，以及 layout、page 的约定。',
+          '区分服务端组件与客户端组件，知道何时加 "use client"。',
+          '再学数据获取、缓存与图片、字体等内置优化。'
+        ],
+        tags: ['服务端渲染', '全栈框架'],
+        sources: [
+          { label: 'Next.js 官方文档 · 入门', url: 'https://nextjs.org/docs/app/getting-started' },
+          { label: 'Next.js 官方教程', url: 'https://nextjs.org/learn' }
+        ]
+      },
+      {
+        name: 'Tailwind CSS', icon: 'tailwind', cat: '前端框架', level: '入门',
+        summary: '用原子类名直接在标签上拼出样式，不写自定义 CSS。',
+        demo: { lang: 'HTML + Tailwind', code: [
+          '<div class="min-h-screen grid place-items-center bg-slate-900">',
+          '  <h1 class="text-3xl font-bold text-lime-400">Hello World</h1>',
+          '</div>'
+        ].join('\n'), out: '深色背景上居中显示青柠色标题' },
+        what: 'Tailwind CSS 提供一整套按设计令牌生成的原子类（间距、字号、颜色、布局），在 HTML 里组合类名即可完成样式；构建时只打包用到的类，产物很小，也便于统一设计规范。',
+        how: [
+          '记住常用类名的命名规律：p-4、text-lg、bg-slate-900。',
+          '用 flex、grid 与响应式前缀（md:、lg:）还原常见布局。',
+          '再配置主题令牌与自定义类，配合组件复用。'
+        ],
+        tags: ['原子化 CSS', '设计令牌'],
+        sources: [
+          { label: 'Tailwind CSS 官方文档 · 安装', url: 'https://tailwindcss.com/docs/installation' },
+          { label: 'Tailwind CSS 官方文档 · 用原子类写样式', url: 'https://tailwindcss.com/docs/styling-with-utility-classes' }
+        ]
+      },
+      {
+        name: 'Three.js', icon: 'three', cat: '前端框架', level: '进阶',
+        summary: '在浏览器里用 WebGL 画 3D 场景的开源库。',
+        demo: { lang: 'JavaScript · Three.js', code: [
+          "import * as THREE from 'three';",
+          '',
+          'const scene = new THREE.Scene();',
+          'const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 100);',
+          'camera.position.z = 3;',
+          '',
+          'scene.add(new THREE.Mesh(',
+          '  new THREE.BoxGeometry(1, 1, 1),',
+          '  new THREE.MeshNormalMaterial()',
+          '));',
+          '',
+          'const renderer = new THREE.WebGLRenderer({ antialias: true });',
+          'renderer.setSize(400, 400);',
+          'document.body.appendChild(renderer.domElement);',
+          'renderer.render(scene, camera);'
+        ].join('\n'), out: '画布上出现一个彩色立方体' },
+        what: 'Three.js 把 WebGL 的底层绘制封装成场景、相机、几何体、材质与灯光等对象，让你在浏览器里搭 3D 场景、加载模型、做动画与交互，不必直接写着色器。',
+        how: [
+          '先跑通「场景 + 相机 + 渲染器」三件套，画出一个立方体。',
+          '掌握几何体、材质、灯光与动画循环（requestAnimationFrame）。',
+          '再学加载外部模型、轨道控制器与性能优化。'
+        ],
+        tags: ['WebGL', '3D'],
+        sources: [
+          { label: 'Three.js 官方文档', url: 'https://threejs.org/docs/' },
+          { label: 'Three.js 官方手册', url: 'https://threejs.org/manual/' }
+        ]
+      },
+      // ---------- 语言与后端 ----------
+      {
+        name: 'Python', icon: 'py', cat: '语言与后端', level: '入门',
+        summary: '语法简洁的通用编程语言，数据与 AI 领域的首选之一。',
+        demo: { lang: 'Python', code: [
+          'print("Hello World")'
+        ].join('\n'), out: 'Hello World' },
+        what: 'Python 是一门解释执行的高级语言，用缩进表示代码块，标准库覆盖面很广。它常用于脚本自动化、Web 后端、数据处理和机器学习。',
+        how: [
+          '跟着官方教程跑通交互式解释器，熟悉数字、字符串与列表。',
+          '掌握函数、模块、异常处理与虚拟环境（venv）。',
+          '按方向选一个常用库继续深入，例如数据分析库或 Web 框架。'
+        ],
+        tags: ['解释型', '通用语言'],
+        sources: [
+          { label: 'Python 官方教程（中文）', url: 'https://docs.python.org/zh-cn/3/tutorial/' },
+          { label: 'Python 官网', url: 'https://www.python.org/' }
+        ]
+      },
+      {
+        name: 'Node.js', icon: 'node', cat: '语言与后端', level: '入门',
+        summary: '让 JavaScript 离开浏览器，运行在服务器端的运行时。',
+        demo: { lang: 'Node.js', code: [
+          '// hello.js',
+          'console.log("Hello World");'
+        ].join('\n'), out: 'Hello World' },
+        what: 'Node.js 是基于 V8 引擎的 JavaScript 运行时，以事件循环处理并发，适合 I/O 密集的网络服务、命令行工具和前端构建脚本，并自带包管理器 npm。',
+        how: [
+          '先理解模块导入、文件读写与异步编程模型。',
+          '用内置 http 模块写一个最简单的接口服务。',
+          '学会用 npm 初始化项目并管理依赖。'
+        ],
+        tags: ['运行时', '事件循环'],
+        sources: [
+          { label: 'Node.js 学习指南（中文）', url: 'https://nodejs.org/zh-cn/learn' },
+          { label: 'Node.js API 文档', url: 'https://nodejs.org/api/' }
+        ]
+      },
+      {
+        name: 'Java', icon: 'java', cat: '语言与后端', level: '入门',
+        summary: '面向对象、跨平台的工业级语言，企业系统的主力之一。',
+        demo: { lang: 'Java', code: [
+          'public class HelloWorld {',
+          '    public static void main(String[] args) {',
+          '        System.out.println("Hello World");',
+          '    }',
+          '}'
+        ].join('\n'), out: 'Hello World' },
+        what: 'Java 通过虚拟机（JVM）实现「一次编写，到处运行」，拥有成熟的类型系统、垃圾回收与庞大的生态，常用于企业后端、Android 开发和大数据组件。',
+        how: [
+          '从类、对象、接口与继承这些面向对象概念学起。',
+          '熟悉 Maven 或 Gradle 管理依赖，并了解 JUnit 单元测试。',
+          '选一个 Web 框架（如 Spring）做出一个小服务。'
+        ],
+        tags: ['面向对象', 'JVM'],
+        sources: [
+          { label: 'Java 官方学习中心 · Learn', url: 'https://dev.java/learn/' },
+          { label: 'Oracle · Java 文档', url: 'https://docs.oracle.com/en/java/' }
+        ]
+      },
+      {
+        name: 'Go', icon: 'go', cat: '语言与后端', level: '入门',
+        summary: '编译迅速、并发内置、部署简单的服务端语言。',
+        demo: { lang: 'Go', code: [
+          'package main',
+          '',
+          'import "fmt"',
+          '',
+          'func main() {',
+          '    fmt.Println("Hello World")',
+          '}'
+        ].join('\n'), out: 'Hello World' },
+        what: 'Go 由 Google 团队设计，用 goroutine 和 channel 表达并发，标准库自带 HTTP 服务与测试工具，编译结果是单个可执行文件，广泛用于云原生基础设施和网络服务。',
+        how: [
+          '从官方交互式教程开始，掌握语法、切片、map 与结构体。',
+          '理解 goroutine、channel 与 sync 包的配合方式。',
+          '用标准库写一个 JSON 接口，并学会用 go test 写测试。'
+        ],
+        tags: ['编译型', '并发'],
+        sources: [
+          { label: 'Go 官方教程 · Tutorial', url: 'https://go.dev/doc/tutorial/' },
+          { label: 'Go 语言规范 · Spec', url: 'https://go.dev/ref/spec' }
+        ]
+      },
+      {
+        name: 'Rust', icon: 'rust', cat: '语言与后端', level: '进阶',
+        summary: '不依赖垃圾回收也能保证内存安全的系统级语言。',
+        demo: { lang: 'Rust', code: [
+          'fn main() {',
+          '    println!("Hello World");',
+          '}'
+        ].join('\n'), out: 'Hello World' },
+        what: 'Rust 用所有权、借用检查与生命周期在编译期排除数据竞争和悬垂引用，性能接近 C 与 C++，常用于命令行工具、嵌入式、浏览器引擎与高性能服务。',
+        how: [
+          '读官方电子书《Rust 程序设计语言》，理解所有权与借用。',
+          '熟悉用 Result 与 Option 处理错误和空值的写法。',
+          '用 Cargo 管理项目，并完成一个小型命令行工具。'
+        ],
+        tags: ['系统编程', '内存安全'],
+        sources: [
+          { label: 'Rust 官网 · 学习资源（中文）', url: 'https://www.rust-lang.org/zh-CN/learn' },
+          { label: 'The Rust Programming Language', url: 'https://doc.rust-lang.org/book/' }
+        ]
+      },
+
+      // ---------- 后端服务 ----------
+      {
+        name: 'Express', icon: 'express', cat: '后端服务', level: '入门',
+        summary: 'Node.js 上最常见的 Web 框架，几行就能起一个接口。',
+        demo: { lang: 'JavaScript · Node.js', code: [
+          "const express = require('express');",
+          'const app = express();',
+          '',
+          "app.get('/', (req, res) => res.send('Hello World'));",
+          '',
+          'app.listen(3000, () => console.log("http://localhost:3000"));'
+        ].join('\n'), out: '终端打印 http://localhost:3000，访问首页返回 Hello World' },
+        what: 'Express 提供路由、中间件与请求响应封装：路由决定「哪个地址由哪个函数处理」，中间件负责日志、解析请求体、鉴权等横切逻辑，是 Node.js 生态里最基础也最常用的 Web 框架。',
+        how: [
+          '先跑通一个最小服务，理解路由与 req、res 的基本用法。',
+          '掌握中间件机制与 express.json() 解析请求体。',
+          '再按资源组织路由，配合数据库做增删改查。'
+        ],
+        tags: ['Node.js', 'Web 框架'],
+        sources: [
+          { label: 'Express 官方文档 · 安装（中文）', url: 'https://expressjs.com/zh-cn/starter/installing.html' },
+          { label: 'Express 官方文档 · 路由（中文）', url: 'https://expressjs.com/zh-cn/guide/routing.html' }
+        ]
+      },
+      {
+        name: 'NestJS', icon: 'nest', cat: '后端服务', level: '进阶',
+        summary: '用模块与依赖注入组织后端，风格接近 Angular。',
+        demo: { lang: 'TypeScript · NestJS', code: [
+          "import { Controller, Get, Module } from '@nestjs/common';",
+          "import { NestFactory } from '@nestjs/core';",
+          '',
+          '@Controller()',
+          'class AppController {',
+          '  @Get()',
+          "  hello() { return 'Hello World'; }",
+          '}',
+          '',
+          '@Module({ controllers: [AppController] })',
+          'class AppModule {}',
+          '',
+          'NestFactory.create(AppModule).then((app) => app.listen(3000));'
+        ].join('\n'), out: '访问 http://localhost:3000 返回 Hello World' },
+        what: 'NestJS 建立在 Express（或 Fastify）之上，用模块、控制器、提供者与依赖注入组织代码，自带参数校验、守卫、拦截器与 ORM 集成，适合需要长期维护的中大型后端项目。',
+        how: [
+          '用 nest new 创建项目，理解模块与控制器的划分。',
+          '掌握依赖注入、DTO 校验与异常过滤器。',
+          '再接入数据库（Prisma / TypeORM）与鉴权守卫。'
+        ],
+        tags: ['依赖注入', 'TypeScript'],
+        sources: [
+          { label: 'NestJS 官方文档 · 第一步', url: 'https://docs.nestjs.com/first-steps' },
+          { label: 'NestJS 中文文档', url: 'https://docs.nestjs.cn/' }
+        ]
+      },
+      {
+        name: 'Gin', icon: 'gin', cat: '后端服务', level: '入门',
+        summary: 'Go 语言的高性能 Web 框架，路由与中间件都很轻量。',
+        demo: { lang: 'Go · Gin', code: [
+          'package main',
+          '',
+          'import "github.com/gin-gonic/gin"',
+          '',
+          'func main() {',
+          '  r := gin.Default()',
+          '  r.GET("/ping", func(c *gin.Context) {',
+          '    c.JSON(200, gin.H{"message": "Hello World"})',
+          '  })',
+          '  r.Run(":8080")',
+          '}'
+        ].join('\n'), out: '访问 http://localhost:8080/ping 返回 {"message":"Hello World"}' },
+        what: 'Gin 用 httprouter 实现高性能路由，提供中间件、分组路由、参数绑定与 JSON 渲染等常用能力，API 风格简洁，是 Go 生态里最常用的 Web 框架之一。',
+        how: [
+          '跑通官方快速入门，理解路由、Context 与 JSON 响应。',
+          '掌握中间件、分组路由与请求参数绑定。',
+          '再结合 database/sql 或 GORM 写完整的增删改查接口。'
+        ],
+        tags: ['Go', '高性能'],
+        sources: [
+          { label: 'Gin 官方文档 · 快速入门（中文）', url: 'https://gin-gonic.com/zh-cn/docs/quickstart/' },
+          { label: 'Go 官方教程 · 用 Gin 写 RESTful 接口', url: 'https://go.dev/doc/tutorial/web-service-gin' }
+        ]
+      },
+      {
+        name: 'REST API', icon: 'rest', cat: '后端服务', level: '入门',
+        summary: '用 HTTP 动词和资源地址设计接口，是前后端协作的通用约定。',
+        demo: { lang: 'HTTP', code: [
+          'GET /api/users/42 HTTP/1.1',
+          'Host: example.com',
+          'Accept: application/json',
+          '',
+          'HTTP/1.1 200 OK',
+          'Content-Type: application/json',
+          '',
+          '{ "id": 42, "name": "Ada" }'
+        ].join('\n'), out: '返回 200 与该用户的 JSON 资源' },
+        what: 'REST 把接口看成「资源」：用名词表示地址（/users/42），用 GET、POST、PUT、PATCH、DELETE 表示操作，用 HTTP 状态码表达结果，响应体通常是 JSON。它不是标准，而是一组被广泛遵守的设计约定。',
+        how: [
+          '先掌握 HTTP 方法与状态码的语义（MDN 有完整列表）。',
+          '为一张表设计增删改查接口，注意命名与版本号。',
+          '再处理分页、筛选、统一错误格式与鉴权。'
+        ],
+        tags: ['接口设计', 'HTTP'],
+        sources: [
+          { label: 'MDN · HTTP 请求方法（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Methods' },
+          { label: 'RFC 9110 · HTTP 语义', url: 'https://www.rfc-editor.org/rfc/rfc9110.html' }
+        ]
+      },
+      {
+        name: 'JWT 鉴权', icon: 'jwt', cat: '后端服务', level: '进阶',
+        summary: '用签名令牌在无状态服务里确认「你是谁」。',
+        demo: { lang: 'JavaScript', code: [
+          "import jwt from 'jsonwebtoken';",
+          '',
+          '// 签发：把用户标识写进载荷，并设置过期时间',
+          "const token = jwt.sign({ sub: '42' }, SECRET, { expiresIn: '1h' });",
+          '',
+          '// 校验：签名不对或已过期都会抛错',
+          'const payload = jwt.verify(token, SECRET);',
+          'console.log(payload.sub);'
+        ].join('\n'), out: '42' },
+        what: 'JWT（JSON Web Token）把头部、载荷与签名用点拼成一段字符串，服务端只需验证签名就能确认身份，不必保存会话。令牌一旦签发在过期前一直有效，所以要控制有效期并配合刷新机制。',
+        how: [
+          '理解三段结构与签名验证过程，用 jsonwebtoken 签发与校验。',
+          '把它放进 Authorization: Bearer 头，写一个鉴权中间件。',
+          '再考虑刷新令牌、吊销与 Cookie 存储的安全取舍。'
+        ],
+        tags: ['认证', '无状态'],
+        sources: [
+          { label: 'JWT 官方介绍', url: 'https://jwt.io/introduction' },
+          { label: 'RFC 7519 · JSON Web Token', url: 'https://datatracker.ietf.org/doc/html/rfc7519' }
+        ]
+      },
+      {
+        name: 'GraphQL', icon: 'graphql', cat: '后端服务', level: '进阶',
+        summary: '让客户端自己声明要哪些字段的查询语言与运行时。',
+        demo: { lang: 'GraphQL', code: [
+          '# schema：先声明能提供什么',
+          'type Query {',
+          '  hello: String!',
+          '}',
+          '',
+          '# 查询：客户端按需取字段',
+          'query {',
+          '  hello',
+          '}'
+        ].join('\n'), out: '{ "data": { "hello": "Hello World" } }' },
+        what: 'GraphQL 由 schema 定义数据能力，客户端用查询语句按需取字段，一个端点就能完成多次关联查询，避免「取多了」或「要发好几个请求」；服务端用 resolver 决定每个字段怎么来。',
+        how: [
+          '先定义 schema 与 resolver，跑通一个最小查询。',
+          '掌握参数、嵌套查询、变更（mutation）与分页。',
+          '再处理鉴权、批量查询（N+1）与缓存。'
+        ],
+        tags: ['查询语言', '按需取数'],
+        sources: [
+          { label: 'GraphQL 官方文档 · 学习', url: 'https://graphql.org/learn/' },
+          { label: 'GraphQL 中文文档 · 学习', url: 'https://graphql.cn/learn/' }
+        ]
+      },
+      // ---------- 数据库 ----------
+      {
+        name: 'SQL', icon: 'sql', cat: '数据库', level: '入门',
+        summary: '与关系型数据库对话的声明式查询语言。',
+        demo: { lang: 'SQL', code: [
+          "SELECT 'Hello World' AS greeting;"
+        ].join('\n'), out: 'Hello World（一行一列）' },
+        what: 'SQL 用接近自然语言的语句描述「要什么数据」而不是「怎么一步步取」，涵盖数据查询、定义、操纵与权限控制，是绝大多数关系型数据库共同使用的语言。',
+        how: [
+          '先学 SELECT、WHERE、ORDER BY 与基本的聚合函数。',
+          '理解 JOIN 如何关联多张表，以及主键与外键的作用。',
+          '练习建表、插入、更新，以及事务的提交与回滚。'
+        ],
+        tags: ['查询语言', '关系型'],
+        sources: [
+          { label: 'PostgreSQL 文档 · SQL 语言', url: 'https://www.postgresql.org/docs/current/sql.html' },
+          { label: 'SQLite 文档 · SQL 语法', url: 'https://www.sqlite.org/lang.html' }
+        ]
+      },
+      {
+        name: 'MySQL', icon: 'mysql', cat: '数据库', level: '入门',
+        summary: '使用最广泛的开源关系型数据库之一。',
+        demo: { lang: 'MySQL', code: [
+          'CREATE TABLE hello (msg VARCHAR(50));',
+          "INSERT INTO hello VALUES ('Hello World');",
+          'SELECT msg FROM hello;'
+        ].join('\n'), out: 'Hello World' },
+        what: 'MySQL 是开源的关系型数据库管理系统，默认存储引擎为 InnoDB，支持事务与行级锁，性能稳定、资料丰富，常用于 Web 应用的数据存储。',
+        how: [
+          '装好 MySQL 后用命令行或客户端连接，熟悉库、表与基本增删改查。',
+          '学习索引原理，并用 EXPLAIN 查看执行计划。',
+          '了解事务隔离级别与备份恢复的基本做法。'
+        ],
+        tags: ['关系型', 'InnoDB'],
+        sources: [
+          { label: 'MySQL 8.4 参考手册', url: 'https://dev.mysql.com/doc/refman/8.4/en/' },
+          { label: 'MySQL 手册 · What is MySQL?', url: 'https://dev.mysql.com/doc/refman/8.4/en/what-is-mysql.html' }
+        ]
+      },
+      {
+        name: 'PostgreSQL', icon: 'pg', cat: '数据库', level: '进阶',
+        summary: '功能完整、可扩展性强的开源对象关系型数据库。',
+        demo: { lang: 'PostgreSQL', code: [
+          "SELECT 'Hello World'::text AS greeting;"
+        ].join('\n'), out: 'Hello World' },
+        what: 'PostgreSQL 以高度兼容标准 SQL 著称，支持事务、并发控制、JSON、全文检索与地理数据等能力，用户还可以自行扩展函数、数据类型和索引。',
+        how: [
+          '跟着官方教程第一部分，熟悉建库、建表与查询。',
+          '学习约束、索引与事务。',
+          '按需使用扩展，例如全文检索或向量存储相关的扩展。'
+        ],
+        tags: ['关系型', '开源'],
+        sources: [
+          { label: 'PostgreSQL 官方文档', url: 'https://www.postgresql.org/docs/current/' },
+          { label: 'PostgreSQL 教程 · Part I', url: 'https://www.postgresql.org/docs/current/tutorial.html' }
+        ]
+      },
+      {
+        name: 'SQLite', icon: 'sqlite', cat: '数据库', level: '入门',
+        summary: '嵌入在程序里的轻量级关系型数据库，整个库就是一个文件。',
+        demo: { lang: 'SQL · sqlite3', code: [
+          'sqlite3 hello.db',
+          'CREATE TABLE hello (msg TEXT);',
+          "INSERT INTO hello VALUES ('Hello World');",
+          'SELECT msg FROM hello;'
+        ].join('\n'), out: 'Hello World' },
+        what: 'SQLite 是用 C 编写的嵌入式关系型数据库引擎：没有独立的服务器进程，数据存放在单个跨平台文件里。它支持事务、索引与大部分标准 SQL，广泛用于手机应用、桌面软件、浏览器和嵌入式设备。',
+        how: [
+          '先用命令行工具 sqlite3 打开一个库文件，练习建表与增删改查。',
+          '了解它的动态类型存储类（INTEGER、TEXT、REAL、BLOB、NULL）与常见约束。',
+          '在自己的小工具里通过官方驱动或 ORM 集成 SQLite，并学会用 .dump 导出备份。'
+        ],
+        tags: ['关系型', '嵌入式'],
+        sources: [
+          { label: 'SQLite 官方文档', url: 'https://www.sqlite.org/docs.html' },
+          { label: 'SQLite 文档 · SQL 语法', url: 'https://www.sqlite.org/lang.html' }
+        ]
+      },
+      {
+        name: 'Redis', icon: 'redis', cat: '数据库', level: '入门',
+        summary: '数据放在内存里的键值数据库，常用来做缓存。',
+        demo: { lang: 'Redis', code: [
+          'SET greeting "Hello World"',
+          'GET greeting'
+        ].join('\n'), out: '"Hello World"' },
+        what: 'Redis 是基于内存的键值存储，支持字符串、哈希、列表、集合、有序集合等数据结构，读写延迟低，也常用于消息队列、会话存储与实时计数。',
+        how: [
+          '先熟悉 Redis 命令行：SET、GET、HASH 与 EXPIRE。',
+          '理解缓存过期、淘汰策略以及缓存穿透和缓存击穿。',
+          '了解持久化方式（RDB、AOF）与主从、集群部署。'
+        ],
+        tags: ['键值', '缓存'],
+        sources: [
+          { label: 'Redis 官方文档', url: 'https://redis.io/docs/latest/' },
+          { label: 'Redis 文档 · 数据类型', url: 'https://redis.io/docs/latest/develop/data-types/' }
+        ]
+      },
+      {
+        name: 'MongoDB', icon: 'mongo', cat: '数据库', level: '入门',
+        summary: '以文档为单位存储数据的 NoSQL 数据库。',
+        demo: { lang: 'MongoDB', code: [
+          "db.greetings.insertOne({ msg: 'Hello World' })",
+          'db.greetings.findOne().msg'
+        ].join('\n'), out: 'Hello World' },
+        what: 'MongoDB 把数据存成类 JSON 的 BSON 文档并放在集合中，模式灵活，支持索引、聚合管道和分片横向扩展，适合字段经常变化的内容型数据。',
+        how: [
+          '分清文档、集合与数据库这三个概念。',
+          '练习增删改查与聚合管道。',
+          '为高频查询建立索引，并用 explain 查看效果。'
+        ],
+        tags: ['文档型', 'NoSQL'],
+        sources: [
+          { label: 'MongoDB 官方手册', url: 'https://www.mongodb.com/docs/manual/' },
+          { label: 'MongoDB 官方手册 · 增删改查', url: 'https://www.mongodb.com/docs/manual/crud/' }
+        ]
+      },
+
+      // ---------- 工程化 ----------
+      {
+        name: 'Git', icon: 'git', cat: '工程化', level: '入门',
+        summary: '记录代码每一次变化的分布式版本控制系统。',
+        demo: { lang: 'Git', code: [
+          'git init',
+          'echo "Hello World" > README.md',
+          'git add README.md',
+          'git commit -m "Hello World"',
+          'git log --oneline'
+        ].join('\n'), out: '一条提交记录：Hello World' },
+        what: 'Git 把项目的每次提交保存成不可变的快照，开发者可以在本地分支上独立修改、再合并回主线，多人协作时依然能追溯每一行改动。',
+        how: [
+          '先掌握 init、add、commit、status、log 这一组日常命令。',
+          '理解分支与合并，学会通过远程仓库协作（fetch、pull、push）。',
+          '遇到冲突时读懂冲突标记，必要时用 rebase 整理提交历史。'
+        ],
+        tags: ['版本控制', '协作'],
+        sources: [
+          { label: 'Git 官方电子书（中文）', url: 'https://git-scm.com/book/zh/v2' },
+          { label: 'Git 官网', url: 'https://git-scm.com/' }
+        ]
+      },
+      {
+        name: 'Docker', icon: 'docker', cat: '工程化', level: '入门',
+        summary: '把应用和运行环境一起打包成镜像，用容器交付。',
+        demo: { lang: 'Dockerfile', code: [
+          '# Dockerfile',
+          'FROM alpine:3.20',
+          'CMD ["echo", "Hello World"]',
+          '',
+          '# 终端',
+          '# docker build -t hello .',
+          '# docker run --rm hello'
+        ].join('\n'), out: 'Hello World' },
+        what: 'Docker 借助容器隔离技术，把应用及其依赖打包成可移植的镜像，在任何装有容器运行时的机器上都能启动，从而消除「在我电脑上能跑」的环境差异。',
+        how: [
+          '先分清镜像与容器这两个概念。',
+          '学会用 Dockerfile 构建镜像，用 docker run 启动并映射端口。',
+          '用 Docker Compose 编排应用与数据库等多个服务。'
+        ],
+        tags: ['容器', '部署'],
+        sources: [
+          { label: 'Docker 官方文档 · 入门', url: 'https://docs.docker.com/get-started/' },
+          { label: 'Docker 官方文档', url: 'https://docs.docker.com/' }
+        ]
+      },
+      {
+        name: 'Linux', icon: 'linux', cat: '工程化', level: '入门',
+        summary: '开源的操作系统内核，也是服务器领域的主力系统。',
+        demo: { lang: 'Shell', code: [
+          'echo "Hello World" > hello.txt',
+          'cat hello.txt'
+        ].join('\n'), out: 'Hello World' },
+        what: 'Linux 是类 Unix 的开源内核，配合 GNU 工具与各类发行版（如 Ubuntu、Debian）构成完整的操作系统，绝大多数 Web 服务器和云主机都运行在它上面。',
+        how: [
+          '熟悉常用命令：文件操作、权限、管道、grep 与查找。',
+          '学会用包管理器安装软件，理解进程、端口与日志。',
+          '动手配置 SSH 与 Nginx，把一个小服务部署到服务器。'
+        ],
+        tags: ['操作系统', '服务器'],
+        sources: [
+          { label: 'Linux 内核官方文档', url: 'https://www.kernel.org/doc/html/latest/' },
+          { label: 'Linux 内核官网', url: 'https://www.kernel.org/' }
+        ]
+      },
+      {
+        name: 'Markdown', icon: 'md', cat: '工程化', level: '入门',
+        summary: '用纯文本符号排版文档的轻量标记语言。',
+        demo: { lang: 'Markdown', code: [
+          '# Hello World',
+          '',
+          '用 **Markdown** 写下的第一行。'
+        ].join('\n'), out: '渲染为一级标题「Hello World」和一段文字' },
+        what: 'Markdown 用 #、*、- 等紧凑的符号表示标题、列表、强调和代码，易读易写，能在 README、笔记、博客与文档站点中渲染成 HTML。',
+        how: [
+          '掌握标题、加粗、列表、链接、图片、代码块与表格。',
+          '了解 CommonMark 与 GFM 在表格、任务列表等语法上的差异。',
+          '用编辑器的实时预览，给自己的项目写一份 README。'
+        ],
+        tags: ['标记语言', '写作'],
+        sources: [
+          { label: 'GitHub Flavored Markdown 规范', url: 'https://github.github.com/gfm/' },
+          { label: 'Markdown Guide', url: 'https://www.markdownguide.org/' }
+        ]
+      },
+      {
+        name: 'Vite', icon: 'vite', cat: '工程化', level: '进阶',
+        summary: '开发时走浏览器原生 ES 模块、生产环境再打包的前端构建工具。',
+        demo: { lang: 'Shell + JavaScript', code: [
+          '# 终端：创建并启动一个原生项目',
+          'npm create vite@latest hello -- --template vanilla',
+          'cd hello && npm install && npm run dev',
+          '',
+          '// src/main.js：把应用内容换成 Hello World',
+          'document.querySelector("#app").innerHTML = "<h1>Hello World</h1>";'
+        ].join('\n'), out: '浏览器打开终端给出的本地地址，页面显示 Hello World' },
+        what: 'Vite 在开发阶段不打包源码，直接以浏览器原生 ES 模块按需加载并即时更新；生产构建再由 Rollup 生成优化后的静态资源。它支持 Vue、React、Svelte 等框架，也是 Vue 官方推荐的构建工具。',
+        how: [
+          '用 npm create vite 创建一个模板项目并跑通开发服务器。',
+          '理解配置文件、环境变量与静态资源的处理方式。',
+          '学会构建产物与本地预览，必要时写一个简单的插件。'
+        ],
+        tags: ['构建工具', '开发服务器'],
+        sources: [
+          { label: 'Vite 官方文档（中文）', url: 'https://cn.vitejs.dev/guide/' },
+          { label: 'Vite 官网 · Guide', url: 'https://vite.dev/guide/' }
+        ]
+      },
+
+      // ---------- 部署与运维 ----------
+      {
+        name: 'Nginx', icon: 'nginx', cat: '部署与运维', level: '入门',
+        summary: '反向代理与静态资源服务器，前后端上线的常用入口。',
+        demo: { lang: 'nginx.conf', code: [
+          'server {',
+          '  listen 80;',
+          '  server_name example.com;',
+          '',
+          '  location / {',
+          '    proxy_pass http://127.0.0.1:3000;',
+          '  }',
+          '}'
+        ].join('\n'), out: '访问 example.com 的请求被转发到本机 3000 端口的服务' },
+        what: 'Nginx 用事件驱动模型处理高并发连接，常用作反向代理（把外部请求转发到后端服务）、静态文件服务、负载均衡与 HTTPS 终结，让应用本身不必直接面对公网。',
+        how: [
+          '先读官方入门指南，理解 server、location 与 root 的含义。',
+          '练习把一个 Node 或 Go 服务挂到 proxy_pass 后面。',
+          '再配置域名、证书（HTTPS）、gzip 与缓存。'
+        ],
+        tags: ['反向代理', '网关'],
+        sources: [
+          { label: 'Nginx 官方文档 · 新手指南', url: 'https://nginx.org/en/docs/beginners_guide.html' },
+          { label: 'Nginx 官方文档 · proxy_pass', url: 'https://nginx.org/en/docs/http/ngx_http_proxy_module.html' }
+        ]
+      },
+      {
+        name: 'CI/CD', icon: 'cicd', cat: '部署与运维', level: '入门',
+        summary: '把构建、测试与发布写成流水线，每次推送自动执行。',
+        demo: { lang: 'YAML · GitHub Actions', code: [
+          'name: deploy',
+          'on:',
+          '  push:',
+          '    branches: [master]',
+          '',
+          'jobs:',
+          '  build:',
+          '    runs-on: ubuntu-latest',
+          '    steps:',
+          '      - uses: actions/checkout@v4',
+          '      - run: npm ci && npm run build'
+        ].join('\n'), out: '每次推送到 master 自动触发构建任务' },
+        what: 'CI（持续集成）指每次提交自动跑构建与测试，CD（持续交付/部署）指通过后自动发布到环境。GitHub Actions 用仓库里的 YAML 工作流描述触发条件、运行器与步骤，无需自建服务。',
+        how: [
+          '给仓库加一个最小工作流，让它在推送时跑测试。',
+          '学会用缓存与矩阵加快构建，并把产物存成 artifact。',
+          '再配置部署到 GitHub Pages 或云服务器，并加人工审批。'
+        ],
+        tags: ['自动化', 'GitHub Actions'],
+        sources: [
+          { label: 'GitHub Actions 产品页', url: 'https://github.com/features/actions' },
+          { label: 'GitHub 官方文档 · Actions（中文）', url: 'https://docs.github.com/zh/actions' }
+        ]
+      },
+      {
+        name: 'Kubernetes', icon: 'k8s', cat: '部署与运维', level: '进阶',
+        summary: '按声明式清单自动调度、扩缩与自愈容器。',
+        demo: { lang: 'YAML · Kubernetes', code: [
+          'apiVersion: apps/v1',
+          'kind: Deployment',
+          'metadata:',
+          '  name: hello',
+          'spec:',
+          '  replicas: 2',
+          '  selector:',
+          '    matchLabels: { app: hello }',
+          '  template:',
+          '    metadata:',
+          '      labels: { app: hello }',
+          '    spec:',
+          '      containers:',
+          '        - name: hello',
+          '          image: nginx:alpine',
+          '          ports:',
+          '            - containerPort: 80'
+        ].join('\n'), out: 'kubectl apply 后集群里跑起 2 个 Nginx 副本' },
+        what: 'Kubernetes（K8s）把容器编排成声明式资源：你描述「要几个副本、镜像是什么」，它负责调度到节点、维持副本数、故障时重启，并通过 Service 提供稳定的访问入口。',
+        how: [
+          '用 minikube 或 kind 起一个本地集群，跑通官方基础教程。',
+          '理解 Pod、Deployment、Service 三个核心对象的分工。',
+          '再学 ConfigMap、Ingress、滚动更新与自动扩缩容。'
+        ],
+        tags: ['容器编排', '云原生'],
+        sources: [
+          { label: 'Kubernetes 官方文档（中文）', url: 'https://kubernetes.io/zh-cn/docs/home/' },
+          { label: 'Kubernetes 官方教程 · 基础', url: 'https://kubernetes.io/zh-cn/docs/tutorials/kubernetes-basics/' }
+        ]
+      },
+      {
+        name: 'Serverless', icon: 'serverless', cat: '部署与运维', level: '入门',
+        summary: '只写函数不管服务器，按实际调用量计费。',
+        demo: { lang: 'JavaScript · Cloudflare Workers', code: [
+          'export default {',
+          '  fetch() {',
+          "    return new Response('Hello World');",
+          '  }',
+          '};'
+        ].join('\n'), out: '访问部署后的地址返回 Hello World' },
+        what: 'Serverless（函数计算）让你只交付一段处理请求的代码，平台负责机器、扩容与可用性，空闲时不计费。适合事件驱动的接口、定时任务与轻量后端，冷启动与执行时长限制是需要留意的约束。',
+        how: [
+          '用一个 Worker 跑通「请求 → 响应」的最小流程。',
+          '了解环境变量、密钥管理，以及绑定数据库或对象存储。',
+          '再评估冷启动、超时与成本，决定哪些接口适合迁移。'
+        ],
+        tags: ['函数计算', '按量计费'],
+        sources: [
+          { label: 'Cloudflare Workers 官方文档 · 入门', url: 'https://developers.cloudflare.com/workers/get-started/' },
+          { label: 'Vercel 官方文档', url: 'https://vercel.com/docs' }
+        ]
+      },
+      // ---------- 计算机基础 ----------
+      {
+        name: '数据结构', icon: 'ds', cat: '计算机基础', level: '进阶',
+        summary: '组织、存储与访问数据的方式，决定程序跑得快不快。',
+        demo: { lang: 'HTML + JS', run: true, code: [
+          '<!DOCTYPE html>',
+          '<html lang="zh-CN">',
+          '<body style="margin:0;padding:16px;background:#0f1412">',
+          '  <pre id="out" style="margin:0;color:#d4ff4f;font:14px/1.8 ui-monospace,Menlo,Consolas,monospace"></pre>',
+          '  <script>',
+          '    const out = document.getElementById("out");',
+          '    const log = (t) => { out.textContent += t + "\\n"; };',
+          '',
+          '    // 栈：后进先出',
+          '    const stack = ["A", "B", "C"];',
+          '    log("栈 pop → " + stack.pop() + "，剩下 " + stack.join(" "));',
+          '',
+          '    // 队列：先进先出',
+          '    const queue = ["A", "B", "C"];',
+          '    log("队列 shift → " + queue.shift() + "，剩下 " + queue.join(" "));',
+          '',
+          '    // 哈希表：按 key 直接取值',
+          '    const map = new Map([["id", 42]]);',
+          '    const key = "id";',
+          '    log("哈希表 get(" + key + ") → " + map.get(key));',
+          '  <\/script>',
+          '</body>',
+          '</html>'
+        ].join('\n') },
+        what: '数据结构研究数据在计算机中的组织方式，例如数组、链表、栈、队列、哈希表、树与图；不同的结构决定了查找、插入、遍历等操作的效率。',
+        how: [
+          '先弄清楚数组、链表、栈、队列、哈希表各自适合什么场景。',
+          '学会估算时间与空间复杂度（大 O 表示法）。',
+          '在 OI Wiki 上按专题动手实现树、堆与图。'
+        ],
+        tags: ['基础', '复杂度'],
+        sources: [
+          { label: 'OI Wiki · 数据结构', url: 'https://oi-wiki.org/ds/' },
+          { label: 'OI Wiki · 复杂度', url: 'https://oi-wiki.org/basic/complexity/' }
+        ]
+      },
+      {
+        name: '算法', icon: 'algo', cat: '计算机基础', level: '进阶',
+        summary: '解决问题的明确步骤，用时间与空间复杂度衡量优劣。',
+        demo: { lang: 'HTML + JS', run: true, code: [
+          '<!DOCTYPE html>',
+          '<html lang="zh-CN">',
+          '<body style="margin:0;padding:16px;background:#0f1412">',
+          '  <pre id="out" style="margin:0;color:#d4ff4f;font:14px/1.8 ui-monospace,Menlo,Consolas,monospace"></pre>',
+          '  <script>',
+          '    const out = document.getElementById("out");',
+          '    const log = (t) => { out.textContent += t + "\\n"; };',
+          '',
+          '    // 二分查找：每次砍掉一半区间',
+          '    const nums = [3, 9, 15, 22, 31, 47, 58];',
+          '    const target = 31;',
+          '    let lo = 0, hi = nums.length - 1, steps = 0, found = -1;',
+          '    while (lo <= hi) {',
+          '      const mid = (lo + hi) >> 1;',
+          '      steps++;',
+          '      if (nums[mid] === target) { found = mid; break; }',
+          '      if (nums[mid] < target) lo = mid + 1; else hi = mid - 1;',
+          '    }',
+          '    log("有序数组：" + nums.join(" "));',
+          '    log("二分查找 " + target + " → 下标 " + found + "，只比较 " + steps + " 次");',
+          '',
+          '    // 排序：比较函数决定升序',
+          '    log("排序 [5,2,9,1] → " + [5, 2, 9, 1].sort((a, b) => a - b).join(" "));',
+          '  <\/script>',
+          '</body>',
+          '</html>'
+        ].join('\n') },
+        what: '算法是把输入转换为输出的一系列有限步骤。排序、查找、递归、分治、动态规划与贪心是常见的算法思想，衡量它们时要同时看正确性、时间复杂度与空间复杂度。',
+        how: [
+          '先从简单排序和二分查找理解复杂度。',
+          '掌握递归与分治，再进入动态规划和图算法。',
+          '每学一种算法都亲手实现，并分析它的最坏情况。'
+        ],
+        tags: ['基础', '排序', '动态规划'],
+        sources: [
+          { label: 'OI Wiki · 算法基础', url: 'https://oi-wiki.org/basic/' },
+          { label: 'OI Wiki · 搜索与动态规划', url: 'https://oi-wiki.org/dp/' }
+        ]
+      },
+      {
+        name: '计算机网络', icon: 'net', cat: '计算机基础', level: '进阶',
+        summary: '让不同设备能够互相通信的分层规则体系。',
+        demo: { lang: 'Shell', code: [
+          '# 1. DNS：把域名解析成 IP',
+          'nslookup example.com',
+          '# 2. TCP：与服务器建立连接后发出 HTTP 请求',
+          'curl -s http://example.com/hello'
+        ].join('\n'), out: 'Hello World（服务器返回的响应正文）' },
+        what: '计算机网络通常按五层或 TCP/IP 四层模型来理解：从物理介质、IP 寻址与路由，到 TCP 的可靠传输，再到 HTTP 等应用层协议，每一层只关心自己负责的事。',
+        how: [
+          '先分清 IP、端口、DNS 各自解决什么问题。',
+          '理解 TCP 三次握手、重传与拥塞控制的基本思想。',
+          '用浏览器网络面板和 ping、traceroute 观察真实通信过程。'
+        ],
+        tags: ['TCP/IP', '协议分层'],
+        sources: [
+          { label: 'RFC 9293 · TCP 规范', url: 'https://www.rfc-editor.org/rfc/rfc9293.html' },
+          { label: 'MDN · 互联网是如何工作的', url: 'https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Howto/Web_mechanics/How_does_the_Internet_work' }
+        ]
+      },
+      {
+        name: '操作系统', icon: 'os', cat: '计算机基础', level: '进阶',
+        summary: '管理硬件资源、为程序提供运行环境的系统软件。',
+        demo: { lang: 'C · POSIX', code: [
+          '#include <stdio.h>',
+          '#include <unistd.h>',
+          '',
+          'int main(void) {',
+          '    pid_t pid = fork();              // 创建子进程',
+          '    if (pid == 0) puts("Hello World");',
+          '    return 0;',
+          '}'
+        ].join('\n'), out: 'Hello World（由子进程打印）' },
+        what: '操作系统负责调度 CPU、管理内存与外设、组织文件系统，并向应用程序提供进程、线程与系统调用等抽象。现代操作系统普遍采用虚拟内存和抢占式调度。',
+        how: [
+          '理解进程与线程的区别，以及并发和并行的不同。',
+          '了解虚拟内存、页表与缓存的基本原理。',
+          '读一读《操作系统导论》（OSTEP）中进程与内存的章节。'
+        ],
+        tags: ['系统软件', '进程', '内存'],
+        sources: [
+          { label: 'Operating Systems: Three Easy Pieces', url: 'https://pages.cs.wisc.edu/~remzi/OSTEP/' },
+          { label: 'Linux 内核官方文档', url: 'https://www.kernel.org/doc/html/latest/' }
+        ]
+      },
+      {
+        name: '正则表达式', icon: 'regex', cat: '计算机基础', level: '入门',
+        summary: '用一套紧凑的符号描述字符串的匹配规则。',
+        demo: { lang: 'HTML + JS', run: true, code: [
+          '<!DOCTYPE html>',
+          '<html lang="zh-CN">',
+          '<body style="margin:0;padding:16px;background:#0f1412">',
+          '  <pre id="out" style="margin:0;color:#d4ff4f;font:14px/1.8 ui-monospace,Menlo,Consolas,monospace"></pre>',
+          '  <script>',
+          '    const out = document.getElementById("out");',
+          '    const log = (t) => { out.textContent += t + "\\n"; };',
+          '',
+          '    const text = "邮箱：hi@example.com，电话：138-0013-8000";',
+          '    log("原文：" + text);',
+          "    log(\"提取邮箱：\" + text.match(/[\\w.-]+@[\\w.-]+/)[0]);",
+          "    log(\"隐藏电话：\" + text.replace(/\\d{3}-\\d{4}-\\d{4}/, \"***-****-****\"));",
+          "    log(\"是否纯数字：\" + /^\\d+$/.test(\"12345\") + \" / \" + /^\\d+$/.test(\"12a45\"));",
+          '  <\/script>',
+          '</body>',
+          '</html>'
+        ].join('\n') },
+        what: '正则表达式用字符类、量词、分组与断言描述文本模式，广泛用于输入校验、查找替换与日志提取。不同语言的方言略有差异，JavaScript 与 PCRE 系最常见。',
+        how: [
+          '先掌握字符类、量词（* + ? {n,m}）与锚点（^ $）。',
+          '学会分组、捕获与反向引用，再用断言处理边界。',
+          '小心灾难性回溯：写完后用测试工具验证边界用例。'
+        ],
+        tags: ['文本处理', '模式匹配'],
+        sources: [
+          { label: 'MDN · 正则表达式指南（中文）', url: 'https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Regular_expressions' },
+          { label: 'Python 文档 · re 模块（中文）', url: 'https://docs.python.org/zh-cn/3/library/re.html' }
+        ]
+      },
+
+      // ---------- 数据与 AI ----------
+      {
+        name: '机器学习', icon: 'ml', cat: '数据与 AI', level: '进阶',
+        summary: '不写死规则，而是让模型从数据中学习规律并做预测。',
+        demo: { lang: 'Python · scikit-learn', code: [
+          'from sklearn.datasets import load_iris',
+          'from sklearn.tree import DecisionTreeClassifier',
+          '',
+          'X, y = load_iris(return_X_y=True)',
+          'clf = DecisionTreeClassifier(random_state=0).fit(X, y)',
+          'print("预测：", clf.predict([X[0]]), "真实：", y[0])'
+        ].join('\n'), out: '预测： [0] 真实： 0' },
+        what: '机器学习通过算法从训练数据中拟合规律，用于分类、回归、聚类等任务。常见分支有监督学习、无监督学习和强化学习；评估时要用没见过的数据衡量泛化能力。',
+        how: [
+          '先搞清楚特征、标签、训练集与测试集的含义。',
+          '从线性回归、逻辑回归与决策树入门，理解过拟合与欠拟合。',
+          '用 scikit-learn 跑通一个完整的训练与评估流程。'
+        ],
+        tags: ['AI', '模型', 'scikit-learn'],
+        sources: [
+          { label: '动手学深度学习（中文）', url: 'https://zh.d2l.ai/' },
+          { label: 'scikit-learn 中文社区', url: 'https://scikit-learn.org.cn/' }
+        ]
+      },
+      {
+        name: '大语言模型', icon: 'llm', cat: '数据与 AI', level: '进阶',
+        summary: '在海量文本上训练、能理解和生成自然语言的模型。',
+        demo: { lang: 'Python · OpenAI SDK', code: [
+          'from openai import OpenAI',
+          '',
+          'client = OpenAI(base_url="你的服务地址", api_key="你的密钥")',
+          'resp = client.chat.completions.create(',
+          '    model="your-model",',
+          '    messages=[{"role": "user", "content": "只回复：Hello World"}],',
+          ')',
+          'print(resp.choices[0].message.content)'
+        ].join('\n'), out: 'Hello World' },
+        what: '大语言模型通常基于 Transformer 架构，通过预测下一个词的方式在大规模语料上训练。参数规模与数据量达到一定程度后，模型表现出问答、总结、翻译、代码生成等通用能力。',
+        how: [
+          '先了解词元（Token）、上下文窗口与生成采样的基本概念。',
+          '学会用提示词把任务说清楚，理解幻觉与知识截止等局限。',
+          '再了解检索增强生成（RAG）与工具调用等扩展方式。'
+        ],
+        tags: ['Transformer', '生成式 AI'],
+        sources: [
+          { label: '《Happy-LLM》开源教程', url: 'https://datawhalechina.github.io/happy-llm/' },
+          { label: 'arXiv · Attention Is All You Need', url: 'https://arxiv.org/abs/1706.03762' }
+        ]
+      },
+      {
+        name: 'NumPy', icon: 'numpy', cat: '数据与 AI', level: '入门',
+        summary: 'Python 科学计算的核心库，提供高效的多维数组。',
+        demo: { lang: 'Python · NumPy', code: [
+          'import numpy as np',
+          '',
+          'letters = np.array(list("Hello World"))',
+          'print("".join(letters))'
+        ].join('\n'), out: 'Hello World' },
+        what: 'NumPy 的核心是 ndarray 多维数组，配合广播与向量化运算，把大量数值计算交给底层 C 代码完成；它是 pandas、SciPy、scikit-learn 等数据工具的基础。',
+        how: [
+          '先学会创建数组，查看形状与数据类型。',
+          '掌握索引、切片、变形与广播规则。',
+          '用向量化运算替代 for 循环，体会性能差异。'
+        ],
+        tags: ['数组', '科学计算'],
+        sources: [
+          { label: 'NumPy 官方文档', url: 'https://numpy.org/doc/stable/' },
+          { label: 'NumPy 官方文档 · 快速上手', url: 'https://numpy.org/doc/stable/user/quickstart.html' }
+        ]
+      },
+      {
+        name: 'PyTorch', icon: 'torch', cat: '数据与 AI', level: '进阶',
+        summary: '开源深度学习框架，在研究与模型训练中广泛使用。',
+        demo: { lang: 'Python · PyTorch', code: [
+          'import torch',
+          '',
+          'codes = torch.tensor([ord(c) for c in "Hello World"])',
+          'print("".join(map(chr, codes.tolist())))'
+        ].join('\n'), out: 'Hello World' },
+        what: 'PyTorch 以张量（Tensor）和自动求导为核心，计算图在运行时动态构建，调试直观；torch.nn 提供神经网络组件，生态覆盖视觉、语音与自然语言处理。',
+        how: [
+          '先理解张量的创建与运算，以及自动求导的用法。',
+          '跟着官方入门教程训练一个图像分类器。',
+          '再学习 DataLoader、模型保存与使用 GPU 训练。'
+        ],
+        tags: ['深度学习', '张量'],
+        sources: [
+          { label: 'PyTorch 官方教程', url: 'https://pytorch.org/tutorials/' },
+          { label: 'PyTorch 官网', url: 'https://pytorch.org/' }
+        ]
+      }
+    ];
+
+    // 新手路线：按依赖顺序编排的 12 步，name 与 ENTRIES 中的词条名一一对应。
+    const ROADMAP = [
+      { name: 'HTML', why: '先能写出看得见的东西：结构是一切网页的地基。' },
+      { name: 'CSS', why: '让页面从「能看」变成「好看」，顺手把布局练熟。' },
+      { name: 'JavaScript', why: '给页面加上行为，理解变量、函数与事件。' },
+      { name: 'HTTP', why: '搞懂浏览器和服务器之间到底是怎么对话的。' },
+      { name: 'Git', why: '代码要能回退、能协作，先把版本管理用起来。' },
+      { name: 'Linux', why: '服务器基本都是 Linux，提前熟悉命令行。' },
+      { name: 'SQL', why: '数据要存得下、查得出，这是几乎所有应用的刚需。' },
+      { name: 'Node.js', why: '已经会 JavaScript 了，直接用同一门语言写后端。' },
+      { name: 'Express', why: '把后端从「能跑」变成「有接口可调用」。' },
+      { name: 'Vue 3', why: '前端工程化从这里开始，组件化让项目长得大。' },
+      { name: 'Docker', why: '把应用和环境一起打包，换台机器不再崩。' },
+      { name: 'Nginx', why: '让写好的服务真正能被外面的人访问到。' }
+    ];
+
+    // 大白话搜索：把口语说法映射到词条名，输入「上线」「越权」这类词也能找到对应概念。
+    const ALIASES = {
+      '上线': ['Nginx', 'CI/CD', 'Docker', 'Kubernetes', 'Serverless'],
+      '部署': ['Nginx', 'CI/CD', 'Docker', 'Kubernetes', 'Serverless'],
+      '本地打不开': ['Nginx', 'Serverless'],
+      '别人访问不了': ['Nginx', 'Serverless', 'CI/CD'],
+      'localhost': ['Nginx', 'Serverless'],
+      '越权': ['JWT 鉴权', 'REST API'],
+      '权限': ['JWT 鉴权', 'REST API'],
+      '登录': ['JWT 鉴权'],
+      '密码': ['JWT 鉴权'],
+      '接口': ['REST API', 'GraphQL', 'Express', 'NestJS', 'Gin'],
+      '失忆': ['大语言模型'],
+      '省钱': ['Serverless', 'Redis'],
+      '缓存': ['Redis'],
+      '卡顿': ['算法', '数据结构'],
+      '太慢': ['算法', '数据结构', 'Redis'],
+      '好看': ['CSS', 'Tailwind CSS'],
+      '毛玻璃': ['CSS', 'Tailwind CSS'],
+      '样式': ['CSS', 'Tailwind CSS'],
+      '打包': ['Docker', 'Vite'],
+      '版本': ['Git'],
+      '服务器': ['Linux', 'Nginx', 'Docker', 'Kubernetes'],
+      '数据库': ['SQL', 'MySQL', 'PostgreSQL', 'SQLite', 'Redis', 'MongoDB'],
+      '模型': ['机器学习', '大语言模型', 'PyTorch'],
+      'ai': ['机器学习', '大语言模型', 'PyTorch', 'NumPy'],
+      '3d': ['Three.js'],
+      '动画': ['Three.js', 'CSS'],
+      '搜索': ['SQL', 'Redis'],
+      '报错': ['JavaScript', 'HTTP'],
+      '调试': ['JavaScript', 'HTTP'],
+      '组件': ['Vue 3', 'React', 'Angular'],
+      '框架': ['Vue 3', 'React', 'Angular', 'Next.js', 'NestJS', 'Gin', 'Express'],
+      '容器': ['Docker', 'Kubernetes'],
+      '自动化': ['CI/CD'],
+      '并发': ['Go', 'Node.js', 'Nginx']
+    };
+
+    // 互动工坊：词条名 → 工坊实现 key。
+    const LAB_BY_NAME = { '正则表达式': 'regex', '算法': 'algo' };
+
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+    }
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    const state = { category: '全部', keyword: '', openIndex: -1, rendered: false, view: 'grid', learned: new Set() };
+    const els = {
+      grid: document.getElementById('grid'),
+      chips: document.getElementById('chips'),
+      search: document.getElementById('search'),
+      count: document.getElementById('count'),
+      hint: document.getElementById('filterHint'),
+      clear: document.getElementById('clearFilter'),
+      empty: document.getElementById('empty'),
+      scrim: document.getElementById('scrim'),
+      drawer: document.getElementById('drawer'),
+      drawerBody: document.getElementById('drawerBody'),
+      drawerFoot: document.getElementById('drawerFoot'),
+      roadmap: document.getElementById('roadmap'),
+      routeSteps: document.getElementById('routeSteps'),
+      routeToggle: document.getElementById('routeToggle'),
+      routeBar: document.getElementById('routeBar'),
+      routeCount: document.getElementById('routeCount'),
+      routeReset: document.getElementById('routeReset')
+    };
+
+    // 学习进度：只存在浏览器 localStorage，不上传任何服务器。
+    const LEARN_KEY = 'wikiLearned';
+    try { state.learned = new Set(JSON.parse(localStorage.getItem(LEARN_KEY) || '[]')); } catch (e) { state.learned = new Set(); }
+    function saveLearned() { try { localStorage.setItem(LEARN_KEY, JSON.stringify([...state.learned])); } catch (e) {} }
+
+    const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; } };
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).then(() => true, () => false);
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return Promise.resolve(ok);
+      } catch (e) { return Promise.resolve(false); }
+    }
+
+    // 大白话搜索：输入「上线」「越权」这类口语词时，命中 ALIASES 里对应的词条。
+    function aliasHit(kw) {
+      const hit = new Set();
+      if (kw.length < 2) return hit;
+      for (const [key, names] of Object.entries(ALIASES)) {
+        if (key.includes(kw) || kw.includes(key)) names.forEach((n) => hit.add(n));
+      }
+      return hit;
+    }
+
+    function filtered() {
+      const kw = state.keyword.trim().toLowerCase();
+      const aliases = aliasHit(kw);
+      return ENTRIES.filter((item) => {
+        if (state.category !== '全部' && item.cat !== state.category) return false;
+        if (!kw) return true;
+        if (aliases.has(item.name)) return true;
+        const en = EN[item.name];
+        const hay = [item.name, item.summary, item.what, item.cat, ...(item.tags || []),
+          en ? en.s : '', ...(en ? en.k : [])].join(' ').toLowerCase();
+        return hay.includes(kw);
+      });
+    }
+
+    function renderChips() {
+      const cats = ['全部', ...new Set(ENTRIES.map((e) => e.cat))];
+      els.chips.innerHTML = cats.map((cat) => `
+        <button class="chip" type="button" data-cat="${esc(cat)}" aria-pressed="${cat === state.category}">${esc(cat)}</button>
+      `).join('');
+    }
+
+    function renderStats() {
+      document.getElementById('statTotal').textContent = ENTRIES.length;
+      document.getElementById('statCats').textContent = new Set(ENTRIES.map((e) => e.cat)).size;
+      document.getElementById('statSources').textContent = ENTRIES.reduce((n, e) => n + (e.sources || []).length, 0);
+    }
+
+    function render() {
+      const list = filtered();
+      const hasFilter = state.category !== '全部' || Boolean(state.keyword.trim());
+      els.count.textContent = hasFilter ? `${list.length} / ${ENTRIES.length} 条词条` : `${list.length} 条词条`;
+      els.hint.textContent = state.category !== '全部' ? `主题：${state.category}` : '';
+      els.clear.hidden = !hasFilter;
+      els.empty.classList.toggle('show', list.length === 0);
+
+      els.grid.innerHTML = list.map((item) => {
+        const index = ENTRIES.indexOf(item);
+        const first = (item.sources || [])[0];
+        return `
+          <article class="card" data-index="${index}">
+            <div class="cover">
+              <span class="cover-index">${String(index + 1).padStart(2, '0')}</span>
+              <span class="status${item.level === '入门' ? ' is-live' : ''}">${esc(item.level)}</span>
+              ${state.learned.has(item.name) ? '<span class="done-flag">已掌握</span>' : ''}
+              <span class="tech-icon" aria-hidden="true">${iconSvg(item.icon)}</span>
+            </div>
+            <div class="card-body">
+              <div class="kicker">
+                <span class="cat">${esc(item.cat)}</span>
+                <span class="dot"></span>
+                <span>${esc(item.level)}</span>
+              </div>
+              <h3>${esc(item.name)}</h3>
+              <p>${esc(item.summary)}</p>
+              ${EN[item.name] ? `<p class="en" lang="en">${esc(EN[item.name].s)}</p>` : ''}
+              <div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+              <div class="actions">
+                ${first ? `<a class="btn primary" href="${esc(first.url)}" target="_blank" rel="noopener">出处 ↗</a>` : ''}
+                <button class="btn ghost" type="button" data-open="${index}">Hello World →</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      els.grid.classList.toggle('is-first', !state.rendered);
+      state.rendered = true;
+    }
+
+    // ---------- 新手路线 ----------
+    function renderRoute() {
+      const total = ROADMAP.length;
+      const done = ROADMAP.filter((s) => state.learned.has(s.name)).length;
+      els.routeBar.style.width = `${(done / total) * 100}%`;
+      els.routeCount.textContent = `已掌握 ${done} / ${total}`;
+      els.routeSteps.innerHTML = ROADMAP.map((step, i) => {
+        const index = ENTRIES.findIndex((e) => e.name === step.name);
+        const isDone = state.learned.has(step.name);
+        return `
+          <button class="rm-step${isDone ? ' is-done' : ''}" type="button" data-open="${index}">
+            <span class="rm-num">${String(i + 1).padStart(2, '0')}</span>
+            <span class="rm-body">
+              <span class="rm-title">${esc(step.name)}<span class="rm-state">${isDone ? '已掌握' : '未学'}</span></span>
+              <span class="rm-why">${esc(step.why)}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setView(view) {
+      state.view = view;
+      const isRoute = view === 'route';
+      els.roadmap.classList.toggle('show', isRoute);
+      els.grid.style.display = isRoute ? 'none' : '';
+      els.chips.style.display = isRoute ? 'none' : '';
+      els.empty.classList.remove('show');
+      els.routeToggle.setAttribute('aria-pressed', String(isRoute));
+      renderChips();
+      els.count.textContent = isRoute ? `${ROADMAP.length} 步路线` : `${ENTRIES.length} 条词条`;
+      els.hint.textContent = '';
+      els.clear.hidden = true;
+      if (isRoute) renderRoute(); else render();
+    }
+
+    function toggleLearn(name) {
+      if (state.learned.has(name)) state.learned.delete(name); else state.learned.add(name);
+      saveLearned();
+      if (state.view === 'route') renderRoute(); else render();
+      return state.learned.has(name);
+    }
+
+    // ---------- 互动工坊：在浏览器里直接动手，边改边看结果 ----------
+    const LABS = {
+      // 正则表达式：实时匹配器
+      regex(box) {
+        box.innerHTML = `
+          <div class="lab-row">
+            <span class="lab-slash">/</span>
+            <input class="lab-input" id="labRe" type="text" value="\\d{3}-\\d{4}-\\d{4}" spellcheck="false" aria-label="正则表达式">
+            <span class="lab-slash">/</span>
+            <label class="lab-flag"><input type="checkbox" id="labG" checked> g</label>
+            <label class="lab-flag"><input type="checkbox" id="labI"> i</label>
+          </div>
+          <textarea class="lab-area" id="labText" rows="3" spellcheck="false" aria-label="待匹配文本">联系邮箱：hi@example.com
+备用电话：138-0013-8000
+官网：https://example.com</textarea>
+          <div class="lab-presets">
+            <button type="button" data-re="\\d{3}-\\d{4}-\\d{4}">手机号</button>
+            <button type="button" data-re="[\\w.-]+@[\\w.-]+">邮箱</button>
+            <button type="button" data-re="https?:\\/\\/[^\\s]+">网址</button>
+            <button type="button" data-re="(\\w+)@(\\w+)">捕获组</button>
+          </div>
+          <div class="lab-result" id="labOut"></div>
+        `;
+        const re = box.querySelector('#labRe');
+        const text = box.querySelector('#labText');
+        const g = box.querySelector('#labG');
+        const i = box.querySelector('#labI');
+        const out = box.querySelector('#labOut');
+
+        function run() {
+          const src = re.value.trim();
+          if (!src) { out.innerHTML = '<span class="lab-dim">在上面输入一个正则表达式，匹配结果会实时出现在这里。</span>'; return; }
+          let rx;
+          try {
+            rx = new RegExp(src, (g.checked ? 'g' : '') + (i.checked ? 'i' : ''));
+          } catch (e) {
+            out.innerHTML = '<span class="lab-err">正则有误：' + esc(e.message) + '</span>';
+            return;
+          }
+          const list = [];
+          if (rx.global) {
+            let m;
+            while ((m = rx.exec(text.value)) !== null) {
+              list.push(m);
+              if (m[0] === '') rx.lastIndex++;
+              if (list.length >= 100) break;
+            }
+          } else {
+            const m = rx.exec(text.value);
+            if (m) list.push(m);
+          }
+          if (!list.length) { out.innerHTML = '<span class="lab-dim">没有匹配到内容，换个表达式或打开 g 再试。</span>'; return; }
+          out.innerHTML = list.map((m, n) => `
+            <div class="lab-hit">
+              <span class="lab-idx">#${n + 1}</span>
+              <code>${m[0] === '' ? '<i>（空匹配）</i>' : esc(m[0])}</code>
+              <span class="lab-pos">位置 ${m.index}</span>
+              ${m.length > 1 ? '<span class="lab-group">捕获组：' + m.slice(1).map((x) => esc(x === undefined ? '未捕获' : x)).join(' | ') + '</span>' : ''}
+            </div>
+          `).join('');
+        }
+
+        [re, text, g, i].forEach((el) => el.addEventListener('input', run));
+        box.querySelector('.lab-presets').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-re]');
+          if (!b) return;
+          re.value = b.dataset.re;
+          run();
+        });
+        run();
+      },
+
+      // 算法：二分查找逐步演示
+      algo(box) {
+        box.innerHTML = `
+          <div class="lab-row">
+            <label>数组长度 <input type="range" id="labN" min="7" max="15" value="9"></label>
+            <span id="labNVal">9</span>
+            <label>目标 <select class="lab-input" id="labT" style="flex:0 0 auto;width:auto"></select></label>
+          </div>
+          <div class="lab-cells" id="labCells"></div>
+          <div class="lab-row">
+            <button class="btn" id="labStep" type="button">下一步</button>
+            <button class="btn ghost" id="labReset" type="button">重置</button>
+            <span class="lab-stat" id="labStat"></span>
+          </div>
+          <p class="lab-note">高亮的是当前查找区间，绿色是这一步取的中点，划掉的是已经排除的部分。点「下一步」看它每次砍掉多少。</p>
+        `;
+        const nInput = box.querySelector('#labN');
+        const nVal = box.querySelector('#labNVal');
+        const tSel = box.querySelector('#labT');
+        const cells = box.querySelector('#labCells');
+        const stat = box.querySelector('#labStat');
+        const stepBtn = box.querySelector('#labStep');
+        const resetBtn = box.querySelector('#labReset');
+        let arr = [], target = 0, lo = 0, hi = 0, steps = 0, done = false, mid = -1;
+
+        function paint() {
+          cells.innerHTML = arr.map((v, idx) => {
+            let cls = 'lab-cell';
+            if (done && idx === mid && v === target) cls += ' found';
+            else if (idx === mid && !done) cls += ' mid';
+            else if (idx < lo || idx > hi) cls += ' out';
+            else cls += ' in';
+            return `<span class="${cls}">${v}</span>`;
+          }).join('');
+        }
+        function reset() {
+          const pick = Number(tSel.value);
+          target = pick >= 0 ? arr[pick] : arr[arr.length - 1] + 1;
+          lo = 0; hi = arr.length - 1; steps = 0; done = false; mid = (lo + hi) >> 1;
+          stepBtn.disabled = false;
+          stat.textContent = `目标 ${target}，点「下一步」开始`;
+          paint();
+        }
+        function build() {
+          const n = Number(nInput.value);
+          nVal.textContent = n;
+          arr = Array.from({ length: n }, (_, idx) => idx * 3 + 2);
+          tSel.innerHTML = arr.map((v, idx) => `<option value="${idx}">${v}</option>`).join('')
+            + `<option value="-1">不存在的数（${arr[n - 1] + 1}）</option>`;
+          reset();
+        }
+        function step() {
+          if (done) return;
+          mid = (lo + hi) >> 1;
+          steps++;
+          if (arr[mid] === target) {
+            done = true;
+            stat.textContent = `找到 ${target}（下标 ${mid}），共比较 ${steps} 次`;
+          } else if (arr[mid] < target) {
+            lo = mid + 1;
+          } else {
+            hi = mid - 1;
+          }
+          if (!done) {
+            if (lo > hi) {
+              done = true; mid = -1;
+              stat.textContent = `区间已空，${target} 不在数组里，共比较 ${steps} 次`;
+            } else {
+              mid = (lo + hi) >> 1;
+              stat.textContent = `比较 ${steps} 次，区间缩小到 [${lo}, ${hi}]`;
+            }
+          }
+          if (done) stepBtn.disabled = true;
+          paint();
+        }
+
+        nInput.addEventListener('input', build);
+        tSel.addEventListener('change', reset);
+        stepBtn.addEventListener('click', step);
+        resetBtn.addEventListener('click', reset);
+        build();
+      }
+    };
+
+    // ---------- 详情抽屉 ----------
+    let lastFocus = null;
+    function openDrawer(index) {
+      const item = ENTRIES[index];
+      if (!item) return;
+      state.openIndex = index;
+      lastFocus = document.activeElement;
+
+      document.getElementById('drawerGlyph').innerHTML = iconSvg(item.icon) || esc((item.name || 'W').charAt(0));
+      document.getElementById('drawerTitle').textContent = item.name;
+      document.getElementById('drawerKicker').innerHTML = `
+        <span class="cat">${esc(item.cat)}</span><span class="dot"></span><span>${esc(item.level)}</span>
+      `;
+      const sources = item.sources || [];
+      const demo = item.demo;
+      const labKey = LAB_BY_NAME[item.name];
+      const demoBlock = demo ? `
+        <div class="block" id="blk-demo">
+          <h3>Hello World 最小示例</h3>
+          <div class="demo">
+            <div class="demo-bar">
+              <span class="demo-lang">${esc(demo.lang || 'CODE')}</span>
+              ${demo.run ? '<button class="demo-btn" id="demoRun" type="button">↻ 重新运行</button>' : ''}
+              <button class="demo-btn" id="demoCopy" type="button">复制</button>
+            </div>
+            <pre class="demo-code"><code>${esc(demo.code)}</code></pre>
+            ${demo.run
+              ? '<iframe class="demo-frame" id="demoFrame" title="Hello World 运行结果" sandbox="allow-scripts"></iframe>'
+              : demo.out ? `<p class="demo-out">预期输出：<code>${esc(demo.out)}</code></p>` : ''}
+          </div>
+        </div>
+      ` : '';
+      const labBlock = labKey ? `
+        <div class="block" id="blk-lab">
+          <h3>互动工坊 · 动手改一改</h3>
+          <div class="lab" id="labBox"></div>
+        </div>
+      ` : '';
+      els.drawerBody.innerHTML = `
+        <div class="keypoint"><strong>一句话重点</strong>${esc(item.summary)}${EN[item.name] ? `<p class="en" lang="en">${esc(EN[item.name].s)}</p>` : ''}</div>
+        <nav class="toc" aria-label="本页目录">
+          <button type="button" data-toc="blk-what">它是什么</button>
+          ${demo ? '<button type="button" data-toc="blk-demo">Hello World</button>' : ''}
+          ${labKey ? '<button type="button" data-toc="blk-lab">互动工坊</button>' : ''}
+          <button type="button" data-toc="blk-how">入门路径</button>
+          <button type="button" data-toc="blk-tags">关键词</button>
+          <button type="button" data-toc="blk-src">官方出处</button>
+        </nav>
+        <div class="block" id="blk-what"><h3>它是什么</h3><p>${esc(item.what)}</p></div>
+        ${demoBlock}
+        ${labBlock}
+        <div class="block" id="blk-how"><h3>入门路径</h3><ol class="steps">${(item.how || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
+        <div class="block" id="blk-tags"><h3>关键词</h3><div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${EN[item.name] ? EN[item.name].k.map((t) => `<span class="tag" lang="en">${esc(t)}</span>`).join('') : ''}</div></div>
+        <div class="block" id="blk-src">
+          <h3>官方出处</h3>
+          <div class="source-list">
+            ${sources.map((s) => `
+              <a class="source" href="${esc(s.url)}" target="_blank" rel="noopener">
+                <span class="source-name">${esc(s.label)}</span>
+                <span class="source-url">${esc(hostOf(s.url))} ↗</span>
+              </a>`).join('')}
+          </div>
+        </div>
+      `;
+      els.drawerBody.scrollTop = 0;
+      if (labKey && LABS[labKey]) LABS[labKey](document.getElementById('labBox'));
+      if (demo) {
+        const frame = document.getElementById('demoFrame');
+        const runBtn = document.getElementById('demoRun');
+        const copyBtn = document.getElementById('demoCopy');
+        if (frame) {
+          frame.srcdoc = demo.code;
+          if (runBtn) runBtn.addEventListener('click', () => {
+            frame.srcdoc = '';
+            setTimeout(() => { frame.srcdoc = demo.code; }, 30);
+          });
+        }
+        if (copyBtn) copyBtn.addEventListener('click', () => {
+          copyText(demo.code).then((ok) => {
+            copyBtn.textContent = ok ? '已复制' : '复制失败';
+            setTimeout(() => { copyBtn.textContent = '复制'; }, 1400);
+          });
+        });
+      }
+      const list = filtered();
+      const pos = list.indexOf(item);
+      const prev = pos > 0 ? ENTRIES.indexOf(list[pos - 1]) : -1;
+      const next = pos >= 0 && pos < list.length - 1 ? ENTRIES.indexOf(list[pos + 1]) : -1;
+      const learned = state.learned.has(item.name);
+      els.drawerFoot.innerHTML = `
+        <button class="btn" type="button" data-nav="${prev}" ${prev < 0 ? 'disabled' : ''}>← 上一条</button>
+        <button class="btn" type="button" data-nav="${next}" ${next < 0 ? 'disabled' : ''}>下一条 →</button>
+        <button class="btn${learned ? ' is-on' : ''}" type="button" id="learnBtn" data-name="${esc(item.name)}">${learned ? '✓ 已掌握' : '标记已掌握'}</button>
+        ${sources[0] ? `<a class="btn primary" href="${esc(sources[0].url)}" target="_blank" rel="noopener">首要出处 ↗</a>` : ''}
+      `;
+
+      els.scrim.classList.add('is-open');
+      els.drawer.classList.add('is-open');
+      els.drawer.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('is-locked');
+      setTimeout(() => document.getElementById('drawerClose').focus(), 0);
+    }
+
+    function closeDrawer() {
+      if (state.openIndex < 0) return;
+      state.openIndex = -1;
+      els.scrim.classList.remove('is-open');
+      els.drawer.classList.remove('is-open');
+      els.drawer.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-locked');
+      if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    }
+
+    els.grid.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      const btn = e.target.closest('[data-open]');
+      if (btn) { openDrawer(Number(btn.dataset.open)); return; }
+      const card = e.target.closest('.card');
+      if (card) openDrawer(Number(card.dataset.index));
+    });
+    els.routeSteps.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-open]');
+      if (btn) openDrawer(Number(btn.dataset.open));
+    });
+    els.drawerBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-toc]');
+      if (!btn) return;
+      const target = document.getElementById(btn.dataset.toc);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    els.drawerFoot.addEventListener('click', (e) => {
+      const nav = e.target.closest('[data-nav]');
+      if (nav && !nav.disabled) { openDrawer(Number(nav.dataset.nav)); return; }
+      const learn = e.target.closest('#learnBtn');
+      if (learn) {
+        const on = toggleLearn(learn.dataset.name);
+        learn.classList.toggle('is-on', on);
+        learn.textContent = on ? '✓ 已掌握' : '标记已掌握';
+      }
+    });
+    els.routeToggle.addEventListener('click', () => setView(state.view === 'route' ? 'grid' : 'route'));
+    els.routeReset.addEventListener('click', () => {
+      state.learned.clear();
+      saveLearned();
+      renderRoute();
+    });
+    document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+    els.scrim.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+      if (e.key === '/' && document.activeElement !== els.search && state.openIndex < 0) {
+        e.preventDefault();
+        els.search.focus();
+      }
+    });
+
+    // ---------- 筛选 ----------
+    els.chips.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      if (state.view === 'route') { setView('grid'); return; }
+      renderChips();
+      render();
+    });
+
+    let searchTimer;
+    els.search.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        state.keyword = els.search.value;
+        if (state.view === 'route') { setView('grid'); return; }
+        render();
+      }, 120);
+    });
+
+    function resetFilters() {
+      state.category = '全部';
+      state.keyword = '';
+      els.search.value = '';
+      if (state.view === 'route') { setView('grid'); return; }
+      renderChips();
+      render();
+    }
+    els.clear.addEventListener('click', resetFilters);
+    document.getElementById('emptyReset').addEventListener('click', resetFilters);
+
+    renderStats();
+    renderChips();
+    render();
+  </script>
+</body>
+</html>
