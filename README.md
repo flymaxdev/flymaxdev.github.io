@@ -8,7 +8,7 @@
 
 一个纯静态的个人站点，托管在 GitHub Pages。仓库就是发布源：往 `master` 推代码，线上就更新。没有构建步骤，没有后端，没有框架。
 
-站点分五块：
+站点分六块：
 
 | 栏目 | 页面 | 内容 |
 | --- | --- | --- |
@@ -17,9 +17,10 @@
 | 博客 | [blog.html](https://flymaxdev.github.io/blog.html) + `posts/` | 12 篇笔记：列表页按时间树 / 目录树组织，每篇有独立文章页 |
 | 3D 展廊 | [three.html](https://flymaxdev.github.io/three.html) | 5 个 Three.js 作品，预览可暂停 |
 | 百科入门 | [wiki.html](https://flymaxdev.github.io/wiki.html) | 47 条原创词条覆盖全栈（前端 / 后端 / 数据库 / 部署）+ Hello World 最小示例（7 条可在线运行）+ 12 步新手路线（进度存本地）+ 互动工坊（正则匹配器、二分查找演示）+ 大白话搜索 + 中英双语（摘要、正文、入门路径与关键词均附英文，可直接搜英文）+ 配套实战（练手任务、站内成品链接、可复制的问 AI 提示词）+ 11 张内联 SVG 示意图，每条附官方出处 |
+| 学习导航 | [links.html](https://flymaxdev.github.io/links.html) | 常回来的学习站点清单：分类筛选、搜索（名称 / 说明 / 标签 / 域名）、星标置顶、已访问记录、「随机一个」，星标与已访问存本地 |
 | Demo | [lab/](lab/) | 13 个可交互 Demo 的页面与源码，说明见 [lab/README.md](lab/README.md) |
 
-技术上两条线：五个主页面是手写的 HTML + CSS + 原生 JavaScript，样式和脚本全部内联；`lab/` 里的 Demo 多数也是静态页面，只有 CRM 是 Vue 3 + Vite 工程，源码在 `lab/crm-src/`，构建产物在 `lab/crm/`。
+技术上两条线：六个主页面是手写的 HTML + CSS + 原生 JavaScript，样式和脚本全部内联；`lab/` 里的 Demo 多数也是静态页面，只有 CRM 是 Vue 3 + Vite 工程，源码在 `lab/crm-src/`，构建产物在 `lab/crm/`。
 
 ### 目录结构
 
@@ -30,12 +31,13 @@
 ├── blog.html                     博客树（数据：页面内 POSTS 数组）
 ├── three.html                    3D 展廊（数据：页面内 WORKS 数组）
 ├── wiki.html                     百科入门（数据：页面内 ENTRIES 数组）
+├── links.html                    学习导航（数据：页面内 SITES 数组）
 ├── posts/                        12 篇文章页
 ├── lab/                          13 个 Demo、CRM 源码、本地化 three.js r187
 ├── assets/                       og-image.png、post.css
 ├── 404.html                      自定义 404 页
 ├── robots.txt                    爬虫规则
-├── sitemap.xml                   站点地图（30 个地址）
+├── sitemap.xml                   站点地图（31 个地址）
 ├── baidu_verify_9BEVbomJkO.html  百度搜索资源平台验证文件
 └── .nojekyll                     关闭 Jekyll 处理，按原样发布静态文件
 ```
@@ -51,7 +53,7 @@
 
 ### 看站点
 
-直接访问 https://flymaxdev.github.io/ 。四个主页面也可以双击 HTML 文件打开；`lab/` 里用 ES 模块的页面（5 个 3D 页面和 CRM）在 `file://` 下会被浏览器拦截，必须走本地服务。
+直接访问 https://flymaxdev.github.io/ 。六个主页面也可以双击 HTML 文件打开；`lab/` 里用 ES 模块的页面（5 个 3D 页面和 CRM）在 `file://` 下会被浏览器拦截，必须走本地服务。
 
 ### 本地预览
 
@@ -96,6 +98,7 @@ git push origin master
 | 百科英文正文与英文入门路径 | `wiki.html` 的 `EN_BODY`（`w` 对应「它是什么」，`h` 对应三步「入门路径」） |
 | 百科示意图 | `wiki.html` 的 `DIAGRAMS`（内联 SVG，键名对应词条名，颜色走主题变量） |
 | 百科练手任务与站内成品链接 | `wiki.html` 的 `PRACTICE`（`task` 必填，`links` 只写仓库里真实存在的页面） |
+| 学习导航的站点 | `links.html` 的 `SITES`（`name` / `url` / `cat` / `glyph` / `desc` / `tags`，分类自动出现在筛选条） |
 | 文章正文 | `posts/<slug>.html` |
 | Demo 页面 | `lab/<slug>/` |
 | CRM 的 Mock 数据 | `lab/crm-src/src/mock/crm.ts` |
@@ -116,13 +119,13 @@ git push origin master
 ### 加一个新页面
 
 1. 复制一个现有列表页当骨架，保留三主题变量、主题初始化脚本和 `localStorage.homeTheme` 逻辑。
-2. 在 `prototypes.html`、`blog.html`、`three.html`、`wiki.html` 的 `<nav class="nav-links">` 里各加一个链接，首页的栏目入口也加一个。
+2. 在 `prototypes.html`、`blog.html`、`three.html`、`wiki.html`、`links.html` 的 `<nav class="nav-links">` 里各加一个链接，首页的栏目入口也加一个。
 3. 补 `<title>`、`description`、canonical、Open Graph、Twitter Card。
 4. 把地址加进 `sitemap.xml`。
 
 ### 改主题和样式
 
-主题变量是 CSS 自定义属性，定义在 9 个文件里：`index.html`、`prototypes.html`、`blog.html`、`three.html`、`wiki.html`、`404.html`、`assets/post.css`、`lab/assets/lab.css`、`lab/dataviz/index.html`。改一个主题色要同时改这 9 处，它们没有集中在一处。
+主题变量是 CSS 自定义属性，定义在 10 个文件里：`index.html`、`prototypes.html`、`blog.html`、`three.html`、`wiki.html`、`links.html`、`404.html`、`assets/post.css`、`lab/assets/lab.css`、`lab/dataviz/index.html`。改一个主题色要同时改这 10 处，它们没有集中在一处。
 
 ### 重建 CRM
 

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>学习导航 · flymaxdev</title>
+  <meta name="description" content="flymaxdev 的学习导航：把自己常回来的学习站点收在一处，按分类筛选、搜索、星标置顶，并记录哪些已经去过。">
+  <link rel="canonical" href="https://flymaxdev.github.io/links.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="学习导航 · flymaxdev">
+  <meta property="og:description" content="常回来的学习站点清单：分类、搜索、星标与已访问记录。">
+  <meta property="og:url" content="https://flymaxdev.github.io/links.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "学习导航 · flymaxdev",
+    "description": "flymaxdev 的学习导航：把自己常回来的学习站点收在一处，按分类筛选、搜索、星标置顶，并记录哪些已经去过。",
+    "url": "https://flymaxdev.github.io/links.html",
+    "inLanguage": "zh-CN",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "飞翔的麦克斯 · 代码就是生命",
+      "url": "https://flymaxdev.github.io/"
+    }
+  }
+  </script>
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* ============ 主题变量 ============ */
+    :root {
+      --mono: "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --serif: "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --font-head: var(--sans);
+      --wrap: 1160px;
+      --r-sm: 6px;
+      --r-md: 10px;
+      --r-lg: 14px;
+      --ease: cubic-bezier(.22, .61, .36, 1);
+    }
+    [data-theme="dark"] {
+      --bg: #0b0d0c; --bg-soft: #121513; --text: #eae8e3; --sub: #9d9d95;
+      --faint: #6a6a63; --line: rgba(255,255,255,.09); --line-strong: rgba(255,255,255,.16);
+      --accent: #d4ff4f; --accent-ink: #10130a; --hover: rgba(255,255,255,.045);
+      --card: rgba(255,255,255,.03); --shadow: 0 20px 50px rgba(0,0,0,.35);
+      --grid: rgba(255,255,255,.035);
+    }
+    [data-theme="macaron"] {
+      --bg: #fdf4ef; --bg-soft: #f8ebe4; --text: #453d57; --sub: #7f7696;
+      --faint: #a79fba; --line: rgba(96,80,140,.14); --line-strong: rgba(96,80,140,.26);
+      --accent: #ef6fa8; --accent-ink: #ffffff; --hover: rgba(255,255,255,.55);
+      --card: rgba(255,255,255,.68); --shadow: 0 20px 44px rgba(126,91,130,.13);
+      --grid: rgba(96,80,140,.05);
+    }
+    [data-theme="classic"] {
+      --bg: #ece0c6; --bg-soft: #e4d6b6; --text: #3a2c1c; --sub: #7a6547;
+      --faint: #a08c68; --line: rgba(96,72,36,.2); --line-strong: rgba(96,72,36,.34);
+      --accent: #a8402c; --accent-ink: #fff8ec; --hover: rgba(120,90,40,.07);
+      --card: rgba(255,250,238,.66); --shadow: 0 20px 44px rgba(91,61,25,.16);
+      --grid: rgba(96,72,36,.06);
+      --font-head: var(--serif);
+    }
+
+    /* ============ 基础 ============ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: var(--sans); font-size: 15px; line-height: 1.7;
+      transition: background-color .4s var(--ease), color .4s var(--ease);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+
+    /* ============ 导航 ============ */
+    .site-header {
+      position: sticky; top: 0; z-index: 30;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      backdrop-filter: blur(16px) saturate(1.2);
+    }
+    .nav { max-width: var(--wrap); margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12.5px; color: var(--sub); }
+    .brand img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); object-fit: cover; }
+    .nav-links { margin-left: auto; display: flex; gap: 2px; }
+    .nav-links a {
+      padding: 7px 12px; border-radius: 999px; font-size: 13px; color: var(--sub);
+      transition: color .15s var(--ease), background-color .15s var(--ease);
+    }
+    .nav-links a:hover { color: var(--text); background: var(--hover); }
+    .nav-links a[aria-current="page"] { color: var(--text); background: var(--hover); }
+    .theme-btn {
+      border: 1px solid var(--line-strong); background: transparent; color: var(--sub);
+      border-radius: 999px; width: 34px; height: 34px; font-size: 12px; cursor: pointer;
+      display: grid; place-items: center; transition: all .16s var(--ease);
+    }
+    .theme-btn:hover { color: var(--accent); border-color: var(--accent); transform: rotate(-8deg); }
+
+    /* ============ 版心 ============ */
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px 80px; }
+
+    /* ============ Hero ============ */
+    .hero { padding: 76px 0 36px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: end; }
+    .eyebrow {
+      margin: 0 0 20px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    h1 {
+      font-family: var(--font-head); font-size: clamp(38px, 5.4vw, 64px); font-weight: 700;
+      line-height: 1.06; letter-spacing: -.035em; margin: 0 0 22px;
+    }
+    [data-theme="classic"] h1 { letter-spacing: -.02em; font-weight: 600; }
+    .lede { margin: 0; max-width: 36em; color: var(--sub); font-size: 16px; line-height: 1.75; }
+    .hero-side { border-left: 1px solid var(--line); padding-left: 24px; display: grid; gap: 18px; }
+    .stat { display: flex; align-items: baseline; gap: 10px; }
+    .stat-num { font-family: var(--mono); font-size: 30px; line-height: 1; font-weight: 500; letter-spacing: -.03em; color: var(--text); }
+    .stat-label { font-size: 12px; color: var(--faint); letter-spacing: .04em; }
+
+    /* ============ 说明条 ============ */
+    .notice {
+      display: flex; gap: 12px; align-items: flex-start;
+      margin: 0 0 8px; padding: 14px 18px;
+      border: 1px solid var(--line); border-left: 3px solid var(--accent);
+      border-radius: var(--r-md); background: var(--card);
+      font-size: 13px; line-height: 1.75; color: var(--sub);
+    }
+    .notice strong { flex: none; color: var(--text); font-weight: 600; }
+
+    /* ============ 工具栏 ============ */
+    .toolbar {
+      position: sticky; top: 59px; z-index: 20; display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; padding: 14px 0; margin-bottom: 28px; margin-top: 20px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--line); background: transparent; color: var(--sub);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+      transition: all .16s var(--ease);
+    }
+    .chip:hover { color: var(--text); border-color: var(--line-strong); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .search-wrap { position: relative; margin-left: auto; display: flex; align-items: center; }
+    .search-wrap svg { position: absolute; left: 12px; width: 15px; height: 15px; stroke: var(--faint); pointer-events: none; }
+    .search {
+      width: 260px; border: 1px solid var(--line); background: transparent; color: var(--text);
+      border-radius: var(--r-md); padding: 9px 12px 9px 34px; outline: none; font-size: 13px;
+      transition: border-color .16s var(--ease), background-color .16s var(--ease);
+      -webkit-appearance: none; appearance: none;
+    }
+    .search::placeholder { color: var(--faint); }
+    .search:focus { border-color: var(--accent); background: var(--hover); }
+    .search::-webkit-search-cancel-button { -webkit-appearance: none; }
+    .count-line { width: 100%; font-family: var(--mono); font-size: 11.5px; color: var(--faint); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .clear-filter {
+      border: 0; background: transparent; color: var(--accent); cursor: pointer; font-family: var(--mono);
+      font-size: 11.5px; padding: 0; text-decoration: underline; text-underline-offset: 3px;
+    }
+
+    /* ============ 卡片网格 ============ */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+    .card {
+      display: flex; flex-direction: column; overflow: hidden;
+      border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card);
+      transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+    }
+    .grid.is-first .card { animation: rise .3s var(--ease) both; }
+    .grid.is-first .card:nth-child(2) { animation-delay: .03s; }
+    .grid.is-first .card:nth-child(3) { animation-delay: .06s; }
+    .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: var(--shadow); }
+    .card.is-pinned { border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); }
+    .cover {
+      position: relative; height: 112px; display: grid; place-items: center;
+      border-bottom: 1px solid var(--line);
+      background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .cover-index {
+      position: absolute; left: 16px; top: 13px; font-family: var(--mono); font-size: 11px;
+      color: var(--faint); letter-spacing: .08em;
+    }
+    .status {
+      position: absolute; right: 14px; top: 12px; font-family: var(--mono); font-size: 10.5px;
+      color: var(--faint); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px;
+      background: color-mix(in srgb, var(--bg) 70%, transparent);
+    }
+    .status.is-done { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+    .glyph {
+      width: 64px; height: 64px; display: grid; place-items: center;
+      font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: .04em; color: var(--text);
+      border: 1px solid var(--line-strong); border-radius: var(--r-md);
+      background: color-mix(in srgb, var(--bg) 62%, transparent);
+      transition: transform .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+    }
+    .card:hover .glyph { transform: scale(1.06); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+    .card-body { padding: 18px 20px 20px; display: flex; flex: 1; flex-direction: column; }
+    .kicker { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); letter-spacing: .06em; text-transform: uppercase; }
+    .kicker .cat { color: var(--accent); }
+    .kicker .host { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot { flex: none; width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); }
+    .card h3 { margin: 8px 0 6px; font-family: var(--font-head); font-size: 19px; font-weight: 650; line-height: 1.4; letter-spacing: -.015em; }
+    .card h3 a:hover { color: var(--accent); }
+    [data-theme="classic"] .card h3 { font-weight: 600; }
+    .card p { margin: 0; color: var(--sub); font-size: 13.5px; line-height: 1.7; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag {
+      font-family: var(--mono); font-size: 10.5px; color: var(--faint);
+      border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
+    }
+    .actions { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 36px;
+      border-radius: var(--r-md); padding: 7px 14px; font-size: 13px; cursor: pointer;
+      border: 1px solid var(--line-strong); color: var(--text); background: transparent;
+      transition: all .16s var(--ease); white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .btn.primary:hover { filter: brightness(.94); color: var(--accent-ink); }
+    .btn.ghost { margin-left: auto; border-color: transparent; color: var(--sub); padding: 7px 6px; }
+    .btn.ghost:hover { color: var(--accent); }
+    .btn.ghost[aria-pressed="true"] { color: var(--accent); }
+
+    /* ============ 空状态 / 添加说明 ============ */
+    .empty {
+      display: none; border: 1px dashed var(--line-strong); border-radius: var(--r-lg);
+      padding: 64px 24px; text-align: center; color: var(--sub);
+    }
+    .empty.show { display: block; }
+    .empty strong { display: block; margin-bottom: 8px; color: var(--text); font-size: 16px; }
+    .empty button {
+      margin-top: 16px; border: 1px solid var(--line-strong); background: transparent; color: var(--text);
+      border-radius: var(--r-md); padding: 8px 18px; cursor: pointer; font-size: 13px;
+    }
+    .empty button:hover { border-color: var(--accent); color: var(--accent); }
+
+    .howto {
+      margin-top: 40px; border: 1px solid var(--line); border-radius: var(--r-lg);
+      background: var(--card); padding: 14px 18px; font-size: 13px; color: var(--sub);
+    }
+    .howto summary { cursor: pointer; color: var(--text); font-size: 13.5px; font-weight: 600; }
+    .howto p { margin: 10px 0 0; line-height: 1.75; }
+    .howto code { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+    .howto pre {
+      margin: 10px 0 0; padding: 12px 14px; overflow-x: auto;
+      border: 1px solid var(--line); border-radius: var(--r-md);
+      background: color-mix(in srgb, var(--bg) 70%, transparent);
+      font-family: var(--mono); font-size: 12px; line-height: 1.65; color: var(--text);
+    }
+    .howto pre code { color: inherit; }
+
+    .site-footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 26px 24px 44px; color: var(--faint); font-family: var(--mono); font-size: 11.5px; }
+    .site-footer .inner { max-width: var(--wrap); margin: 0 auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .site-footer a:hover { color: var(--accent); }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px;
+    }
+
+    /* ============ 响应式 ============ */
+    @media (max-width: 1024px) {
+      .hero { grid-template-columns: 1fr; gap: 34px; align-items: start; }
+      .hero-side { border-left: 0; border-top: 1px solid var(--line); padding: 20px 0 0; grid-auto-flow: column; justify-content: start; gap: 34px; }
+    }
+    @media (max-width: 720px) {
+      .wrap { padding: 0 16px 64px; }
+      .nav { padding: 10px 16px; gap: 8px; }
+      .nav-links { gap: 0; overflow-x: auto; scrollbar-width: none; }
+      .nav-links a { padding: 7px 9px; font-size: 12.5px; }
+      .brand span { display: none; }
+      .hero { padding: 44px 0 26px; }
+      .lede { font-size: 14.5px; }
+      .stat-num { font-size: 24px; }
+      .notice { flex-direction: column; gap: 4px; padding: 12px 14px; }
+      .toolbar { position: static; padding: 12px 0; }
+      .chips { width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding-bottom: 2px; }
+      .chips::-webkit-scrollbar { display: none; }
+      .chip { flex: 0 0 auto; }
+      .search-wrap { width: 100%; margin-left: 0; }
+      .search { width: 100%; }
+      .grid { grid-template-columns: 1fr; gap: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav">
+      <a class="brand" href="./index.html">
+        <img src="https://avatars.githubusercontent.com/u/28507298?v=4" alt="flymaxdev 头像">
+        <span>flymaxdev</span>
+      </a>
+      <nav class="nav-links" aria-label="站点导航">
+        <a href="./index.html">首页</a>
+        <a href="./prototypes.html">原型</a>
+        <a href="./blog.html">博客</a>
+        <a href="./three.html">3D</a>
+        <a href="./wiki.html">百科</a>
+        <a href="./links.html" aria-current="page">导航</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Bookmarks · 学习导航</p>
+        <h1>值得常回来的<br>地方，都在这。</h1>
+        <p class="lede">
+          这是我自己的学习站点清单：官方文档、课程、测评和工具都收在一处，按分类筛选、随手搜一下，点开就自动记成「已访问」。以后遇到好站就往里加一条，慢慢攒到上百个。
+        </p>
+      </div>
+      <div class="hero-side">
+        <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">个站点</span></div>
+        <div class="stat"><span class="stat-num" id="statCats">0</span><span class="stat-label">个分类</span></div>
+        <div class="stat"><span class="stat-num" id="statVisited">0</span><span class="stat-label">个已访问</span></div>
+      </div>
+    </section>
+
+    <div class="notice" role="note">
+      <strong>使用说明</strong>
+      <span>链接指向第三方网站，本站不托管其内容；每条说明只是我自己的理解与推荐理由。星标与已访问只存在你自己的浏览器里，换设备不会同步。</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" id="chips" role="group" aria-label="按分类筛选"></div>
+      <button class="chip" id="pinToggle" type="button" aria-pressed="false">只看星标</button>
+      <button class="chip" id="newToggle" type="button" aria-pressed="false">只看没去过</button>
+      <button class="chip" id="randomBtn" type="button">随机一个 ↗</button>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input class="search" id="search" type="search" placeholder="搜站点名、说明、标签或域名（按 / 聚焦）" aria-label="搜索站点">
+      </div>
+      <div class="count-line">
+        <span id="count">0 个站点</span>
+        <span id="filterHint"></span>
+        <button class="clear-filter" id="clearFilter" type="button" hidden>清除筛选</button>
+      </div>
+    </div>
+
+    <section class="grid" id="grid" aria-live="polite"></section>
+
+    <noscript>
+      <div class="empty show"><strong>需要启用 JavaScript</strong><span>站点列表由页面脚本渲染，请允许 JavaScript 后刷新。</span></div>
+    </noscript>
+    <div class="empty" id="empty">
+      <strong>没有匹配的站点</strong>
+      <span>换个关键词，或者换个分类筛选。</span>
+      <br>
+      <button type="button" id="emptyReset">重置筛选</button>
+    </div>
+
+    <details class="howto">
+      <summary>怎么往里加站点</summary>
+      <p>打开本文件，找到 <code>const SITES</code>，照着已有格式在数组里加一行即可；新分类会自动出现在筛选条里，星标优先排在前面。</p>
+      <pre><code>{ name: '站点名', url: 'https://example.com/', cat: '前端', glyph: 'EX', desc: '一句话说清它能帮我学什么。', tags: ['标签一', '标签二'] }</code></pre>
+      <p><code>glyph</code> 是卡片封面上的两三个字母或一两个汉字，不写就取站点名前两个字符。星标与已访问分别存在 localStorage 的 <code>linksPinned</code> 与 <code>linksVisited</code>。</p>
+    </details>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯 · 学习导航</span>
+      <span><a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a></span>
+    </div>
+  </footer>
+
+  <script>
+    // 数据入口：每条站点含 名称（name）、地址（url）、分类（cat）、封面字（glyph，可选）、
+    // 推荐理由（desc）与标签（tags）。说明为本站原创整理，站点内容以对方网站为准。
+    const SITES = [
+      { name: 'Vibe Coding 测评 · Codex 实战', url: 'https://vibecoding.cn/exam/l1-codex-%E5%AE%9E%E6%88%98', cat: 'AI 编程', glyph: 'VC',
+        desc: 'AI 编程能力测评与学习平台：按 L1 基础 / L2 工作流 / L3 实战分级，每个主题 10 道场景题，交卷即出分数与逐题解析；L1 里就有 Codex 实战专题。',
+        tags: ['能力测评', '场景题', 'Codex'] },
+      { name: '模真真', url: 'https://mozhenzhen.com/', cat: 'AI 工具', glyph: '模真',
+        desc: '买 AI 前先查价格、真假和口碑：AI 套餐与中转站比价、模型验真与评测、免费额度与福利资讯。',
+        tags: ['比价', '验真', '模型评测'] },
+      { name: '小山学堂 · 学 AI 产品', url: 'https://xueai.miyang.cn/slides/home.html', cat: 'AI 课程', glyph: '小山',
+        desc: '从入门到精通的 AI 产品课幻灯片：478 节课 / 23 篇章，配学习路线星图与 AI 助教。',
+        tags: ['幻灯片', '系统课', 'AI 产品'] },
+
+      { name: 'MDN Web 文档', url: 'https://developer.mozilla.org/zh-CN/docs/Web', cat: '前端', glyph: 'MDN',
+        desc: '前端最常翻的参考：HTML、CSS、JavaScript 与 Web API 的规范级说明和示例。',
+        tags: ['HTML', 'CSS', 'JavaScript'] },
+      { name: 'Vue 官方文档', url: 'https://cn.vuejs.org/guide/introduction.html', cat: '前端', glyph: 'Vue',
+        desc: '从快速上手到响应式原理、组件通信与组合式 API 的官方指南，中文版同步更新。',
+        tags: ['Vue', '组合式 API'] },
+      { name: 'React 中文文档', url: 'https://zh-hans.react.dev/learn', cat: '前端', glyph: 'Re',
+        desc: '官方重写的新版教程：以 Hooks 与函数组件为主线，配大量可交互示例。',
+        tags: ['React', 'Hooks'] },
+      { name: 'TypeScript 手册', url: 'https://www.typescriptlang.org/docs/', cat: '前端', glyph: 'TS',
+        desc: '类型系统的权威说明：基础类型、泛型、收窄、模块与 tsconfig 各项配置。',
+        tags: ['类型系统', '泛型', 'tsconfig'] },
+      { name: 'Three.js 文档', url: 'https://threejs.org/docs/', cat: '前端', glyph: '3D',
+        desc: 'WebGL 三维开发的 API 手册：场景、相机、材质、几何体与动画循环逐项可查。',
+        tags: ['WebGL', '3D', '着色器'] },
+
+      { name: 'Node.js 官方文档', url: 'https://nodejs.org/docs/latest/api/', cat: '后端', glyph: 'Node',
+        desc: '服务端 JavaScript 的 API 手册：文件系统、流、HTTP、进程与事件循环。',
+        tags: ['API', '事件循环', '服务端'] },
+      { name: 'Express 中文文档', url: 'https://expressjs.com/zh-cn/starter/installing.html', cat: '后端', glyph: 'EX',
+        desc: '最轻量的 Node Web 框架入门：安装、路由、中间件与错误处理。',
+        tags: ['Web 框架', '中间件'] },
+      { name: 'NestJS 官方文档', url: 'https://docs.nestjs.com/first-steps', cat: '后端', glyph: 'Nest',
+        desc: '企业级 Node 后端框架：模块、依赖注入、守卫与拦截器，适合做结构清晰的大项目。',
+        tags: ['依赖注入', '模块化', 'TypeScript'] },
+      { name: 'Gin 快速入门', url: 'https://gin-gonic.com/zh-cn/docs/quickstart/', cat: '后端', glyph: 'Gin',
+        desc: 'Go 语言 Web 框架的官方中文快速上手：路由、分组、参数绑定与中间件。',
+        tags: ['Go', 'Web 框架'] },
+      { name: 'Go 官方教程 · Web 服务', url: 'https://go.dev/doc/tutorial/web-service-gin', cat: '后端', glyph: 'GO',
+        desc: '官方手把手教程：用 Gin 写一个带 REST 路由的 JSON 服务，串起 Go 基础语法。',
+        tags: ['Go', 'REST', '入门'] },
+      { name: 'Python 官方教程', url: 'https://docs.python.org/zh-cn/3/tutorial/', cat: '后端', glyph: 'Py',
+        desc: '官方中文入门教程：数据结构、函数、类、模块与标准库，读完就能写脚本。',
+        tags: ['Python', '入门', '标准库'] },
+      { name: 'Rust 程序设计语言', url: 'https://doc.rust-lang.org/book/', cat: '后端', glyph: 'Rs',
+        desc: '官方教材 The Book：所有权、借用、生命周期与并发，是学 Rust 的第一站。',
+        tags: ['Rust', '所有权', '官方书'] },
+
+      { name: 'Git 官方文档', url: 'https://git-scm.com/doc', cat: '工程', glyph: 'Git',
+        desc: '官方文档入口：Pro Git 书籍、命令参考手册与常用操作速查。',
+        tags: ['版本控制', 'Pro Git'] },
+      { name: 'Nginx 入门指南', url: 'https://nginx.org/en/docs/beginners_guide.html', cat: '工程', glyph: 'Ng',
+        desc: '官方入门：启动与停止、配置结构、静态文件服务，以及反向代理示例。',
+        tags: ['反向代理', '部署', '配置'] },
+      { name: 'Kubernetes 中文文档', url: 'https://kubernetes.io/zh-cn/docs/home/', cat: '工程', glyph: 'K8s',
+        desc: '官方中文文档：概念、任务与参考，按主题查阅与跟做，适合建立容器编排的整体认识。',
+        tags: ['容器编排', '云原生'] },
+      { name: 'GraphQL 官方学习路径', url: 'https://graphql.org/learn/', cat: '工程', glyph: 'GQL',
+        desc: '官方学习路径：从查询语言与 Schema 到服务端实现，配多语言教程。',
+        tags: ['API', 'Schema', '查询语言'] },
+
+      { name: 'NumPy 快速入门', url: 'https://numpy.org/doc/stable/user/quickstart.html', cat: '数据', glyph: 'Np',
+        desc: '官方快速入门：ndarray 数组、广播与基础运算，是数据与机器学习的地基。',
+        tags: ['Python', '数组', '广播'] },
+      { name: '力扣', url: 'https://leetcode.cn/', cat: '算法', glyph: 'LC',
+        desc: '在线编程练习与竞赛平台，题库覆盖算法与数据结构，适合按题单刷题、练手感。',
+        tags: ['刷题', '算法', '数据结构'] }
+    ];
+
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+    }
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    // ============ 本地状态：星标 / 已访问 ============
+    function loadSet(key) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(key) || '[]');
+        return new Set(Array.isArray(raw) ? raw.filter((v) => typeof v === 'string') : []);
+      } catch (e) { return new Set(); }
+    }
+    function saveSet(key, set) {
+      try { localStorage.setItem(key, JSON.stringify(Array.from(set))); } catch (e) {}
+    }
+
+    const state = {
+      category: '全部',
+      keyword: '',
+      onlyPinned: false,
+      onlyNew: false,
+      pinned: loadSet('linksPinned'),
+      visited: loadSet('linksVisited'),
+      rendered: false
+    };
+
+    const els = {
+      grid: document.getElementById('grid'),
+      chips: document.getElementById('chips'),
+      search: document.getElementById('search'),
+      count: document.getElementById('count'),
+      hint: document.getElementById('filterHint'),
+      clear: document.getElementById('clearFilter'),
+      empty: document.getElementById('empty'),
+      emptyReset: document.getElementById('emptyReset'),
+      pinToggle: document.getElementById('pinToggle'),
+      newToggle: document.getElementById('newToggle'),
+      randomBtn: document.getElementById('randomBtn'),
+      statTotal: document.getElementById('statTotal'),
+      statCats: document.getElementById('statCats'),
+      statVisited: document.getElementById('statVisited')
+    };
+
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+    function hostOf(url) {
+      try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; }
+    }
+    function keyOf(site) { return site.url; }
+    function glyphOf(site) {
+      if (site.glyph) return site.glyph;
+      return Array.from(site.name).slice(0, 2).join('');
+    }
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      return fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return Promise.resolve();
+    }
+
+    const CATEGORIES = ['全部'].concat(Array.from(new Set(SITES.map((s) => s.cat))));
+
+    function filtered() {
+      const kw = state.keyword.trim().toLowerCase();
+      const list = SITES.filter((site) => {
+        if (state.category !== '全部' && site.cat !== state.category) return false;
+        if (state.onlyPinned && !state.pinned.has(keyOf(site))) return false;
+        if (state.onlyNew && state.visited.has(keyOf(site))) return false;
+        if (!kw) return true;
+        const hay = [site.name, site.desc, site.cat, hostOf(site.url)].concat(site.tags || []).join(' ').toLowerCase();
+        return hay.indexOf(kw) > -1;
+      });
+      // 星标置顶，其余保持添加顺序
+      return list.slice().sort((a, b) => {
+        const pa = state.pinned.has(keyOf(a)) ? 0 : 1;
+        const pb = state.pinned.has(keyOf(b)) ? 0 : 1;
+        return pa - pb;
+      });
+    }
+
+    function renderChips() {
+      els.chips.innerHTML = CATEGORIES.map((cat) => {
+        const n = cat === '全部' ? SITES.length : SITES.filter((s) => s.cat === cat).length;
+        return `<button class="chip" type="button" data-cat="${esc(cat)}" aria-pressed="${cat === state.category}">${esc(cat)} ${n}</button>`;
+      }).join('');
+      els.pinToggle.setAttribute('aria-pressed', String(state.onlyPinned));
+      els.newToggle.setAttribute('aria-pressed', String(state.onlyNew));
+    }
+
+    function renderStats() {
+      els.statTotal.textContent = SITES.length;
+      els.statCats.textContent = CATEGORIES.length - 1;
+      els.statVisited.textContent = SITES.filter((s) => state.visited.has(keyOf(s))).length;
+    }
+
+    function render() {
+      const list = filtered();
+      const active = state.category !== '全部' || state.keyword.trim() !== '' || state.onlyPinned || state.onlyNew;
+
+      els.count.textContent = `${list.length} 个站点`;
+      const hints = [];
+      if (state.category !== '全部') hints.push(`分类：${state.category}`);
+      if (state.onlyPinned) hints.push('只看星标');
+      if (state.onlyNew) hints.push('只看没去过');
+      if (state.keyword.trim()) hints.push(`关键词：${state.keyword.trim()}`);
+      els.hint.textContent = hints.join(' · ');
+      els.clear.hidden = !active;
+      els.empty.classList.toggle('show', list.length === 0);
+      els.grid.classList.toggle('is-first', !state.rendered);
+      state.rendered = true;
+
+      els.grid.innerHTML = list.map((site, i) => {
+        const key = keyOf(site);
+        const pinned = state.pinned.has(key);
+        const visited = state.visited.has(key);
+        const index = String(SITES.indexOf(site) + 1).padStart(2, '0');
+        return `
+          <article class="card${pinned ? ' is-pinned' : ''}" data-key="${esc(key)}">
+            <div class="cover">
+              <span class="cover-index">${index}</span>
+              <span class="status${visited ? ' is-done' : ''}">${visited ? '已访问' : '未访问'}</span>
+              <span class="glyph">${esc(glyphOf(site))}</span>
+            </div>
+            <div class="card-body">
+              <div class="kicker"><span class="cat">${esc(site.cat)}</span><i class="dot"></i><span class="host">${esc(hostOf(site.url))}</span></div>
+              <h3><a href="${esc(site.url)}" target="_blank" rel="noopener noreferrer" data-open="${esc(key)}">${esc(site.name)}</a></h3>
+              <p>${esc(site.desc)}</p>
+              <div class="tags">${(site.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+              <div class="actions">
+                <a class="btn primary" href="${esc(site.url)}" target="_blank" rel="noopener noreferrer" data-open="${esc(key)}">打开 ↗</a>
+                <button class="btn" type="button" data-copy="${esc(key)}">复制链接</button>
+                <button class="btn ghost" type="button" data-pin="${esc(key)}" aria-pressed="${pinned}" aria-label="${pinned ? '取消星标' : '加星标'}">${pinned ? '★ 已星标' : '☆ 星标'}</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+
+      renderStats();
+      renderChips();
+    }
+
+    function markVisited(key) {
+      if (state.visited.has(key)) return;
+      state.visited.add(key);
+      saveSet('linksVisited', state.visited);
+    }
+    function togglePin(key) {
+      if (state.pinned.has(key)) state.pinned.delete(key); else state.pinned.add(key);
+      saveSet('linksPinned', state.pinned);
+      render();
+    }
+    function resetFilters() {
+      state.category = '全部';
+      state.keyword = '';
+      state.onlyPinned = false;
+      state.onlyNew = false;
+      els.search.value = '';
+      render();
+    }
+
+    // ============ 事件 ============
+    els.chips.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      state.category = btn.getAttribute('data-cat');
+      render();
+    });
+    els.pinToggle.addEventListener('click', () => { state.onlyPinned = !state.onlyPinned; render(); });
+    els.newToggle.addEventListener('click', () => { state.onlyNew = !state.onlyNew; render(); });
+    els.search.addEventListener('input', () => { state.keyword = els.search.value; render(); });
+    els.clear.addEventListener('click', resetFilters);
+    els.emptyReset.addEventListener('click', resetFilters);
+
+    els.randomBtn.addEventListener('click', () => {
+      const fresh = SITES.filter((s) => !state.visited.has(keyOf(s)));
+      const pool = fresh.length ? fresh : SITES;
+      if (!pool.length) return;
+      const site = pool[Math.floor(Math.random() * pool.length)];
+      markVisited(keyOf(site));
+      window.open(site.url, '_blank', 'noopener');
+      render();
+    });
+
+    els.grid.addEventListener('click', (e) => {
+      const open = e.target.closest('[data-open]');
+      if (open) {
+        markVisited(open.getAttribute('data-open'));
+        render();
+        return;
+      }
+      const copy = e.target.closest('[data-copy]');
+      if (copy) {
+        const url = copy.getAttribute('data-copy');
+        copyText(url).then(() => {
+          const old = copy.textContent;
+          copy.textContent = '已复制';
+          setTimeout(() => { copy.textContent = old; }, 1400);
+        });
+        return;
+      }
+      const pin = e.target.closest('[data-pin]');
+      if (pin) togglePin(pin.getAttribute('data-pin'));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        els.search.focus();
+      } else if (e.key === 'Escape' && typing && els.search.value) {
+        els.search.value = '';
+        state.keyword = '';
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
