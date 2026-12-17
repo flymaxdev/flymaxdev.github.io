@@ -311,6 +311,10 @@
     .kit-task strong { margin-right: 8px; font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: .14em; color: var(--accent); }
     .kit-links { display: grid; gap: 8px; margin-bottom: 12px; }
     .kit-prompt { white-space: pre-wrap; overflow-x: visible; }
+    .block p.en { margin-top: 8px; color: var(--faint); font-size: 13px; line-height: 1.7; }
+    .steps.en { margin-top: 12px; }
+    .steps.en li { color: var(--faint); font-size: 13px; }
+    .steps.en li::before { color: var(--faint); border-color: var(--line); }
     .drawer-foot { display: flex; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line); }
     .drawer-foot .btn { flex: 1; }
 
@@ -683,6 +687,199 @@
       '大语言模型': { s: 'A model trained on massive text that understands and generates natural language.', k: ['LLM', 'generation'] },
       'NumPy': { s: 'The core library of scientific Python, giving you fast multidimensional arrays.', k: ['array', 'vectorization'] },
       'PyTorch': { s: 'An open-source deep learning framework, widely used in research and model training.', k: ['tensor', 'training'] }
+    };
+
+    // 全文双语：中文正文的英文版。w 对应「它是什么」，h 对应「入门路径」三步。
+    // 与 EN 一样按词条名索引；改中文正文时顺手同步这里即可。
+    const EN_BODY = {
+      'HTML': {
+        w: 'HTML (HyperText Markup Language) describes the content and structure of a web page: which element expresses a heading, a paragraph, a link or an image. It does not decide how the page looks; that is CSS, and behaviour is JavaScript.',
+        h: ['Start with common elements and the document skeleton: head, body, headings, paragraphs, lists, links, images.', 'Build a static page with semantic tags (header, nav, main, article, footer).', 'When you meet an element or attribute you do not know, look it up in the MDN HTML reference.']
+      },
+      'CSS': {
+        w: 'CSS (Cascading Style Sheets) describes how HTML elements are presented: a selector picks the elements, and declarations set their color, font size, box model, positioning or responsive layout. "Cascading" means several rules are merged by priority into one final style.',
+        h: ['Start with selectors, the box model and common properties; change colors and spacing on an existing page.', 'Learn Flex and Grid so you can rebuild simple page layouts on your own.', 'Use the browser developer tools to inspect and debug styles live.']
+      },
+      'JavaScript': {
+        w: 'JavaScript is the native scripting language of the web platform. In the browser it changes page content and reacts to user actions through the DOM and events, and it can also run on the server with Node.js. It uses dynamic typing and prototype inheritance, and the language is defined by the ECMAScript specification.',
+        h: ['Learn variables, functions, arrays and objects, conditions and loops first.', 'Then closures, prototypes, this, and asynchronous code (Promise and async/await).', 'Write a small interaction with plain DOM APIs before picking a framework.']
+      },
+      'TypeScript': {
+        w: 'TypeScript is a superset of JavaScript: it adds type annotations, interfaces and generics on top of the syntax, so type errors show up while you write. The compiler then erases the types and outputs code that runs in any JavaScript environment.',
+        h: ['Get comfortable with JavaScript first, then learn basic types, interface and type inference.', 'Annotate function parameters, arrays and objects, and learn to read compiler errors.', 'Turn on strict mode in a real project and gradually learn generics and utility types.']
+      },
+      'DOM': {
+        w: 'The Document Object Model (DOM) represents an HTML or XML document as a tree: every element, text node and attribute is a node. Scripts query, change or listen to that tree through the DOM API, and that is how a page changes at runtime.',
+        h: ['Understand how document, nodes and elements relate to each other.', 'Practise the basics: querySelector, createElement, appendChild.', 'Know what innerHTML, textContent and classList are for, and where each one is unsafe.']
+      },
+      'HTTP': {
+        w: 'HTTP is the communication base of the web: the browser sends a request (method, path, headers) and the server returns a response (status code, headers, body). HTTP/2 adds multiplexing, and HTTP/3 moves to QUIC over UDP.',
+        h: ['Learn what a single GET request consists of, plus common status codes such as 200, 301, 404 and 500.', 'Separate the meaning of GET and POST, and learn what request and response headers do.', 'Watch real requests in the Network panel of the developer tools.']
+      },
+      'Vue 3': {
+        w: 'Vue 3 is built around reactive data plus templates: when data changes, the UI updates by itself. The Composition API (setup, ref, computed) lets you reuse logic by feature, and a single-file component (.vue) keeps template, logic and style in one file.',
+        h: ['Run the official quick start and mount a minimal page with createApp.', 'Learn ref, computed and watch, plus props and emit for component communication.', 'Then add Vue Router and Pinia and build a small multi-page app.']
+      },
+      'React': {
+        w: 'React splits the UI into components that return JSX describing what the screen should look like; when state or props change, the framework recomputes and updates the DOM minimally. Hooks give function components state and side effects.',
+        h: ['Understand JSX, components and props, and write a few stateless components first.', 'Learn useState and useEffect, the two hooks you will use most.', 'Then list rendering, controlled forms and custom hooks.']
+      },
+      'Angular': {
+        w: 'Angular is a complete front-end platform: components, templates, dependency injection, routing, forms and an HTTP client are all built in. Together with TypeScript and the Angular CLI it suits large projects that need a strict structure and long-term maintenance.',
+        h: ['Create a project with the Angular CLI and learn the basic structure of components and templates.', 'Learn data binding, directives, dependency injection and services.', 'Then routing, reactive forms and the common parts of RxJS.']
+      },
+      'Next.js': {
+        w: 'Next.js adds routing, rendering strategies and back-end capability on top of React: a page can be server-rendered, statically generated or incrementally updated, and a Route Handler can serve an API, so one codebase covers front end and back end.',
+        h: ['Understand file-based routing in the App Router and the layout and page conventions.', 'Separate server components from client components and know when to add "use client".', 'Then data fetching, caching and built-in optimizations for images and fonts.']
+      },
+      'Tailwind CSS': {
+        w: 'Tailwind CSS provides atomic classes generated from design tokens (spacing, font size, color, layout). You compose class names in HTML to finish the styling; the build ships only the classes you used, so the output stays small and the design stays consistent.',
+        h: ['Learn the naming pattern of common classes: p-4, text-lg, bg-slate-900.', 'Rebuild common layouts with flex, grid and responsive prefixes (md:, lg:).', 'Then configure theme tokens and custom classes and reuse them across components.']
+      },
+      'Three.js': {
+        w: 'Three.js wraps low-level WebGL drawing into objects such as scene, camera, geometry, material and light, so you can build 3D scenes, load models and add animation and interaction in the browser without writing shaders directly.',
+        h: ['Get the scene, camera and renderer trio running and draw a cube.', 'Learn geometry, materials, lights and the animation loop (requestAnimationFrame).', 'Then loading external models, orbit controls and performance tuning.']
+      },
+      'Python': {
+        w: 'Python is an interpreted high-level language that uses indentation for code blocks and ships a wide standard library. It is common in scripting and automation, web back ends, data processing and machine learning.',
+        h: ['Follow the official tutorial in the interactive interpreter and get used to numbers, strings and lists.', 'Learn functions, modules, exception handling and virtual environments (venv).', 'Pick one common library in your direction, such as a data analysis library or a web framework.']
+      },
+      'Node.js': {
+        w: 'Node.js is a JavaScript runtime built on the V8 engine. It handles concurrency with an event loop, which suits I/O-heavy network services, command-line tools and front-end build scripts, and it comes with the npm package manager.',
+        h: ['Understand module imports, file reading and writing, and the asynchronous model.', 'Write the simplest possible API service with the built-in http module.', 'Learn to initialise a project and manage dependencies with npm.']
+      },
+      'Java': {
+        w: 'Java reaches "write once, run anywhere" through the virtual machine (JVM). It has a mature type system, garbage collection and a huge ecosystem, and it is common in enterprise back ends, Android development and big-data components.',
+        h: ['Start with object-oriented ideas: classes, objects, interfaces and inheritance.', 'Get used to Maven or Gradle for dependencies, and learn JUnit for unit tests.', 'Pick a web framework such as Spring and build a small service.']
+      },
+      'Go': {
+        w: 'Go was designed at Google. It expresses concurrency with goroutines and channels, its standard library includes an HTTP server and testing tools, and it compiles to a single executable. It is widely used for cloud-native infrastructure and network services.',
+        h: ['Start with the official interactive tutorial: syntax, slices, maps and structs.', 'Understand how goroutines, channels and the sync package work together.', 'Write a JSON API with the standard library and test it with go test.']
+      },
+      'Rust': {
+        w: 'Rust uses ownership, borrow checking and lifetimes to rule out data races and dangling references at compile time. Its performance is close to C and C++, and it is common in command-line tools, embedded software, browser engines and high-performance services.',
+        h: ['Read the official book, The Rust Programming Language, and understand ownership and borrowing.', 'Get used to Result and Option for errors and missing values.', 'Manage projects with Cargo and finish a small command-line tool.']
+      },
+      'Express': {
+        w: 'Express provides routing, middleware and a thin wrapper over request and response: a route decides which function handles which address, and middleware covers cross-cutting concerns such as logging, body parsing and authentication. It is the most basic and most used web framework in the Node.js ecosystem.',
+        h: ['Run a minimal service and understand routes plus the basic use of req and res.', 'Learn the middleware mechanism and express.json() for parsing request bodies.', 'Then organise routes by resource and add CRUD with a database.']
+      },
+      'NestJS': {
+        w: 'NestJS sits on top of Express (or Fastify) and organises code with modules, controllers, providers and dependency injection. It ships validation, guards, interceptors and ORM integration, which suits medium to large back ends that need long-term maintenance.',
+        h: ['Create a project with nest new and understand how modules and controllers are divided.', 'Learn dependency injection, DTO validation and exception filters.', 'Then connect a database (Prisma or TypeORM) and add auth guards.']
+      },
+      'Gin': {
+        w: 'Gin uses httprouter for high-performance routing and provides middleware, grouped routes, parameter binding and JSON rendering. Its API is concise, and it is one of the most used web frameworks in the Go ecosystem.',
+        h: ['Run the official quick start and understand routes, Context and JSON responses.', 'Learn middleware, grouped routes and request parameter binding.', 'Then write full CRUD endpoints with database/sql or GORM.']
+      },
+      'REST API': {
+        w: 'REST treats an API as a set of resources: nouns for addresses (/users/42), GET, POST, PUT, PATCH and DELETE for operations, HTTP status codes for results, and usually JSON for the body. It is not a standard but a widely followed set of design conventions.',
+        h: ['Learn the semantics of HTTP methods and status codes (MDN has the full list).', 'Design CRUD endpoints for one table and pay attention to naming and versioning.', 'Then handle pagination, filtering, a unified error format and authentication.']
+      },
+      'JWT 鉴权': {
+        w: 'A JWT (JSON Web Token) joins header, payload and signature with dots into one string. The server only has to verify the signature to confirm identity, so no session has to be stored. Once issued a token stays valid until it expires, so keep the lifetime short and pair it with a refresh mechanism.',
+        h: ['Understand the three parts and how signature verification works; issue and verify tokens with jsonwebtoken.', 'Put the token in an Authorization: Bearer header and write an auth middleware.', 'Then weigh refresh tokens, revocation and cookie storage against each other.']
+      },
+      'GraphQL': {
+        w: 'In GraphQL a schema defines what data is available, and the client asks for exactly the fields it needs with a query. One endpoint can serve several related queries, which avoids over-fetching and extra round trips; resolvers on the server decide how each field is produced.',
+        h: ['Define a schema and a resolver, and get one minimal query running.', 'Learn arguments, nested queries, mutations and pagination.', 'Then handle authentication, batching (the N+1 problem) and caching.']
+      },
+      'SQL': {
+        w: 'SQL describes what data you want rather than how to fetch it step by step. It covers querying, defining, manipulating data and access control, and it is the language shared by almost every relational database.',
+        h: ['Start with SELECT, WHERE, ORDER BY and the basic aggregate functions.', 'Understand how JOIN links tables, and what primary and foreign keys do.', 'Practise creating tables, inserting, updating, and committing and rolling back transactions.']
+      },
+      'MySQL': {
+        w: 'MySQL is an open-source relational database management system. Its default storage engine is InnoDB, which supports transactions and row-level locking. It is stable, well documented and widely used for web application data.',
+        h: ['Install MySQL, connect with the command line or a client, and get used to databases, tables and basic CRUD.', 'Learn how indexes work and read execution plans with EXPLAIN.', 'Understand transaction isolation levels and the basics of backup and restore.']
+      },
+      'PostgreSQL': {
+        w: 'PostgreSQL is known for close adherence to standard SQL. It supports transactions, concurrency control, JSON, full-text search and geospatial data, and users can add their own functions, data types and indexes.',
+        h: ['Follow part one of the official tutorial: creating databases and tables and querying them.', 'Learn constraints, indexes and transactions.', 'Add extensions as needed, for example full-text search or vector storage.']
+      },
+      'SQLite': {
+        w: 'SQLite is an embedded relational database engine written in C: there is no separate server process, and the data lives in a single cross-platform file. It supports transactions, indexes and most of standard SQL, and it is widely used in mobile apps, desktop software, browsers and embedded devices.',
+        h: ['Open a database file with the sqlite3 command-line tool and practise creating tables and CRUD.', 'Learn its dynamic storage classes (INTEGER, TEXT, REAL, BLOB, NULL) and common constraints.', 'Integrate SQLite into one of your own small tools through an official driver or an ORM, and export backups with .dump.']
+      },
+      'Redis': {
+        w: 'Redis is an in-memory key-value store that supports strings, hashes, lists, sets and sorted sets. Reads and writes are fast, and it is also common for message queues, session storage and live counters.',
+        h: ['Get used to the Redis command line: SET, GET, HASH and EXPIRE.', 'Understand expiry, eviction policies, cache penetration and cache stampede.', 'Learn the persistence options (RDB, AOF) and replication or cluster deployment.']
+      },
+      'MongoDB': {
+        w: 'MongoDB stores data as JSON-like BSON documents grouped into collections. The schema is flexible, and it supports indexes, aggregation pipelines and sharding for horizontal scale, which suits content-shaped data whose fields change often.',
+        h: ['Separate the three concepts: document, collection and database.', 'Practise CRUD and the aggregation pipeline.', 'Create indexes for frequent queries and check their effect with explain.']
+      },
+      'Git': {
+        w: 'Git stores every commit as an immutable snapshot. Developers can work independently on local branches and merge back into the main line, and even with several people working together every line of change stays traceable.',
+        h: ['Learn the daily commands first: init, add, commit, status, log.', 'Understand branches and merging, and collaborate through a remote (fetch, pull, push).', 'When a conflict appears, read the conflict markers, and use rebase to tidy history when needed.']
+      },
+      'Docker': {
+        w: 'Docker uses container isolation to package an application and its dependencies into a portable image. It starts on any machine that has a container runtime, which removes the "it works on my machine" difference.',
+        h: ['Separate the two concepts: image and container.', 'Build an image with a Dockerfile, then start it with docker run and map a port.', 'Use Docker Compose to orchestrate several services such as the app and its database.']
+      },
+      'Linux': {
+        w: 'Linux is an open-source Unix-like kernel. Together with GNU tools and distributions such as Ubuntu and Debian it forms a complete operating system, and most web servers and cloud hosts run on it.',
+        h: ['Get used to common commands: file operations, permissions, pipes, grep and search.', 'Install software with a package manager and understand processes, ports and logs.', 'Configure SSH and Nginx by hand and deploy a small service to a server.']
+      },
+      'Markdown': {
+        w: 'Markdown uses compact symbols such as #, * and - for headings, lists, emphasis and code. It is easy to read and write, and it renders to HTML in READMEs, notes, blogs and documentation sites.',
+        h: ['Learn headings, bold, lists, links, images, code blocks and tables.', 'Understand where CommonMark and GFM differ, for example tables and task lists.', 'Use the live preview in your editor and write a README for your own project.']
+      },
+      'Vite': {
+        w: 'During development Vite does not bundle the source: it serves native ES modules to the browser on demand and updates instantly. For production it uses Rollup to generate optimised static assets. It supports Vue, React and Svelte, and it is the build tool recommended by the Vue team.',
+        h: ['Create a template project with npm create vite and get the dev server running.', 'Understand the config file, environment variables and how static assets are handled.', 'Learn to build and preview the output, and write a simple plugin when needed.']
+      },
+      'Nginx': {
+        w: 'Nginx handles many concurrent connections with an event-driven model. It is commonly used as a reverse proxy (forwarding external requests to a back-end service), a static file server, a load balancer and an HTTPS terminator, so the application does not have to face the public internet directly.',
+        h: ['Read the official beginner guide and understand server, location and root.', 'Put a Node or Go service behind proxy_pass and test it.', 'Then configure a domain, certificates (HTTPS), gzip and caching.']
+      },
+      'CI/CD': {
+        w: 'CI (continuous integration) means every commit automatically runs build and tests; CD (continuous delivery or deployment) means that once they pass, the result is released automatically. GitHub Actions describes triggers, runners and steps in a YAML workflow inside the repository, so no self-hosted service is needed.',
+        h: ['Add a minimal workflow that runs tests on push.', 'Speed up builds with caching and matrices, and store the output as an artifact.', 'Then configure deployment to GitHub Pages or a cloud server, with a manual approval step.']
+      },
+      'Kubernetes': {
+        w: 'Kubernetes (K8s) turns containers into declarative resources: you describe how many replicas you want and which image to use, and it schedules them onto nodes, keeps the replica count, restarts failures and exposes a stable entry point through a Service.',
+        h: ['Start a local cluster with minikube or kind and run the official basics tutorial.', 'Understand the division of labour between Pod, Deployment and Service.', 'Then learn ConfigMap, Ingress, rolling updates and autoscaling.']
+      },
+      'Serverless': {
+        w: 'Serverless (function computing) lets you deliver only the code that handles a request; the platform takes care of machines, scaling and availability, and you do not pay when nothing runs. It suits event-driven APIs, scheduled jobs and light back ends, with cold starts and execution time limits as the constraints to watch.',
+        h: ['Get the minimal request-to-response flow running with a Worker.', 'Learn environment variables, secret management, and binding a database or object storage.', 'Then evaluate cold starts, timeouts and cost, and decide which endpoints are worth moving.']
+      },
+      '数据结构': {
+        w: 'Data structures study how data is organised in a computer: arrays, linked lists, stacks, queues, hash tables, trees and graphs. The structure decides how fast lookup, insertion and traversal are.',
+        h: ['Work out which situations suit arrays, linked lists, stacks, queues and hash tables.', 'Learn to estimate time and space complexity with big-O notation.', 'Implement trees, heaps and graphs by topic on OI Wiki.']
+      },
+      '算法': {
+        w: 'An algorithm is a finite sequence of steps that turns input into output. Sorting, searching, recursion, divide and conquer, dynamic programming and greedy are common ideas; to judge one you look at correctness, time complexity and space complexity together.',
+        h: ['Start with simple sorting and binary search to understand complexity.', 'Learn recursion and divide and conquer, then move to dynamic programming and graph algorithms.', 'Implement every algorithm you learn by hand and analyse its worst case.']
+      },
+      '计算机网络': {
+        w: 'Computer networks are usually explained with a five-layer model or the four-layer TCP/IP model: from physical media, IP addressing and routing, to reliable transport in TCP, to application protocols such as HTTP. Each layer only cares about its own job.',
+        h: ['Separate what IP, ports and DNS each solve.', 'Understand the basic ideas behind the TCP three-way handshake, retransmission and congestion control.', 'Observe real traffic with the browser network panel, ping and traceroute.']
+      },
+      '操作系统': {
+        w: 'An operating system schedules the CPU, manages memory and devices, organises the file system, and gives applications abstractions such as processes, threads and system calls. Modern systems generally use virtual memory and preemptive scheduling.',
+        h: ['Understand the difference between process and thread, and between concurrency and parallelism.', 'Learn the basics of virtual memory, page tables and caches.', 'Read the chapters on processes and memory in Operating Systems: Three Easy Pieces (OSTEP).']
+      },
+      '正则表达式': {
+        w: 'Regular expressions describe text patterns with character classes, quantifiers, groups and assertions, and they are widely used for input validation, search and replace, and log extraction. Dialects differ slightly between languages; JavaScript and the PCRE family are the most common.',
+        h: ['Start with character classes, quantifiers (* + ? {n,m}) and anchors (^ $).', 'Learn groups, captures and backreferences, then use assertions for boundaries.', 'Watch out for catastrophic backtracking: test edge cases with a testing tool after writing.']
+      },
+      '机器学习': {
+        w: 'Machine learning fits patterns from training data with algorithms, for tasks such as classification, regression and clustering. Common branches are supervised, unsupervised and reinforcement learning; evaluation has to use unseen data to measure generalisation.',
+        h: ['Understand what features, labels, training sets and test sets mean.', 'Start with linear regression, logistic regression and decision trees, and understand overfitting and underfitting.', 'Run a complete train-and-evaluate flow with scikit-learn.']
+      },
+      '大语言模型': {
+        w: 'Large language models are usually built on the Transformer architecture and trained on massive corpora by predicting the next token. Once parameter count and data reach a certain scale, the model shows general abilities such as question answering, summarising, translation and code generation.',
+        h: ['Learn the basic concepts: tokens, the context window and sampling during generation.', 'Learn to state tasks clearly in prompts, and understand limits such as hallucination and knowledge cut-off.', 'Then explore extensions such as retrieval-augmented generation (RAG) and tool calling.']
+      },
+      'NumPy': {
+        w: 'The core of NumPy is the ndarray, a multidimensional array. With broadcasting and vectorised operations it hands heavy numeric work to underlying C code, and it is the base of data tools such as pandas, SciPy and scikit-learn.',
+        h: ['Learn to create arrays and inspect their shape and data type.', 'Master indexing, slicing, reshaping and the broadcasting rules.', 'Replace for loops with vectorised operations and feel the performance difference.']
+      },
+      'PyTorch': {
+        w: 'PyTorch is built around tensors and automatic differentiation. The computation graph is built at runtime, which makes debugging straightforward; torch.nn provides neural network components, and the ecosystem covers vision, speech and natural language processing.',
+        h: ['Understand creating and operating on tensors, and how autograd works.', 'Follow the official tutorial and train an image classifier.', 'Then learn DataLoader, saving models and training on a GPU.']
+      }
     };
 
     // 配套实战：每条词条一句练手任务（task），有站内成品时再挂链接（links，可省略）。
@@ -2064,8 +2261,10 @@
         if (!kw) return true;
         if (aliases.has(item.name)) return true;
         const en = EN[item.name];
+        const body = EN_BODY[item.name];
         const hay = [item.name, item.summary, item.what, item.cat, ...(item.tags || []),
-          en ? en.s : '', ...(en ? en.k : [])].join(' ').toLowerCase();
+          en ? en.s : '', ...(en ? en.k : []),
+          body ? body.w : '', ...(body ? body.h : [])].join(' ').toLowerCase();
         return hay.includes(kw);
       });
     }
@@ -2363,6 +2562,7 @@
         </div>
       ` : '';
       const kit = PRACTICE[item.name];
+      const body = EN_BODY[item.name];
       const kitLinks = (kit && kit.links) || [];
       const kitBlock = kit ? `
         <div class="block" id="blk-kit">
@@ -2396,10 +2596,10 @@
           ${kit ? '<button type="button" data-toc="blk-kit">配套实战</button>' : ''}
           <button type="button" data-toc="blk-src">官方出处</button>
         </nav>
-        <div class="block" id="blk-what"><h3>它是什么</h3><p>${esc(item.what)}</p></div>
+        <div class="block" id="blk-what"><h3>它是什么</h3><p>${esc(item.what)}</p>${body ? `<p class="en" lang="en">${esc(body.w)}</p>` : ''}</div>
         ${demoBlock}
         ${labBlock}
-        <div class="block" id="blk-how"><h3>入门路径</h3><ol class="steps">${(item.how || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
+        <div class="block" id="blk-how"><h3>入门路径</h3><ol class="steps">${(item.how || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>${body ? `<ol class="steps en" lang="en">${body.h.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}</div>
         <div class="block" id="blk-tags"><h3>关键词</h3><div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${EN[item.name] ? EN[item.name].k.map((t) => `<span class="tag" lang="en">${esc(t)}</span>`).join('') : ''}</div></div>
         ${kitBlock}
         <div class="block" id="blk-src">
