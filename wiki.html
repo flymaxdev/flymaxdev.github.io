@@ -158,6 +158,13 @@
     }
     .chip:hover { color: var(--text); border-color: var(--line-strong); }
     .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+    .seg button {
+      border: 0; background: transparent; color: var(--sub); padding: 6px 13px; font-size: 13px; cursor: pointer;
+      transition: all .16s var(--ease);
+    }
+    .seg button:hover { color: var(--text); }
+    .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
     .search-wrap { position: relative; margin-left: auto; display: flex; align-items: center; }
     .search-wrap svg { position: absolute; left: 12px; width: 15px; height: 15px; stroke: var(--faint); pointer-events: none; }
     .search {
@@ -539,6 +546,10 @@
     <div class="toolbar">
       <div class="chips" id="chips" role="group" aria-label="按主题筛选"></div>
       <button class="chip route-btn" id="routeToggle" type="button" aria-pressed="false">新手路线</button>
+      <div class="seg" id="langSeg" role="group" aria-label="词条语言">
+        <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+      </div>
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
@@ -657,8 +668,7 @@
     };
     function iconSvg(key) { return ICONS[key] || ''; }
 
-    // 轻量双语：标题与正文保持中文，这里只放英文一句话（s）与英文关键词（k）。
-    // 用途有两个：页面里给中文摘要配一行英文；搜索时直接输入英文词也能命中词条。
+    // 英文一句话（s）与英文关键词（k）。用途有两个：切到 English 时显示；搜索时直接输入英文词也能命中词条。
     const EN = {
       'HTML': { s: 'The structure layer of a web page: tags say what each block of content is.', k: ['markup', 'structure'] },
       'CSS': { s: 'Decides how a page looks: color, type, spacing and layout.', k: ['styling', 'layout'] },
@@ -709,7 +719,7 @@
       'PyTorch': { s: 'An open-source deep learning framework, widely used in research and model training.', k: ['tensor', 'training'] }
     };
 
-    // 全文双语：中文正文的英文版。w 对应「它是什么」，h 对应「入门路径」三步。
+    // 中文正文的英文版。w 对应「它是什么」，h 对应「入门路径」三步；切到 English 时显示，也参与搜索。
     // 与 EN 一样按词条名索引；改中文正文时顺手同步这里即可。
     const EN_BODY = {
       'HTML': {
@@ -2357,7 +2367,7 @@
       applyTheme(order[(order.indexOf(current) + 1) % order.length]);
     });
 
-    const state = { category: '全部', keyword: '', openIndex: -1, rendered: false, view: 'grid', learned: new Set() };
+    const state = { category: '全部', keyword: '', openIndex: -1, rendered: false, view: 'grid', learned: new Set(), lang: 'zh' };
     const els = {
       grid: document.getElementById('grid'),
       chips: document.getElementById('chips'),
@@ -2382,6 +2392,12 @@
     const LEARN_KEY = 'wikiLearned';
     try { state.learned = new Set(JSON.parse(localStorage.getItem(LEARN_KEY) || '[]')); } catch (e) { state.learned = new Set(); }
     function saveLearned() { try { localStorage.setItem(LEARN_KEY, JSON.stringify([...state.learned])); } catch (e) {} }
+
+    // 语言：只切换已有英文的词条内容（摘要 / 它是什么 / 入门路径 / 关键词），界面文案保持中文。
+    const LANG_KEY = 'wikiLang';
+    try { const l = localStorage.getItem(LANG_KEY); if (l === 'en' || l === 'zh') state.lang = l; } catch (e) {}
+    function saveLang() { try { localStorage.setItem(LANG_KEY, state.lang); } catch (e) {} }
+    const isEn = () => state.lang === 'en';
 
     const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; } };
@@ -2450,6 +2466,8 @@
       els.grid.innerHTML = list.map((item) => {
         const index = ENTRIES.indexOf(item);
         const first = (item.sources || [])[0];
+        const en = EN[item.name];
+        const enMode = isEn() && Boolean(en);
         return `
           <article class="card" data-index="${index}">
             <div class="cover">
@@ -2465,9 +2483,8 @@
                 <span>${esc(item.level)}</span>
               </div>
               <h3>${esc(item.name)}</h3>
-              <p>${esc(item.summary)}</p>
-              ${EN[item.name] ? `<p class="en" lang="en">${esc(EN[item.name].s)}</p>` : ''}
-              <div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+              <p${enMode ? ' lang="en"' : ''}>${esc(enMode ? en.s : item.summary)}</p>
+              <div class="tags">${(enMode ? en.k : (item.tags || [])).map((t) => `<span class="tag"${enMode ? ' lang="en"' : ''}>${esc(t)}</span>`).join('')}</div>
               <div class="actions">
                 ${first ? `<a class="btn primary" href="${esc(first.url)}" target="_blank" rel="noopener">出处 ↗</a>` : ''}
                 <button class="btn ghost" type="button" data-open="${index}">Hello World →</button>
@@ -2720,6 +2737,9 @@
       ` : '';
       const kit = PRACTICE[item.name];
       const body = EN_BODY[item.name];
+      const en = EN[item.name];
+      const enBody = isEn() && Boolean(body);
+      const enMode = isEn() && Boolean(en);
       const fig = DIAGRAMS[item.name];
       const figBlock = fig ? `
         <figure class="diagram" id="blk-fig">
@@ -2750,7 +2770,7 @@
         </div>
       ` : '';
       els.drawerBody.innerHTML = `
-        <div class="keypoint"><strong>一句话重点</strong>${esc(item.summary)}${EN[item.name] ? `<p class="en" lang="en">${esc(EN[item.name].s)}</p>` : ''}</div>
+        <div class="keypoint"><strong>一句话重点</strong><span${enMode ? ' lang="en"' : ''}>${esc(enMode ? en.s : item.summary)}</span></div>
         <nav class="toc" aria-label="本页目录">
           <button type="button" data-toc="blk-what">它是什么</button>
           ${fig ? '<button type="button" data-toc="blk-fig">示意图</button>' : ''}
@@ -2761,12 +2781,12 @@
           ${kit ? '<button type="button" data-toc="blk-kit">配套实战</button>' : ''}
           <button type="button" data-toc="blk-src">官方出处</button>
         </nav>
-        <div class="block" id="blk-what"><h3>它是什么</h3><p>${esc(item.what)}</p>${body ? `<p class="en" lang="en">${esc(body.w)}</p>` : ''}</div>
+        <div class="block" id="blk-what"><h3>它是什么</h3><p${enBody ? ' lang="en"' : ''}>${esc(enBody ? body.w : item.what)}</p></div>
         ${figBlock}
         ${demoBlock}
         ${labBlock}
-        <div class="block" id="blk-how"><h3>入门路径</h3><ol class="steps">${(item.how || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>${body ? `<ol class="steps en" lang="en">${body.h.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}</div>
-        <div class="block" id="blk-tags"><h3>关键词</h3><div class="tags">${(item.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${EN[item.name] ? EN[item.name].k.map((t) => `<span class="tag" lang="en">${esc(t)}</span>`).join('') : ''}</div></div>
+        <div class="block" id="blk-how"><h3>入门路径</h3><ol class="steps"${enBody ? ' lang="en"' : ''}>${(enBody ? body.h : (item.how || [])).map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
+        <div class="block" id="blk-tags"><h3>关键词</h3><div class="tags">${(enMode ? en.k : (item.tags || [])).map((t) => `<span class="tag"${enMode ? ' lang="en"' : ''}>${esc(t)}</span>`).join('')}</div></div>
         ${kitBlock}
         <div class="block" id="blk-src">
           <h3>官方出处</h3>
@@ -2909,8 +2929,25 @@
     els.clear.addEventListener('click', resetFilters);
     document.getElementById('emptyReset').addEventListener('click', resetFilters);
 
+    // ---------- 语言切换 ----------
+    const langSeg = document.getElementById('langSeg');
+    function applyLang() {
+      langSeg.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+    }
+    langSeg.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-lang]');
+      if (!btn || btn.dataset.lang === state.lang) return;
+      state.lang = btn.dataset.lang;
+      saveLang();
+      applyLang();
+      render();
+      if (state.view === 'route') renderRoute();
+      if (state.openIndex >= 0) openDrawer(state.openIndex);
+    });
+
     renderStats();
     renderChips();
+    applyLang();
     render();
   </script>
 </body>

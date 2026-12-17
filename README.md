@@ -16,7 +16,7 @@
 | 前端原型 | [prototypes.html](https://flymaxdev.github.io/prototypes.html) | 8 个可运行的前端原型，详情抽屉看问题 / 做法 / 结果 |
 | 博客 | [blog.html](https://flymaxdev.github.io/blog.html) + `posts/` | 12 篇笔记：列表页按时间树 / 目录树组织，每篇有独立文章页 |
 | 3D 展廊 | [three.html](https://flymaxdev.github.io/three.html) | 5 个 Three.js 作品，预览可暂停 |
-| 百科入门 | [wiki.html](https://flymaxdev.github.io/wiki.html) | 47 条原创词条覆盖全栈（前端 / 后端 / 数据库 / 部署）+ Hello World 最小示例（7 条可在线运行）+ 12 步新手路线（进度存本地）+ 互动工坊（正则匹配器、二分查找演示）+ 大白话搜索 + 中英双语（摘要、正文、入门路径与关键词均附英文，可直接搜英文）+ 配套实战（练手任务、站内成品链接、可复制的问 AI 提示词）+ 11 张内联 SVG 示意图，每条附官方出处 |
+| 百科入门 | [wiki.html](https://flymaxdev.github.io/wiki.html) | 47 条原创词条覆盖全栈（前端 / 后端 / 数据库 / 部署）+ Hello World 最小示例（7 条可在线运行）+ 12 步新手路线（进度存本地）+ 互动工坊（正则匹配器、二分查找演示）+ 大白话搜索 + 中英双语（工具栏「中文 / English」切换，摘要、正文、入门路径与关键词都有英文版，可直接搜英文）+ 配套实战（练手任务、站内成品链接、可复制的问 AI 提示词）+ 11 张内联 SVG 示意图，每条附官方出处 |
 | 学习导航 | [links.html](https://flymaxdev.github.io/links.html) | 常回来的学习站点清单：分类筛选、搜索（名称 / 说明 / 标签 / 域名）、星标置顶、已访问记录、「随机一个」，星标与已访问存本地 |
 | Demo | [lab/](lab/) | 13 个可交互 Demo 的页面与源码，说明见 [lab/README.md](lab/README.md) |
 
@@ -95,6 +95,7 @@ git push origin master
 | 百科大白话搜索 | `wiki.html` 的 `ALIASES`（口语词 → 词条名） |
 | 百科互动工坊 | `wiki.html` 的 `LABS` + `LAB_BY_NAME` |
 | 百科英文一句话与英文关键词 | `wiki.html` 的 `EN`（键名对应词条名） |
+| 百科语言切换 | 工具栏「中文 / English」，只影响已有英文的词条内容，选择存 `localStorage.wikiLang` |
 | 百科英文正文与英文入门路径 | `wiki.html` 的 `EN_BODY`（`w` 对应「它是什么」，`h` 对应三步「入门路径」） |
 | 百科示意图 | `wiki.html` 的 `DIAGRAMS`（内联 SVG，键名对应词条名，颜色走主题变量） |
 | 百科练手任务与站内成品链接 | `wiki.html` 的 `PRACTICE`（`task` 必填，`links` 只写仓库里真实存在的页面） |
