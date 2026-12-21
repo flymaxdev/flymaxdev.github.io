@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>科普向文章怎么写：动画演示 + 答题，资料放进解读 · flymaxdev</title>
+  <meta name="description" content="科普向文章统一用「动画演示 + 答题」；资料型说明写进答题解读，配文字和可点开的来源，核对不到就不写。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/popular-science-writing-guide.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="科普向文章怎么写：动画演示 + 答题，资料放进解读">
+  <meta property="og:description" content="科普向文章统一用「动画演示 + 答题」；资料型说明写进答题解读，配文字和可点开的来源，核对不到就不写。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/popular-science-writing-guide.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "科普向文章怎么写：动画演示 + 答题，资料放进解读",
+    "description": "科普向文章统一用「动画演示 + 答题」；资料型说明写进答题解读，配文字和可点开的来源，核对不到就不写。",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "inLanguage": "zh-CN",
+    "keywords": "写作规范, 科普, AI 工作流",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/popular-science-writing-guide.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-12-21">2026-12-21</time> · AI 协作 · 约 7 分钟</p>
+    <h1>科普向文章怎么写：动画演示 + 答题，资料放进解读</h1>
+    <p class="lede">科普向文章统一用「动画演示 + 答题」；资料型说明写进答题解读，配文字和可点开的来源，核对不到就不写。</p>
+    <ul class="tags"><li>写作规范</li><li>科普</li><li>AI 工作流</li></ul>
+
+    <article>
+      <h2>适用范围</h2>
+      <p>讲原理、讲演进、讲“怎么判断”的科普向文章，统一用「动画演示 + 答题」。纯记录型（发布流水、踩坑笔记、工具用法）不强制，但只要出现事实性数字和引用，来源规则照样适用。</p>
+      <p>结构范例是 <a href="../lab/llm-evolution/">大模型与 Agent 演进时间线</a>：10 站 canvas 演示、四把尺子、12 道选择题。</p>
+
+      <h2>固定结构</h2>
+      <ol>
+        <li><strong>演示</strong>：分步动画，读者点「下一步」推进。一站一个画面、一句话结论。</li>
+        <li><strong>答题</strong>：每节 2–3 道单选，全部作答后提交，提交前不给答案。</li>
+        <li><strong>解读</strong>：正确答案、为什么、其他选项错在哪；资料型说明写在这里。</li>
+      </ol>
+
+      <h2>演示的规矩</h2>
+      <ul>
+        <li>画面上出现的数字（参数量、年份、比例）必须能追溯到来源，来源写进对应解读。</li>
+        <li>示意性的画面要标「示意」，别让读者当成实测数据。</li>
+        <li>画布只放短标签，说明文字放正文，窄屏才不会挤成一团。</li>
+      </ul>
+
+      <h2>答题的规矩</h2>
+      <ul>
+        <li>干扰项必须是真实会犯的错，不是凑数的。</li>
+        <li>先答后看：全部作答才解锁解析，避免读者直接翻答案。</li>
+      </ul>
+
+      <h2>解读怎么写：文字 + 来源</h2>
+      <p>资料型说明（背景、定义、机制）不另起长篇，补在对应题的解读里，两段就够：一段用自己的话讲清，一段给来源。每个选项再补一句「错在哪」，读者才知道自己踩的是哪个坑。</p>
+      <blockquote>
+        <p>题目：先说自己的立场，再让模型评价，为什么不可靠？</p>
+        <p>解读：迎合用户观点的回答在人类偏好数据里更容易被选中，模型学到的是“让人舒服”，而不是“说得对”。所以先别表态，再听它的评估。</p>
+        <p>来源：Anthropic《Towards understanding sycophancy in language models》（2023-10-23）：回答与用户观点一致时更容易被人类偏好；人类和偏好模型都有不小比例的时候，更喜欢写得令人信服的迎合回答，而不是正确回答。</p>
+      </blockquote>
+
+      <h2>什么算可信来源</h2>
+      <table>
+        <thead>
+          <tr><th>层级</th><th>例子</th><th>怎么用</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>一手</td><td>论文（arXiv / 会议）、官方文档与官方博客、标准与监管机构文件</td><td>直接引用，链接到原文</td></tr>
+          <tr><td>二手</td><td>综述、新闻报道、机构解读、课件</td><td>只当线索，回溯到一手再写</td></tr>
+          <tr><td>不可用</td><td>没有出处的博客与社交媒体、模型自己给出的链接或引用</td><td>不写</td></tr>
+        </tbody>
+      </table>
+
+      <h2>不可胡诌：五条硬规则</h2>
+      <ol>
+        <li>数字、日期、版本号、引用、链接逐个核对，核对方式是打开原文，不是“我记得”。</li>
+        <li>凭记忆写出的 URL 一律先打开确认；打不开就不写。</li>
+        <li>模型给出的引用当“待核实”，核对不到就整条删掉，不写“据某研究”。</li>
+        <li>查不到就写「未核实」或删掉结论，不靠语气把不确定说成确定。</li>
+        <li>来源写到能定位的粒度：论文给 arXiv 编号，机构文件给标题和发布日期。</li>
+      </ol>
+
+      <h2>发布前自查</h2>
+      <ul>
+        <li>演示能一步步走完，窄屏不溢出。</li>
+        <li>画面上的每个数字都能在解读里找到来源。</li>
+        <li>示意内容已标「示意」。</li>
+        <li>每道题有正确答案、原因、每个选项错在哪。</li>
+        <li>提交前看不到答案，提交后能看到全部解析。</li>
+        <li>所有链接都点开过。</li>
+        <li>不确定的地方写了「未核实」或已删除。</li>
+      </ul>
+
+      <h2>本篇核对过的来源</h2>
+      <p>以下链接在 2026-12-21 逐个打开核对过（标题与页面给出的日期）。</p>
+      <ul>
+        <li>Vaswani 等，<a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>，arXiv:1706.03762，2017-06-12 提交。</li>
+        <li>Lewis 等，<a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>，arXiv:2005.11401，2020-05-22 提交。</li>
+        <li>Brown 等，<a href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners</a>，arXiv:2005.14165，2020-05-28 提交（GPT-3，1750 亿参数）。</li>
+        <li>Ouyang 等，<a href="https://arxiv.org/abs/2203.02155">Training language models to follow instructions with human feedback</a>，arXiv:2203.02155，2022-03 提交（InstructGPT 的三步流程）。</li>
+        <li>Yao 等，<a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a>，arXiv:2210.03629，2022-10-06 提交。</li>
+        <li>Greshake 等，<a href="https://arxiv.org/abs/2302.12173">Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection</a>，arXiv:2302.12173，2023-02-23 提交。</li>
+        <li>Anthropic，<a href="https://www.anthropic.com/research/towards-understanding-sycophancy-in-language-models">Towards understanding sycophancy in language models</a>，2023-10-23 发布。</li>
+        <li>OWASP，<a href="https://genai.owasp.org/llm-top-10/">Top 10 for LLM Applications 2025</a>，Version 2025，2024-11-18。</li>
+        <li>NIST，<a href="https://airc.nist.gov/technical-reports/">NIST AI 技术文档列表</a>（含 NIST AI 600-1《AI RMF: Generative AI Profile》）。</li>
+      </ul>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./frontend-frameworks-guide.html"><span>上一篇</span>前端框架的来时路：互动演示页的导览与依据</a>
+      <a class="next" href="./time-tree-blog.html"><span>下一篇</span>时间树：让博客的更新节奏一眼可见</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

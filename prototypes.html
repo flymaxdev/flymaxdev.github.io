@@ -478,6 +478,33 @@
         problem: '看板类交互最容易在拖拽边界和撤销上出问题。',
         approach: '用原生拖拽事件先跑通主流程，落点按指针与卡片中线判断，放下后先移除再插入。',
         result: '四列八张卡片；跨列与排序即时更新，Alt+方向键和点选移动作为替代，重置可撤销。'
+      },
+      {
+        title: '大模型与 Agent 演进时间线', category: '实验', glyph: 'LLM', year: '2026', status: '已上线',
+        description: '在 canvas 里点「下一步」走完 10 站，看大模型与 Agent Harness 怎么演进；再用四把尺子判断幻觉、谄媚、安全与可信度。',
+        tags: ['Canvas', 'JavaScript', 'LLM'],
+        demo: './lab/llm-evolution/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/llm-evolution',
+        problem: '大模型和 Agent 的进化史讲起来都是长文，读者看不下去，也记不住该怎么判断它靠不靠谱。',
+        approach: '把 10 站演进做成分步的 Canvas 2D 动画，点「下一步」推进；再把幻觉、谄媚、安全、可信度拆成四把尺子，每把配 3 道选择题。',
+        result: '10 站时间线 + 4 张判断卡片 + 12 道题；全部作答后提交才显示答案、每个选项错在哪和解题原因，进度存在本地。'
+      },
+      {
+        title: '六种生成：文本 / 代码 / 配音 / 图片 / 视频 / 3D', category: '实验', glyph: 'GEN', year: '2026', status: '已上线',
+        description: '点「下一步」走完 7 站，看六类生成各自把数据切成什么、按什么方式采样、能不能自动验收；再做 12 道题看解析与来源。',
+        tags: ['Canvas', 'JavaScript', '生成式模型'],
+        demo: './lab/genai-modalities/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/genai-modalities',
+        problem: '“AI 能生成小说、代码、配音、图片、视频、3D”听起来像一件事，其实实现方式差别很大，读者容易混在一起。',
+        approach: '按「输出单位 / 生成方式 / 条件 / 能不能自动验收」四条线，把六类做成分步 Canvas 演示和一张对照表；每类 2 道选择题，解析里给出处。',
+        result: '7 站演示 + 6 行对照表 + 12 道题；全部作答后提交才显示答案、每个选项错在哪、解题原因与来源链接，15 条来源逐个打开核对过。'
+      },
+      {
+        title: '前端框架的来时路', category: '实验', glyph: 'FE', year: '2026', status: '已上线',
+        description: '点「下一步」走完 8 站，看框架从手写 DOM 到组件化、工程化与代价，再到原生能力、三条替代路线与未来方向；再看三问三答与 12 道题，解析附来源。',
+        tags: ['Canvas', 'JavaScript', '前端框架'],
+        demo: './lab/frontend-frameworks/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/frontend-frameworks',
+        problem: '「要不要学前端框架」常被当成信仰之争：一边说必须学，一边说原生就够了，读者拿不到能核对的依据。',
+        approach: '把来时路、代价、原生能力、三条替代路线和未来方向做成分步 Canvas 演示，再用三问三答给出结论与论据；12 道题的解读逐题附来源。',
+        result: '8 站演示 + 三问三答 + 判断清单 + 3 行路线对照 + 12 道题；每题解读带来源链接，20 条来源逐个打开核对过。'
       }
     ];
 

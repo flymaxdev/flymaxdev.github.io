@@ -18,6 +18,9 @@
 | `dataviz/` | 数据三维可视化 | `dataviz/index.html` |
 | `shaders/` | 着色器材质试验 | `shaders/index.html` |
 | `room/` | 室内漫游场景 | `room/index.html` |
+| `llm-evolution/` | 大模型与 Agent 演进互动时间线：10 站 Canvas 动画 + 四把尺子 + 12 道选择题 | `llm-evolution/index.html` |
+| `genai-modalities/` | 六种生成互动演示：7 站 Canvas 动画 + 六类对照表 + 12 道选择题（解读附来源） | `genai-modalities/index.html` |
+| `frontend-frameworks/` | 前端框架的来时路互动演示：8 站 Canvas 动画 + 三问三答 + 判断清单 + 12 道选择题（解读附来源） | `frontend-frameworks/index.html` |
 | `assets/` | 实验页共用样式 `lab.css` | — |
 | `vendor/three/` | 本地化的 three.js r187（`three.module.js`、`three.core.js` 与 `addons/`） | — |
 

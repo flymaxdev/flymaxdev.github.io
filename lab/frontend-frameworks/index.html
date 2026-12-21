@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>前端框架的来时路：要不要学、不学用什么、往哪走 · flymaxdev</title>
+  <meta name="description" content="从 2006 年手写 DOM 到今天：框架解决的是哪几件事、代价是什么、原生平台补上了多少。8 站 Canvas 演示 + 三问三答 + 12 道选择题，解读附可点开的来源。">
+  <link rel="canonical" href="https://flymaxdev.github.io/lab/frontend-frameworks/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="前端框架的来时路：要不要学、不学用什么、往哪走 · flymaxdev">
+  <meta property="og:description" content="8 站 Canvas 演示 + 三问三答 + 判断清单 + 12 道选择题：前端框架从哪来、要不要学、不学用什么、往哪走，解读附可点开的来源。">
+  <meta property="og:url" content="https://flymaxdev.github.io/lab/frontend-frameworks/">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    /* ===== 舞台 ===== */
+    .stage { padding: 18px; }
+    .stage-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 12px; }
+    .stage-top h2 { margin: 0; }
+    .badge {
+      font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; color: var(--accent-ink);
+      background: var(--accent); border-radius: 999px; padding: 2px 10px; white-space: nowrap;
+    }
+    .step-kind { font-family: var(--mono); font-size: 12.5px; color: var(--sub); }
+    .canvas-box {
+      border: 1px solid var(--line); border-radius: var(--r-md); overflow-x: auto; overflow-y: hidden;
+      background: var(--bg-soft);
+    }
+    #stage { display: block; width: 100%; min-width: 720px; height: auto; aspect-ratio: 960 / 520; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 4px; }
+    .stepper { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+    .dot-btn {
+      width: 26px; height: 26px; padding: 0; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--line-strong); background: transparent; color: var(--faint);
+      font-family: var(--mono); font-size: 11px; transition: all .16s var(--ease);
+    }
+    .dot-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .dot-btn.is-done { color: var(--sub); }
+    .dot-btn[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .step-body { margin-top: 16px; }
+    .one { margin: 0 0 14px; font-size: 15.5px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .cols h3 {
+      margin: 0 0 6px; font-family: var(--mono); font-size: 11px; font-weight: 500;
+      letter-spacing: .12em; text-transform: uppercase; color: var(--faint);
+    }
+    .cols ul { margin: 0; padding-left: 1.15em; }
+    .cols li { margin: 4px 0; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .tag {
+      font-family: var(--mono); font-size: 11px; color: var(--sub);
+      border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px;
+    }
+
+    /* ===== 结论：三问三答 ===== */
+    .verdict { margin-top: 24px; }
+    .v-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .v-card { border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px; background: var(--bg-soft); }
+    .v-q { margin: 0 0 8px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; color: var(--faint); }
+    .v-a {
+      margin: 0 0 12px; font-size: 15px; font-weight: 600; line-height: 1.5;
+      padding-left: 10px; border-left: 2px solid var(--accent);
+    }
+    .v-pts { margin: 0 0 12px; padding-left: 1.15em; font-size: 13.5px; color: var(--sub); }
+    .v-pts li { margin: 5px 0; }
+    .v-pts b { color: var(--text); font-weight: 600; }
+    .v-srcs { margin: 0; font-size: 12.5px; color: var(--faint); }
+    .v-srcs a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .checklist { margin-top: 24px; }
+    .checklist .cols li { font-size: 13.5px; color: var(--sub); }
+
+    /* ===== 对照表 ===== */
+    .matrix { margin-top: 24px; }
+    .table-scroll { overflow-x: auto; }
+    table.matrix-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 780px; }
+    .matrix-table th, .matrix-table td {
+      text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line);
+    }
+    .matrix-table th {
+      font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--faint); white-space: nowrap;
+    }
+    .matrix-table td:first-child { font-weight: 600; white-space: nowrap; }
+    .matrix-table tr:last-child td { border-bottom: 0; }
+    .matrix-note { margin: 12px 0 0; font-size: 12.5px; color: var(--faint); }
+
+    /* ===== 选择题 ===== */
+    .quiz { margin-top: 24px; }
+    .quiz-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 16px; }
+    .quiz-bar .spacer { flex: 1 1 auto; }
+    .result {
+      border: 1px solid var(--line-strong); border-radius: var(--r-md); padding: 14px 16px;
+      margin-bottom: 16px; background: var(--hover);
+    }
+    .result .score { font-family: var(--mono); font-size: 26px; letter-spacing: -.02em; }
+    .result .dims { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .result .advice { margin: 0; font-size: 13.5px; color: var(--sub); }
+    .q { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; margin-bottom: 12px; }
+    .q.is-right { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+    .q.is-miss { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+    .q-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .q-no { font-size: 11.5px; color: var(--faint); }
+    .q-dim {
+      font-family: var(--mono); font-size: 11px; color: var(--sub);
+      border: 1px solid var(--line-strong); border-radius: 999px; padding: 1px 9px;
+    }
+    .q-stem { margin: 0 0 10px; font-size: 14.5px; }
+    .q-opts { display: grid; gap: 6px; }
+    .opt {
+      display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 10px; align-items: start;
+      width: 100%; text-align: left; cursor: pointer; padding: 9px 12px;
+      border: 1px solid var(--line); border-radius: var(--r-md); background: transparent;
+      transition: all .16s var(--ease);
+    }
+    .opt:hover { border-color: var(--line-strong); background: var(--hover); }
+    .opt-key {
+      width: 22px; height: 22px; display: grid; place-items: center; font-size: 12px;
+      color: var(--faint); border: 1px solid var(--line); border-radius: 5px;
+    }
+    .opt-text { font-size: 14px; }
+    .opt-why { grid-column: 2; margin-top: 2px; font-size: 12.5px; color: var(--sub); }
+    .opt.is-picked { border-color: var(--accent); }
+    .opt.is-picked .opt-key { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .opt.is-correct { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+    .opt.is-correct .opt-key { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .opt.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+    .opt.is-wrong .opt-key { background: var(--danger); border-color: var(--danger); color: var(--bg); }
+    .opt.is-correct .opt-why { color: var(--text); }
+    .q-exp { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-strong); font-size: 13.5px; }
+    .q-exp p { margin: 0 0 4px; }
+    .q-exp .label { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+    .q-srcs { margin: 6px 0 0; padding-left: 1.15em; font-size: 12.5px; color: var(--sub); }
+    .q-srcs a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .howto { margin: 0 0 18px; padding-left: 1.2em; color: var(--sub); font-size: 14px; }
+    .howto li { margin: 3px 0; }
+
+    /* ===== 来源 ===== */
+    .sources { margin-top: 24px; }
+    .src-list { margin: 0; padding-left: 1.2em; font-size: 13px; }
+    .src-list li { margin: 5px 0; }
+    .src-list a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .src-list .when { color: var(--faint); font-family: var(--mono); font-size: 11.5px; }
+
+    @media (max-width: 900px) {
+      .v-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .cols { grid-template-columns: 1fr; gap: 14px; }
+      .stage { padding: 14px; }
+      .stepper { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../prototypes.html">← 原型列表</a>
+      <span class="lab-title">前端框架的来时路 · 互动演示</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / Frontend Frameworks</p>
+      <h1>前端框架的来时路：要不要学？不学用什么？往哪走？</h1>
+      <p>从 2006 年手写 DOM 到今天，框架解决的是哪几件事、代价是什么、原生平台补上了多少。点「下一步」走完 8 站，再看我的三问三答与判断清单，最后做 12 道题——解析里给出处。</p>
+    </section>
+
+    <ol class="howto">
+      <li>看演示：每站一幅会动的画面，右下角圆点可以跳站，也可以按 ← → 键。</li>
+      <li>看结论：三问三答 + 判断清单 + 三条路线对照表。结论是我的判断，论据都附了链接。</li>
+      <li>做 12 道题：全部作答后提交，才会显示答案、每个选项错在哪、解题原因与来源。</li>
+    </ol>
+
+    <!-- ===== 视图：演示 ===== -->
+    <section class="panel stage" aria-labelledby="stepTitle">
+      <div class="stage-top">
+        <span class="badge" id="stepBadge">第 1 / 8 站</span>
+        <span class="step-kind" id="stepKind">来时路</span>
+        <h2 id="stepTitle">2006：手写 DOM 的年代</h2>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="stage" width="960" height="520" role="img" aria-label="第 1 站：jQuery 1.0 时代的直接 DOM 操作">你的浏览器不支持 canvas，下面的文字说明同样完整。</canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="prevBtn" type="button">← 上一步</button>
+        <button class="btn primary" id="nextBtn" type="button">下一步 →</button>
+        <button class="btn" id="replayBtn" type="button">重播本站</button>
+        <button class="btn" id="autoBtn" type="button" aria-pressed="false">自动播放</button>
+        <div class="stepper" id="stepper" role="group" aria-label="跳到某一站"></div>
+      </div>
+
+      <div class="step-body">
+        <p class="one" id="stepOne"></p>
+        <div class="cols">
+          <div>
+            <h3>要点</h3>
+            <ul id="stepHow"></ul>
+          </div>
+          <div>
+            <h3>差别与代价</h3>
+            <ul id="stepDiff"></ul>
+          </div>
+        </div>
+        <div class="tags" id="stepTags"></div>
+      </div>
+    </section>
+
+    <!-- ===== 视图：结论 ===== -->
+    <section class="panel verdict" aria-labelledby="verdictTitle">
+      <h2 id="verdictTitle">三问三答：我的结论</h2>
+      <p class="hint">结论是判断，论据是可以回原文核对的事实；数字与原话都附了链接。</p>
+      <div class="v-grid">
+        <article class="v-card">
+          <p class="v-q">要不要学前端框架？</p>
+          <p class="v-a">要学「框架解决的那几件事」，不必把某个框架当信仰。</p>
+          <ul class="v-pts">
+            <li><b>生态仍按框架对齐。</b>Stack Overflow 2025 调查（23,678 份回答，占 48.3%）里，React 44.7%、jQuery 23.4%、Next.js 20.8%、Angular 18.2%、Vue.js 17.6%、Svelte 7.2%、Astro 4.5%。协作和招聘仍然按框架对齐。</li>
+            <li><b>具体框架会折旧。</b>AngularJS 官网写着：支持已于 2022 年 1 月正式结束。</li>
+            <li><b>框架解决的是真问题。</b>AngularJS 官网说 HTML 擅长声明静态文档，声明动态视图就不够；MDN 说现在是在浏览器里跑完整应用。</li>
+            <li><b>能带走的是思想。</b>React 官方的「拆组件 → 描述视觉状态 → 让数据流动」，换哪个框架都成立。</li>
+          </ul>
+          <p class="v-srcs">依据：<a href="https://survey.stackoverflow.co/2025/technology" target="_blank" rel="noopener">Stack Overflow 2025</a>、<a href="https://angularjs.org/" target="_blank" rel="noopener">AngularJS 官网</a>、<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules" target="_blank" rel="noopener">MDN 模块指南</a>、<a href="https://react.dev/learn/thinking-in-react" target="_blank" rel="noopener">Thinking in React</a></p>
+        </article>
+
+        <article class="v-card">
+          <p class="v-q">不学框架，用什么方式？</p>
+          <p class="v-a">按交互复杂度选一条路，别硬套。</p>
+          <ul class="v-pts">
+            <li><b>① 原生 + 少量库。</b>MDN 的 Web Components（自定义元素 / Shadow DOM / HTML 模板）加原生 ES 模块；能不能用，看 Baseline。</li>
+            <li><b>② HTML 优先。</b>htmx 用属性直接拿到 AJAX、CSS 过渡、WebSocket、SSE，官网写约 16k（压缩后）、无依赖；Alpine 一共 15 个属性。</li>
+            <li><b>③ 服务端 + 岛屿。</b>Jason Miller 2020 年的定义：服务端出 HTML，动态区域留占位，客户端再水合成小组件。</li>
+            <li><b>代价。</b>复杂状态、路由、团队统一写法要自己扛。</li>
+          </ul>
+          <p class="v-srcs">依据：<a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components" target="_blank" rel="noopener">MDN Web Components</a>、<a href="https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility" target="_blank" rel="noopener">MDN Baseline</a>、<a href="https://htmx.org/" target="_blank" rel="noopener">htmx</a>、<a href="https://alpinejs.dev/" target="_blank" rel="noopener">Alpine.js</a>、<a href="https://docs.astro.build/en/concepts/islands/" target="_blank" rel="noopener">Astro 岛屿文档</a>、<a href="https://jasonformat.com/islands-architecture/" target="_blank" rel="noopener">Jason Miller 2020</a></p>
+        </article>
+
+        <article class="v-card">
+          <p class="v-q">未来趋势？</p>
+          <p class="v-a">框架不会消失，但会变薄；活往编译期和服务端挪，原生继续吃掉一部分。</p>
+          <ul class="v-pts">
+            <li><b>编译期。</b>Svelte 3 官方博客（2019-04-22）说传统声明式要付运行时代价，它在构建期把组件编译成命令式代码；React Compiler 自动处理记忆化。</li>
+            <li><b>服务端。</b>React 官方 2023-03-22 说 RSC 在服务端跑、不进 JS 包。</li>
+            <li><b>细粒度。</b>Angular 官方说 Signals 细粒度跟踪状态用在哪，让框架优化渲染更新。</li>
+            <li><b>原生。</b>View Transitions 已覆盖 SPA 与 MPA；Baseline 让「能不能用」有统一判断。</li>
+            <li><b>但总量还在涨。</b>Almanac 2024：移动端每页 JS 中位数 558 KB，比 2023 涨 14%。</li>
+          </ul>
+          <p class="v-srcs">依据：<a href="https://svelte.dev/blog/svelte-3-rethinking-reactivity" target="_blank" rel="noopener">Svelte 3</a>、<a href="https://react.dev/learn/react-compiler" target="_blank" rel="noopener">React Compiler</a>、<a href="https://react.dev/blog/2023/03/22/react-labs-what-we-have-been-working-on-march-2023" target="_blank" rel="noopener">React Labs 2023-03</a>、<a href="https://angular.dev/guide/signals" target="_blank" rel="noopener">Angular Signals</a>、<a href="https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API" target="_blank" rel="noopener">MDN View Transitions</a>、<a href="https://almanac.httparchive.org/en/2024/javascript" target="_blank" rel="noopener">Web Almanac 2024</a></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== 视图：判断清单 ===== -->
+    <section class="panel checklist" aria-labelledby="checkTitle">
+      <h2 id="checkTitle">判断清单：什么时候可以不学，什么时候该学</h2>
+      <p class="hint">这是我的口径，不是评测数据；用来快速给自己定位。</p>
+      <div class="cols">
+        <div>
+          <h3>可以不学框架</h3>
+          <ul>
+            <li>页面以内容、表单、列表为主，交互是局部的</li>
+            <li>状态不跨页面，或者跨页面也很浅</li>
+            <li>想少依赖、长期少维护，不想被工具链版本追着跑</li>
+            <li>团队小，写法可以自己统一</li>
+          </ul>
+        </div>
+        <div>
+          <h3>该学框架</h3>
+          <ul>
+            <li>客户端状态很重：编辑器、画布、复杂表单联动</li>
+            <li>路由、权限、数据缓存要在客户端统一处理</li>
+            <li>多人协作，需要统一的组件与状态约定</li>
+            <li>要招人、要长期维护：生态和招聘仍按框架对齐</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 视图：对照表 ===== -->
+    <section class="panel matrix" aria-labelledby="matrixTitle">
+      <h2 id="matrixTitle">三条替代路线对照</h2>
+      <p class="hint">「核心做法」「依据」能在来源里核对；「适合 / 不适合」是我的判断口径。</p>
+      <div class="table-scroll">
+        <table class="matrix-table" id="matrixTable">
+          <thead>
+            <tr>
+              <th>路线</th><th>核心做法</th><th>适合</th><th>不适合</th><th>依据</th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+      <p class="matrix-note">三条路线可以混用：同一个站里，内容页走服务端渲染，个别交互区域用原生组件或 HTML 优先的写法。</p>
+    </section>
+
+    <!-- ===== 视图：选择题 ===== -->
+    <section class="panel quiz" aria-labelledby="quizTitle">
+      <h2 id="quizTitle">12 道选择题</h2>
+      <p class="hint">六个部分各 2 题。全部作答后提交，才会显示答案、每个选项错在哪、解题原因与来源。</p>
+      <div class="quiz-bar">
+        <span class="mono note" id="quizProgress">已答 0 / 12</span>
+        <span class="spacer"></span>
+        <button class="btn primary" id="submitQuiz" type="button" disabled>提交并看解析</button>
+        <button class="btn" id="resetQuiz" type="button">重做一遍</button>
+      </div>
+      <div id="quizResult" hidden></div>
+      <div id="quizList"></div>
+    </section>
+
+    <!-- ===== 视图：来源 ===== -->
+    <section class="panel sources" aria-labelledby="srcTitle">
+      <h2 id="srcTitle">来源</h2>
+      <p class="hint">画面上的数字、结论区与每道题解析里的说法，都来自下面这些链接；链接在 2026-12-21 逐个打开核对过标题与页面给出的日期。画面本身是示意，不是实测数据。</p>
+      <ol class="src-list" id="srcList"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 前端框架的来时路</footer>
+
+  <noscript><p class="wrap">这个页面的演示与题目需要 JavaScript 才能运行。</p></noscript>
+
+  <script>
+    /* ===== 主题 ===== */
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      readTheme();
+      dirty = true;
+    }
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    /* ===== 数据：8 站 ===== */
+    const STEPS = [
+      {
+        kind: '来时路', rail: '2006',
+        title: '2006：手写 DOM 的年代',
+        caption: 'jQuery 1.0：把跨浏览器写 DOM 的麻烦包起来',
+        one: 'jQuery 1.0 在 2006 年 8 月 26 日发布。它解决的是「在那个年代把 DOM 写对」的麻烦：选元素、绑事件、发请求。界面还是靠你一行行去找节点、改节点。',
+        how: ['官方博客：2006-08-26 由 John Resig 发布 jQuery 1.0', '它给的是选择器、事件、AJAX 的统一写法，不是状态驱动界面'],
+        diff: ['状态散在脚本各处，改一个字段要手动找所有引用', '页面越大，「该改哪里」越靠人记'],
+        tags: ['jQuery 1.0', '2006-08-26', '直接操作 DOM']
+      },
+      {
+        kind: '来时路', rail: '2010s',
+        title: '框架要解决的问题：HTML 不擅长动态视图',
+        caption: 'AngularJS 的原话：HTML 擅长声明静态文档，声明动态视图就不够',
+        one: 'AngularJS 官网的说法是：HTML 适合声明静态文档，但用来声明动态视图就不行了。框架的出发点不是「更酷」，而是把「数据变了、界面跟着变」这件事交给机器。',
+        how: ['把模板和数据绑定起来：改数据，而不是改节点', '同一时期出现了一批 MV* 框架，思路一致：视图是数据的函数'],
+        diff: ['从「改节点」变成「改数据」', '代价：框架成了运行时的一部分，页面上多了一层它自己的规则'],
+        tags: ['AngularJS', '数据绑定', '声明式']
+      },
+      {
+        kind: '来时路', rail: '组件',
+        title: '组件化：把界面拆成能复用、能组合的块',
+        caption: 'React 官方五步：拆组件 → 描述视觉状态 → 让数据流动',
+        one: 'React 官方教程把做法写成五步，第一步就是「把界面拆成组件层级」，然后描述每个组件的不同视觉状态，最后把组件连起来让数据流动。Vue 由 Evan You 在 2014 年作为个人项目创建，官方 FAQ 说自己的 slots 设计受 Web Components 启发。',
+        how: ['组件 = 一段界面 + 自己的状态 + 对外的接口', '渲染由状态决定：状态变了，框架算出该改哪'],
+        diff: ['和「模板 + 双向绑定」相比，组件边界更清楚、更容易复用', '代价：组件之间怎么传数据、状态放哪，成了新的必答题'],
+        tags: ['Thinking in React', 'Vue 2014', '组件层级']
+      },
+      {
+        kind: '工程化', rail: '工程化',
+        title: '工程化：模块、构建、开发服务器',
+        caption: '脚本变大之后，模块和构建成了必需品',
+        one: 'MDN 的模块指南说得很直白：JavaScript 早期只是做点零散的小任务，现在是在浏览器里跑完整应用。Vite 官方的说法是：应用变大之后，旧工具启动慢、热更新慢、构建久，于是它从「浏览器已经普遍支持原生 ES 模块」这个事实出发，重新设计了开发期怎么提供代码。',
+        how: ['原生 ES 模块：浏览器自己就能按 import 加载文件', '构建工具负责开发服务器、打包、压缩；Vite 现在走全 Rust 工具链'],
+        diff: ['框架不只是运行时，还是一整套工程约定', '代价：工具链版本、插件、升级路径都变成项目要养的东西'],
+        tags: ['ES Modules', 'Vite', '构建工具']
+      },
+      {
+        kind: '代价', rail: '代价',
+        title: '代价：每页 JS 一直在涨',
+        caption: '2024 年中位数：移动 558 KB、桌面 613 KB，比 2023 涨 14%',
+        one: 'HTTP Archive 的 Web Almanac 2024 测到：2024 年每页 JS 中位数移动端 558 KB、桌面端 613 KB，比 2023 年涨 14%，而 2019 年移动端只有 359 KB。V8 团队 2019 年的结论是：处理脚本的主要成本已经变成下载和 CPU 执行时间。',
+        how: ['体积 → 下载 → 解析 → 执行，每一步都吃设备', 'V8 的建议：包要小，单个包超过约 50–100 kB 就拆开'],
+        diff: ['框架让开发更快，但页面要带的 JS 变多', '不是所有人都用最新设备：Almanac 直接说这个趋势「令人担忧」'],
+        tags: ['558 KB', '+14%', '下载与执行']
+      },
+      {
+        kind: '原生', rail: '原生',
+        title: '原生平台补上了多少',
+        caption: 'Web Components、Baseline、View Transitions',
+        one: 'MDN 说 Web Components 是三样技术的组合：自定义元素、Shadow DOM、HTML 模板（<template> 与 <slot>），用来做可复用、样式和命名不外泄的组件。判断某个原生能力能不能用，可以看 Baseline：MDN 说它是主流浏览器支持情况的汇总，「widely available」指在这些浏览器里至少 2.5 年一致支持。',
+        how: ['自定义元素：定义自己的标签和行为', 'Shadow DOM：把样式和 ID 封在组件里', 'View Transitions：SPA 状态切换和 MPA 页面跳转都能做过渡'],
+        diff: ['过去要写很多 CSS / JS 的事，现在浏览器直接提供', '但 MDN 也提醒：Baseline 只是支持情况汇总，不能替代无障碍、性能等测试'],
+        tags: ['Web Components', 'Baseline', 'View Transitions']
+      },
+      {
+        kind: '替代路线', rail: '替代',
+        title: '不学框架，可以走哪三条路',
+        caption: '原生 + 少量库 / HTML 优先 / 服务端渲染 + 岛屿',
+        one: '三条路都能做出能上线的东西：① 原生 Web Components + ES 模块，状态自己写；② HTML 优先，htmx 用属性直接拿到 AJAX、CSS 过渡、WebSocket、SSE，官网说自己约 16k（压缩后）、无依赖，Alpine 把自己叫「现代网页的 jQuery」，一共 15 个属性；③ 服务端渲染整页，只给需要交互的区域加 JS，这就是岛屿架构。',
+        how: ['htmx 的出发点：为什么只有 <a> 和 <form> 能发请求？它把这条限制去掉', '岛屿：服务端出 HTML，动态区域留占位，客户端再水合成小组件'],
+        diff: ['共同点：JS 只加在需要的地方，页面主体还是 HTML', '代价：复杂状态、复杂路由、团队协作时，自己搭的那套要自己维护'],
+        tags: ['htmx 约 16k', 'Alpine 15 属性', 'Islands']
+      },
+      {
+        kind: '未来', rail: '未来',
+        title: '未来：框架在变薄，职责往两端走',
+        caption: '编译期、服务端、细粒度响应、原生',
+        one: '四个方向都有官方说法：Svelte 3 在构建期把组件编译成直接操作 DOM 的命令式代码；React Compiler 自动处理记忆化，不再需要手写 useMemo、useCallback、React.memo；React Server Components 让一部分组件在服务端跑、不进 JS 包；Angular Signals 细粒度跟踪状态用在哪，只更新用到的地方。',
+        how: ['编译期：能提前算的，不留到运行时', '服务端：能在服务器出的，不发给浏览器', '细粒度：状态变了只更新真正用到它的界面'],
+        diff: ['趋势是「浏览器要跑的 JS 变少」，不是「框架消失」', '原生能力（Baseline、View Transitions）继续吃掉框架的活'],
+        tags: ['Svelte 3', 'React Compiler', 'RSC', 'Signals']
+      }
+    ];
+
+    /* ===== 数据：三条路线 ===== */
+    const ROUTES = [
+      ['① 原生 + 少量库', 'Web Components（自定义元素 / Shadow DOM / HTML 模板）+ 原生 ES 模块，状态自己写', '交互少、页面多、想少依赖长期维护', '复杂状态与路由、团队要统一写法', 'MDN Web Components / 模块指南 / Baseline'],
+      ['② HTML 优先', '用属性直接发请求、局部替换（htmx）；用 15 个属性写行为（Alpine）', '表单、列表、局部刷新、内容为主', '客户端状态很重的应用（编辑器、画布）', 'htmx 官网 / Alpine.js 官网'],
+      ['③ 服务端渲染 + 岛屿', '服务端出整页 HTML，动态区域留占位，客户端再水合成小组件', '内容站、电商、博客，交互集中在少数区域', '几乎整页都是交互的后台与工具', 'Astro 岛屿文档 / Jason Miller 2020']
+    ];
+
+    /* ===== 数据：维度 ===== */
+    const DIMS = {
+      origin: { name: '来时路' },
+      tooling: { name: '工程化' },
+      cost: { name: '代价' },
+      native: { name: '原生' },
+      alt: { name: '替代路线' },
+      future: { name: '未来' }
+    };
+
+    /* ===== 数据：12 道选择题 ===== */
+    const QUIZ = [
+      {
+        dim: 'origin',
+        q: 'jQuery 1.0 是什么时候发布的？它解决的是什么问题？',
+        options: [
+          '2006 年 8 月 26 日发布，解决跨浏览器写 DOM、选元素、绑事件、发请求的麻烦',
+          '2013 年发布，提出虚拟 DOM',
+          '2014 年发布，提出响应式状态',
+          '2019 年发布，提出编译期优化'
+        ],
+        answer: 0,
+        why: 'jQuery 官方博客的发布公告日期是 2006 年 8 月 26 日，作者 John Resig。它是 DOM 工具库，不是组件或声明式框架——界面还是靠你去找节点、改节点。',
+        reasons: [
+          '对。官方博客日期是 2006 年 8 月 26 日。',
+          '虚拟 DOM 是后来那一代框架的做法，不是 jQuery。',
+          '2014 年是 Vue 由 Evan You 创建的年份（官方 FAQ）。',
+          '2019 年 4 月 22 日是 Svelte 3 稳定版发布的日期（官方博客）。'
+        ],
+        srcs: [
+          { t: 'jQuery 1.0 发布公告（John Resig）', u: 'https://blog.jquery.com/2006/08/26/jquery-10/' },
+          { t: 'Vue.js FAQ：2014 年由 Evan You 创建', u: 'https://vuejs.org/about/faq.html' },
+          { t: 'Svelte 3: Rethinking reactivity（2019-04-22）', u: 'https://svelte.dev/blog/svelte-3-rethinking-reactivity' }
+        ]
+      },
+      {
+        dim: 'origin',
+        q: '按 AngularJS 官网的说法，框架要解决的问题是什么？',
+        options: [
+          'HTML 适合声明静态文档，但用来声明动态视图就不够了',
+          '浏览器不支持 JavaScript',
+          'HTML 不能写样式',
+          'CSS 不能复用'
+        ],
+        answer: 0,
+        why: '官网原话：HTML is great for declaring static documents, but it falters when we try to use it for declaring dynamic views in web-applications。框架的出发点是「数据变了，界面跟着变」。',
+        reasons: [
+          '对。这就是官网首页的说法。',
+          '浏览器早就支持 JavaScript，官网没这么说。',
+          '样式由 CSS 负责，和框架的出发点无关。',
+          'CSS 复用是样式问题，官网讲的是 HTML 在动态视图上的表达力缺口。'
+        ],
+        srcs: [{ t: 'AngularJS 官网（Why AngularJS?）', u: 'https://angularjs.org/' }]
+      },
+      {
+        dim: 'origin',
+        q: 'React 官方「Thinking in React」描述的顺序是？',
+        options: [
+          '先拆组件 → 描述各视觉状态 → 把组件连起来让数据流动',
+          '先写 CSS → 再写 HTML → 最后加事件',
+          '先建数据库 → 再写接口 → 最后渲染',
+          '先写构建配置 → 再写测试 → 最后写组件'
+        ],
+        answer: 0,
+        why: '官方教程原话：先 break it apart into pieces called components，然后 describe the different visual states for each of your components，最后 connect your components together so that the data flows through them。',
+        reasons: [
+          '对。这是官方教程开头写明的三步。',
+          '这是手写页面的顺序，不是官方教程的顺序。',
+          '数据从哪来是另一件事，教程讲的是怎么组织界面。',
+          '构建与测试是工程化步骤，教程这里讲的是界面怎么拆。'
+        ],
+        srcs: [{ t: 'Thinking in React（React 官方教程）', u: 'https://react.dev/learn/thinking-in-react' }]
+      },
+      {
+        dim: 'tooling',
+        q: 'Vite 官方「Why Vite」里，它重新设计的起点是什么？',
+        options: [
+          '浏览器已经普遍支持原生 ES 模块，于是重新想开发期怎么提供代码',
+          '为了替代 jQuery',
+          '为了提供虚拟 DOM',
+          '为了内置数据库'
+        ],
+        answer: 0,
+        why: '官方 Why Vite：应用变大后，旧工具启动慢、热更新慢、构建久；Vite 出现时浏览器刚普遍支持 ES 模块，它据此重新设计了开发期的代码供给，后来又换成全 Rust 工具链。',
+        reasons: [
+          '对。官方文档写的就是从原生 ES 模块出发。',
+          'jQuery 是 DOM 工具库，和构建工具不是一回事。',
+          '虚拟 DOM 是框架运行时的事，Vite 是构建与开发服务器。',
+          'Vite 不内置数据库。'
+        ],
+        srcs: [
+          { t: 'Why Vite（Vite 官方文档）', u: 'https://vite.dev/guide/why.html' },
+          { t: 'JavaScript modules（MDN）', u: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules' }
+        ]
+      },
+      {
+        dim: 'cost',
+        q: 'Web Almanac 2024 测到的 2024 年每页 JS 中位数（移动端）是多少？',
+        options: [
+          '558 KB',
+          '50 KB',
+          '5 MB',
+          '16 KB'
+        ],
+        answer: 0,
+        why: '2024 年移动端中位数 558 KB、桌面端 613 KB，比 2023 年涨 14%；2019 年移动端是 359 KB。Almanac 直接说这个趋势「令人担忧」，因为不是每个人都用最新设备。',
+        reasons: [
+          '对。移动端 558 KB、桌面端 613 KB。',
+          '50–100 kB 是 V8 建议的单个包上限，不是全页中位数。',
+          '差了一个数量级。',
+          '16 KB 是 htmx 压缩后的体积，不是整页 JS。'
+        ],
+        srcs: [
+          { t: 'JavaScript | 2024 | The Web Almanac（HTTP Archive）', u: 'https://almanac.httparchive.org/en/2024/javascript' },
+          { t: 'The cost of JavaScript in 2019（V8）', u: 'https://v8.dev/blog/cost-of-javascript-2019' },
+          { t: 'htmx 官网（约 16k min.gz\'d）', u: 'https://htmx.org/' }
+        ]
+      },
+      {
+        dim: 'cost',
+        q: 'V8 团队 2019 年的结论：处理脚本的主要成本是什么？',
+        options: [
+          '下载和 CPU 执行时间',
+          '解析与编译',
+          '磁盘空间',
+          '内存泄漏'
+        ],
+        answer: 0,
+        why: '官方博客原话：In 2019, the dominant costs of processing scripts are now download and CPU execution time；解析与编译已经不像以前那么慢。建议是包要小，超过约 50–100 kB 就拆开。',
+        reasons: [
+          '对。下载与 CPU 执行是 2019 年的主要成本。',
+          '官方说解析与编译已经 no longer as slow。',
+          '磁盘空间不是浏览器处理脚本的主要成本。',
+          '内存泄漏是另一类问题，官方这里讲的是处理成本。'
+        ],
+        srcs: [{ t: 'The cost of JavaScript in 2019（V8，2019-06-25）', u: 'https://v8.dev/blog/cost-of-javascript-2019' }]
+      },
+      {
+        dim: 'native',
+        q: 'MDN 说 Web Components 由哪三样技术组成？',
+        options: [
+          '自定义元素、Shadow DOM、HTML 模板（<template> 与 <slot>）',
+          '虚拟 DOM、diff、patch',
+          '路由、状态管理、构建',
+          '编译器、运行时、垃圾回收'
+        ],
+        answer: 0,
+        why: 'MDN 原话：three main technologies — Custom elements、Shadow DOM、HTML templates；用它们可以做出功能封装、命名和样式不冲突的可复用元素。',
+        reasons: [
+          '对。这三样是 MDN 列出的组合。',
+          '虚拟 DOM 与 diff 是框架运行时的做法，不是浏览器原生能力。',
+          '路由、状态、构建是框架或工具层的事。',
+          '编译器、运行时、GC 是引擎概念，不是 Web Components 的组成。'
+        ],
+        srcs: [{ t: 'Web Components（MDN）', u: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_components' }]
+      },
+      {
+        dim: 'native',
+        q: '关于 Baseline，MDN 的说法是？',
+        options: [
+          '它是主流浏览器支持情况的汇总；widely available 指在 Baseline 浏览器里至少 2.5 年一致支持；它不能替代无障碍、性能等测试',
+          '它保证在所有设备上都能跑',
+          '它是某个框架的兼容性列表',
+          '它只覆盖 Chrome'
+        ],
+        answer: 0,
+        why: 'MDN 写明 Baseline 覆盖 Safari、Chrome、Edge、Firefox 的桌面与移动版本，widely available 指至少 2.5 年一致支持，并且「is not a substitute for accessibility, usability, performance, security, or other testing」。',
+        reasons: [
+          '对。这三句都能在 MDN 词条里找到。',
+          'MDN 明确说它可能不覆盖旧设备、系统 WebView 和辅助技术。',
+          '它是浏览器支持情况的汇总，与具体框架无关。',
+          '它覆盖四个浏览器家族，不只 Chrome。'
+        ],
+        srcs: [{ t: 'Baseline (compatibility)（MDN 词条）', u: 'https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility' }]
+      },
+      {
+        dim: 'alt',
+        q: 'htmx 官网怎么定位自己？',
+        options: [
+          '用 HTML 属性直接拿到 AJAX、CSS 过渡、WebSocket、SSE；约 16k（压缩后）、无依赖',
+          '一个带虚拟 DOM 的完整组件框架',
+          '一个打包工具',
+          '一个 CSS 框架'
+        ],
+        answer: 0,
+        why: '官网原话：htmx gives you access to AJAX, CSS Transitions, WebSockets and Server Sent Events directly in HTML, using attributes；并写明 small (~16k min.gz\'d)、dependency-free。它的出发点是「为什么只有 <a> 和 <form> 能发请求」。',
+        reasons: [
+          '对。官网首页就是这么写的。',
+          'htmx 不做虚拟 DOM，也不接管整页渲染。',
+          '它是运行时库，不是打包工具。',
+          '它和样式无关。'
+        ],
+        srcs: [{ t: 'htmx 官网', u: 'https://htmx.org/' }]
+      },
+      {
+        dim: 'alt',
+        q: '岛屿架构的核心做法是？',
+        options: [
+          '服务端渲染整页 HTML，动态区域留占位，客户端再把这些区域水合成小组件',
+          '把整个应用打成一个巨型 JS 包',
+          '所有页面都做成单页应用',
+          '用 iframe 隔离每个组件'
+        ],
+        answer: 0,
+        why: 'Jason Miller 2020-08-11 的原文：render HTML pages on the server, and inject placeholders or slots around highly dynamic regions，这些区域再在客户端被 hydrated 成小的自包含部件。Astro 文档也说这避免了「整块 JS 载荷」。',
+        reasons: [
+          '对。这就是 islands 的定义。',
+          '恰好相反：岛屿架构要避免整块 JS 载荷。',
+          '它不要求整站做成 SPA，主体仍然是服务端出的 HTML。',
+          '原文说的是用 HTML 组合各个部件，不是 iframe。'
+        ],
+        srcs: [
+          { t: 'Islands Architecture（Jason Miller，2020-08-11）', u: 'https://jasonformat.com/islands-architecture/' },
+          { t: 'Islands architecture（Astro 官方文档）', u: 'https://docs.astro.build/en/concepts/islands/' }
+        ]
+      },
+      {
+        dim: 'future',
+        q: 'Vue 官方 FAQ 怎么比较 Vue 和 Web Components？',
+        options: [
+          'Web Components 规范偏底层（围绕自定义元素），框架还要处理高效 DOM 渲染、响应式状态、工具链、路由、SSR',
+          'Web Components 已经完全取代框架',
+          'Vue 不支持自定义元素',
+          '框架只是给 Web Components 加样式'
+        ],
+        answer: 0,
+        why: '官方 FAQ 原话：The Web Components specs are relatively low-level, as they are centered around defining custom elements. As a framework, Vue addresses additional higher-level concerns such as efficient DOM rendering, reactive state management, tooling, client-side routing, and server-side rendering。同时 Vue 完全支持消费和导出自定义元素。',
+        reasons: [
+          '对。官方把原生规范定位为偏底层，框架补高层能力。',
+          '官方没有这么说，反而说框架要处理更多高层问题。',
+          '相反：Vue 完全支持消费或导出原生自定义元素。',
+          '框架管的是渲染、状态、工具链、路由、SSR，不只是样式。'
+        ],
+        srcs: [{ t: 'Vue.js FAQ：How does Vue compare to Web Components?', u: 'https://vuejs.org/about/faq.html' }]
+      },
+      {
+        dim: 'future',
+        q: '下面哪一组是「框架在变薄」的官方说法？',
+        options: [
+          'Svelte 3 在构建期把组件编译成直接更新 DOM 的命令式代码；React Compiler 自动处理记忆化；RSC 让服务端组件不进 JS 包',
+          '所有框架都在增加运行时体积',
+          'Angular 放弃了响应式',
+          'Vite 反对原生 ES 模块'
+        ],
+        answer: 0,
+        why: '三条都能在官方页面找到：Svelte 3 博客（2019-04-22）说传统声明式要付运行时代价，它在构建期编译成命令式代码；React Compiler 文档说它自动处理 memoization，省掉手写 useMemo / useCallback / React.memo；React 2023-03-22 说 Server Components 在服务端跑、excluded from your JavaScript bundle。',
+        reasons: [
+          '对。这三条分别对应编译期、自动优化、服务端。',
+          '官方说法是运行时负担在减少，不是增加。',
+          'Angular 官方在推 Signals：细粒度跟踪状态用在哪。',
+          'Vite 正是从原生 ES 模块出发的。'
+        ],
+        srcs: [
+          { t: 'Svelte 3: Rethinking reactivity（2019-04-22）', u: 'https://svelte.dev/blog/svelte-3-rethinking-reactivity' },
+          { t: 'React Compiler（React 官方文档）', u: 'https://react.dev/learn/react-compiler' },
+          { t: 'React Labs: What We\'ve Been Working On – March 2023', u: 'https://react.dev/blog/2023/03/22/react-labs-what-we-have-been-working-on-march-2023' },
+          { t: 'Angular Signals（Angular 官方文档）', u: 'https://angular.dev/guide/signals' }
+        ]
+      }
+    ];
+    QUIZ.forEach((q, i) => { q.id = 'q' + (i + 1); });
+
+    /* ===== 数据：来源 ===== */
+    const SOURCES = [
+      { t: 'jQuery 1.0 发布公告（John Resig）', u: 'https://blog.jquery.com/2006/08/26/jquery-10/', when: '2006-08-26 发布' },
+      { t: 'AngularJS 官网（Why AngularJS? · 支持已于 2022 年 1 月结束）', u: 'https://angularjs.org/', when: '官网首页' },
+      { t: 'Thinking in React（React 官方教程）', u: 'https://react.dev/learn/thinking-in-react', when: '官方文档' },
+      { t: 'Vue.js FAQ（2014 年创建 · 与 Web Components 的比较 · 体积）', u: 'https://vuejs.org/about/faq.html', when: '官方文档' },
+      { t: 'JavaScript modules（MDN）', u: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules', when: 'MDN 指南' },
+      { t: 'Why Vite（Vite 官方文档）', u: 'https://vite.dev/guide/why.html', when: '官方文档' },
+      { t: 'JavaScript | 2024 | The Web Almanac（HTTP Archive）', u: 'https://almanac.httparchive.org/en/2024/javascript', when: '2025-03-03 发布 · 2026-01-16 更新' },
+      { t: 'The cost of JavaScript in 2019（V8 团队）', u: 'https://v8.dev/blog/cost-of-javascript-2019', when: '2019-06-25 发布' },
+      { t: 'Web Components（MDN）', u: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_components', when: 'MDN 文档' },
+      { t: 'Baseline (compatibility)（MDN 词条）', u: 'https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility', when: 'MDN 词条' },
+      { t: 'View Transition API（MDN）', u: 'https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API', when: 'MDN 文档' },
+      { t: 'htmx 官网', u: 'https://htmx.org/', when: '官网首页' },
+      { t: 'Alpine.js 官网', u: 'https://alpinejs.dev/', when: '官网首页' },
+      { t: 'Islands architecture（Astro 官方文档）', u: 'https://docs.astro.build/en/concepts/islands/', when: '官方文档' },
+      { t: 'Islands Architecture（Jason Miller）', u: 'https://jasonformat.com/islands-architecture/', when: '2020-08-11' },
+      { t: 'Svelte 3: Rethinking reactivity（Rich Harris）', u: 'https://svelte.dev/blog/svelte-3-rethinking-reactivity', when: '2019-04-22' },
+      { t: 'React Compiler（React 官方文档）', u: 'https://react.dev/learn/react-compiler', when: '官方文档' },
+      { t: 'React Labs: What We\'ve Been Working On – March 2023（React 官方博客）', u: 'https://react.dev/blog/2023/03/22/react-labs-what-we-have-been-working-on-march-2023', when: '2023-03-22' },
+      { t: 'Angular Signals（Angular 官方文档）', u: 'https://angular.dev/guide/signals', when: '官方文档' },
+      { t: 'Technology | 2025 Stack Overflow Developer Survey', u: 'https://survey.stackoverflow.co/2025/technology', when: '2025 调查 · 23,678 份回答（48.3%）' }
+    ];
+
+    /* ===== 工具 ===== */
+    const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const ease = (p) => { p = clamp(p, 0, 1); return 1 - Math.pow(1 - p, 3); };
+    const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+    const A = (t, a, b) => ease(seg(t, a, b));
+    const $ = (id) => document.getElementById(id);
+
+    /* ===== 状态 ===== */
+    const STORE_KEY = 'labFrontendFrameworks';
+    const state = { step: 0, answers: {}, submitted: false };
+    (function load() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+        if (raw && typeof raw === 'object') {
+          if (Number.isInteger(raw.step)) state.step = clamp(raw.step, 0, STEPS.length - 1);
+          if (raw.answers && typeof raw.answers === 'object') state.answers = raw.answers;
+          state.submitted = !!raw.submitted && QUIZ.every((q) => Number.isInteger(state.answers[q.id]));
+        }
+      } catch (e) {}
+    })();
+    function save() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    /* ===== canvas 基础 ===== */
+    const SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+    const MONO = '"SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace';
+    const CW = 960, CH = 520, RAIL_Y = 468;
+    const cv = $('stage');
+    const ctx = cv.getContext('2d');
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let c = null, scale = 1, dirty = true, visible = true;
+    let stepStart = performance.now();
+
+    function readTheme() {
+      const cs = getComputedStyle(document.documentElement);
+      const v = (n, f) => cs.getPropertyValue(n).trim() || f;
+      c = {
+        bg: v('--bg', '#0b0d0c'), bgSoft: v('--bg-soft', '#121513'), text: v('--text', '#eae8e3'),
+        sub: v('--sub', '#9d9d95'), faint: v('--faint', '#6a6a63'), line: v('--line', 'rgba(255,255,255,.09)'),
+        lineStrong: v('--line-strong', 'rgba(255,255,255,.16)'), accent: v('--accent', '#d4ff4f'),
+        accentInk: v('--accent-ink', '#10130a'), danger: v('--danger', '#ff8a7a')
+      };
+    }
+
+    function resize() {
+      const cssW = cv.clientWidth || CW;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      scale = cssW * dpr / CW;
+      cv.width = Math.round(CW * scale);
+      cv.height = Math.round(CH * scale);
+      dirty = true;
+    }
+
+    /* 绘图小工具：所有场景共用 */
+    const g = {
+      font(size, o) { return ((o && o.weight) || 400) + ' ' + Math.round(size) + 'px ' + ((o && o.mono) ? MONO : SANS); },
+      text(str, x, y, o) {
+        o = o || {};
+        ctx.font = g.font(o.size || 13, o);
+        ctx.fillStyle = o.color || c.text;
+        ctx.textAlign = o.align || 'left';
+        ctx.textBaseline = o.base || 'middle';
+        ctx.fillText(str, x, y);
+      },
+      measure(str, o) {
+        ctx.font = g.font((o && o.size) || 13, o);
+        return ctx.measureText(str).width;
+      },
+      rr(x, y, w, h, r) {
+        r = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      },
+      box(x, y, w, h, o) {
+        o = o || {};
+        if (w <= 0 || h <= 0) return;
+        g.rr(x, y, w, h, o.r == null ? 10 : o.r);
+        if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+        if (o.stroke) {
+          ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1;
+          if (o.dash) ctx.setLineDash(o.dash);
+          ctx.stroke(); ctx.setLineDash([]);
+        }
+      },
+      chip(str, cx, cy, o) {
+        o = o || {};
+        const size = o.size || 13;
+        const w = g.measure(str, { size: size, weight: o.weight }) + (o.pad || 22);
+        const h = o.h || Math.round(size * 1.9);
+        const x = o.align === 'left' ? cx : (o.align === 'right' ? cx - w : cx - w / 2);
+        g.box(x, cy - h / 2, w, h, { r: h / 2, fill: o.fill, stroke: o.stroke, lw: o.lw });
+        g.text(str, x + w / 2, cy + 0.5, { size: size, weight: o.weight, color: o.color, align: 'center' });
+        return { x: x, w: w, h: h };
+      },
+      line(x1, y1, x2, y2, o) {
+        o = o || {};
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.strokeStyle = o.color || c.lineStrong; ctx.lineWidth = o.lw || 1;
+        if (o.dash) ctx.setLineDash(o.dash);
+        ctx.stroke(); ctx.setLineDash([]);
+      },
+      arrow(x1, y1, x2, y2, o) {
+        o = o || {};
+        g.line(x1, y1, x2, y2, o);
+        const a = Math.atan2(y2 - y1, x2 - x1), s = o.head || 7;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - s * Math.cos(a - 0.45), y2 - s * Math.sin(a - 0.45));
+        ctx.lineTo(x2 - s * Math.cos(a + 0.45), y2 - s * Math.sin(a + 0.45));
+        ctx.closePath();
+        ctx.fillStyle = o.color || c.lineStrong; ctx.fill();
+      },
+      dot(x, y, r, fill) {
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = fill; ctx.fill();
+      }
+    };
+
+    /* ===== 场景：8 站 ===== */
+    const SCENES = [
+      /* 1. 2006：手写 DOM */
+      function (t) {
+        const nodes = [
+          { x: 60, y: 112, label: 'body' },
+          { x: 110, y: 166, label: 'ul#list' },
+          { x: 160, y: 220, label: 'li.item' },
+          { x: 160, y: 268, label: 'li.item' },
+          { x: 110, y: 322, label: 'span#count' }
+        ];
+        const links = [[0, 1], [1, 2], [1, 3], [0, 4]];
+        g.text('页面结构', 60, 92, { size: 11, mono: true, color: c.faint });
+        nodes.forEach((n, i) => {
+          const p = A(t, 0.1 + i * 0.12, 0.5 + i * 0.12);
+          ctx.globalAlpha = p;
+          n.w = g.measure(n.label, { size: 12.5, mono: true }) + 24;
+          g.box(n.x, n.y - 15, n.w, 30, { r: 6, fill: c.bgSoft, stroke: c.lineStrong });
+          g.text(n.label, n.x + 12, n.y + 1, { size: 12.5, mono: true });
+          ctx.globalAlpha = 1;
+        });
+        links.forEach((l, i) => {
+          const p = A(t, 0.5 + i * 0.1, 0.9 + i * 0.1);
+          const a = nodes[l[0]], b = nodes[l[1]];
+          ctx.globalAlpha = p;
+          g.line(a.x + 12, a.y + 15, a.x + 12, b.y, { color: c.line });
+          g.line(a.x + 12, b.y, b.x, b.y, { color: c.line });
+          ctx.globalAlpha = 1;
+        });
+
+        const lines = [
+          { s: "$('#list').append('<li>…</li>')", to: 1 },
+          { s: "document.getElementById('count').innerHTML = n", to: 4 },
+          { s: "$('.item').click(function () { … })", to: 2 },
+          { s: "$('#list li').eq(0).addClass('on')", to: 2 }
+        ];
+        g.text('脚本', 430, 92, { size: 11, mono: true, color: c.faint });
+        lines.forEach((ln, i) => {
+          const p = A(t, 0.9 + i * 0.45, 1.4 + i * 0.45);
+          ctx.globalAlpha = p;
+          const y = 126 + i * 42;
+          g.box(430, y - 15, 470, 30, { r: 6, fill: c.bgSoft, stroke: c.line });
+          g.text(ln.s, 442, y + 1, { size: 12, mono: true });
+          const n = nodes[ln.to];
+          g.arrow(426, y, n.x + n.w + 6, n.y, { color: c.faint, head: 6 });
+          ctx.globalAlpha = 1;
+        });
+
+        ctx.globalAlpha = A(t, 2.8, 3.4);
+        g.chip('改一个字段 → 手动找所有引用', 430, 316, { align: 'left', size: 12, color: c.danger, stroke: c.danger });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 3.2, 3.9);
+        g.box(60, 358, 840, 60, { fill: c.bgSoft, stroke: c.line });
+        g.text('jQuery 1.0 · 2006-08-26', 78, 378, { size: 13.5, weight: 600 });
+        g.text('统一写法：选元素 / 绑事件 / 发请求 —— 不是状态驱动界面', 78, 400, { size: 12, color: c.sub });
+        ctx.globalAlpha = 1;
+      },
+
+      /* 2. HTML 不擅长动态视图 */
+      function (t) {
+        ctx.globalAlpha = A(t, 0, 0.5);
+        g.box(40, 100, 420, 190, { fill: c.bgSoft, stroke: c.line });
+        g.text('静态文档', 58, 122, { size: 13, weight: 600 });
+        g.chip('写死的内容', 442, 122, { align: 'right', size: 11, color: c.faint, stroke: c.line });
+        [340, 300, 360, 260, 320].forEach((w, i) => {
+          g.box(58, 148 + i * 24, w, 9, { r: 4, fill: c.sub });
+        });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 0.5, 1.1);
+        g.box(500, 100, 420, 190, { fill: c.bgSoft, stroke: c.lineStrong });
+        g.text('动态视图', 518, 122, { size: 13, weight: 600 });
+        g.chip('数据变了 → 界面跟着变', 902, 122, { align: 'right', size: 11, color: c.accent, stroke: c.accent });
+        ctx.globalAlpha = 1;
+
+        const n = clamp(Math.floor((t - 1.1) / 0.7), 0, 3);
+        ctx.globalAlpha = A(t, 0.9, 1.5);
+        g.text('数据', 518, 158, { size: 11, mono: true, color: c.faint });
+        g.box(518, 172, 150, 34, { r: 6, fill: c.bg, stroke: c.line });
+        g.text('待办 ' + n + ' 项', 530, 190, { size: 13, mono: true });
+        g.arrow(676, 189, 716, 189, { color: c.faint, head: 6 });
+        g.text('视图', 724, 158, { size: 11, mono: true, color: c.faint });
+        for (let i = 0; i < 3; i++) {
+          const on = i < n;
+          g.box(724, 172 + i * 26, 176, 18, { r: 4, fill: on ? c.accent : c.line, stroke: on ? c.accent : c.line });
+        }
+        g.text('框架做的事：把「改数据」和「改界面」绑在一起', 518, 268, { size: 12, color: c.sub });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 1.8, 2.5);
+        g.box(40, 320, 880, 92, { fill: c.bgSoft, stroke: c.line });
+        g.text('AngularJS 官网原话', 58, 342, { size: 11, mono: true, color: c.faint });
+        g.text('HTML is great for declaring static documents, but it falters when we try', 58, 366, { size: 12.5, mono: true });
+        g.text('to use it for declaring dynamic views in web-applications.', 58, 386, { size: 12.5, mono: true });
+        ctx.globalAlpha = 1;
+      },
+
+      /* 3. 组件化 */
+      function (t) {
+        const boxes = [
+          { x: 60, y: 110, w: 200, h: 40, label: 'App', lv: 0 },
+          { x: 60, y: 196, w: 200, h: 36, label: 'SearchBar', lv: 1 },
+          { x: 300, y: 196, w: 200, h: 36, label: 'Table', lv: 1 },
+          { x: 300, y: 266, w: 200, h: 32, label: 'Row', lv: 2 },
+          { x: 300, y: 312, w: 200, h: 32, label: 'Row', lv: 2 },
+          { x: 300, y: 358, w: 200, h: 32, label: 'Row', lv: 2 }
+        ];
+        const links = [[0, 1], [0, 2], [2, 3], [2, 4], [2, 5]];
+        g.text('组件层级', 60, 92, { size: 11, mono: true, color: c.faint });
+        boxes.forEach((b, i) => {
+          const p = A(t, 0.15 + b.lv * 0.4 + i * 0.05, 0.6 + b.lv * 0.4 + i * 0.05);
+          ctx.globalAlpha = p;
+          g.box(b.x, b.y, b.w, b.h, { r: 8, fill: c.bgSoft, stroke: b.lv === 0 ? c.accent : c.lineStrong });
+          g.text(b.label, b.x + 14, b.y + b.h / 2 + 1, { size: 13, mono: true });
+          ctx.globalAlpha = 1;
+        });
+        links.forEach((l, i) => {
+          const p = A(t, 0.7 + i * 0.08, 1.1 + i * 0.08);
+          const a = boxes[l[0]], b = boxes[l[1]];
+          ctx.globalAlpha = p;
+          if (a.x === b.x) {
+            g.line(a.x + 24, a.y + a.h, a.x + 24, b.y, { color: c.line });
+          } else {
+            g.line(a.x + a.w, a.y + a.h / 2, b.x - 20, a.y + a.h / 2, { color: c.line });
+            g.line(b.x - 20, a.y + a.h / 2, b.x - 20, b.y + b.h / 2, { color: c.line });
+            g.line(b.x - 20, b.y + b.h / 2, b.x, b.y + b.h / 2, { color: c.line });
+          }
+          ctx.globalAlpha = 1;
+        });
+
+        const n = clamp(Math.floor((t - 1.8) / 0.8), 0, 2);
+        ctx.globalAlpha = A(t, 1.6, 2.2);
+        g.text('state = ' + (n + 1), 300, 130, { size: 12, mono: true, color: c.accent });
+        ctx.globalAlpha = 1;
+        for (let i = 3; i <= 5; i++) {
+          const b = boxes[i];
+          const on = (i - 3) === n;
+          ctx.globalAlpha = A(t, 1.6, 2.2);
+          g.box(b.x, b.y, b.w, b.h, { r: 8, stroke: on ? c.accent : null, lw: 1.5 });
+          ctx.globalAlpha = 1;
+        }
+
+        const steps = ['1 拆成组件层级', '2 描述每个组件的视觉状态', '3 把组件连起来，让数据流动', '…官方共五步'];
+        g.text('React 官方：Thinking in React', 560, 92, { size: 11, mono: true, color: c.faint });
+        let y = 122;
+        steps.forEach((s, i) => {
+          const p = A(t, 1.0 + i * 0.35, 1.5 + i * 0.35);
+          ctx.globalAlpha = p;
+          const ch = g.chip(s, 560, y, { align: 'left', size: 12.5, stroke: i < 3 ? c.lineStrong : c.line, color: i < 3 ? c.text : c.faint });
+          y += ch.h + 12;
+          ctx.globalAlpha = 1;
+        });
+
+        ctx.globalAlpha = A(t, 2.6, 3.2);
+        g.box(560, 296, 360, 96, { fill: c.bgSoft, stroke: c.line });
+        g.text('Vue：2014 年由 Evan You 创建', 578, 320, { size: 13, weight: 600 });
+        g.text('官方 FAQ：slots 的设计受 Web Components 启发', 578, 344, { size: 12, color: c.sub });
+        g.text('组件 = 一段界面 + 自己的状态 + 对外的接口', 578, 368, { size: 12, color: c.sub });
+        ctx.globalAlpha = 1;
+      },
+
+      /* 4. 工程化 */
+      function (t) {
+        g.text('一堆脚本', 50, 92, { size: 11, mono: true, color: c.faint });
+        ['a.js', 'b.js', 'c.js', 'd.js', 'e.js'].forEach((f, i) => {
+          const p = A(t, 0.1 + i * 0.1, 0.5 + i * 0.1);
+          ctx.globalAlpha = p;
+          const x = 50 + (i % 2) * 18, y = 116 + i * 36;
+          g.box(x, y, 120, 28, { r: 6, fill: c.bgSoft, stroke: c.line });
+          g.text(f, x + 12, y + 15, { size: 12, mono: true });
+          ctx.globalAlpha = 1;
+        });
+        ctx.globalAlpha = A(t, 0.8, 1.3);
+        g.chip('全局变量互相踩', 50, 312, { align: 'left', size: 11.5, color: c.danger, stroke: c.danger });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 1.2, 1.8);
+        g.arrow(200, 220, 262, 220, { color: c.faint, head: 6 });
+        g.text('模块图', 290, 92, { size: 11, mono: true, color: c.faint });
+        const mods = [
+          { x: 380, y: 150, label: 'main' },
+          { x: 290, y: 230, label: 'ui' },
+          { x: 470, y: 230, label: 'data' },
+          { x: 380, y: 310, label: 'util' }
+        ];
+        [[0, 1], [0, 2], [1, 3], [2, 3]].forEach((l) => {
+          const a = mods[l[0]], b = mods[l[1]];
+          g.line(a.x, a.y, b.x, b.y, { color: c.lineStrong });
+        });
+        mods.forEach((m) => {
+          g.box(m.x - 34, m.y - 16, 68, 32, { r: 8, fill: c.bgSoft, stroke: c.lineStrong });
+          g.text(m.label, m.x, m.y + 1, { size: 12, mono: true, align: 'center' });
+        });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 2.0, 2.6);
+        g.arrow(540, 220, 602, 220, { color: c.faint, head: 6 });
+        g.text('开发与构建', 620, 92, { size: 11, mono: true, color: c.faint });
+        g.box(620, 130, 300, 76, { r: 8, fill: c.bgSoft, stroke: c.accent });
+        g.text('开发服务器', 638, 156, { size: 13, weight: 600 });
+        g.text('原生 ES 模块 · 按 import 加载', 638, 180, { size: 12, color: c.sub });
+        g.box(620, 226, 300, 76, { r: 8, fill: c.bgSoft, stroke: c.lineStrong });
+        g.text('生产构建', 638, 252, { size: 13, weight: 600 });
+        g.text('打包 · 压缩 · 拆包', 638, 276, { size: 12, color: c.sub });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 2.8, 3.4);
+        g.box(50, 350, 870, 62, { fill: c.bgSoft, stroke: c.line });
+        g.text('Vite 官方：应用变大后，旧工具启动慢、热更新慢、构建久', 68, 372, { size: 12.5 });
+        g.text('它从「浏览器已普遍支持 ES 模块」出发重做开发期，现在走全 Rust 工具链', 68, 394, { size: 12.5, color: c.sub });
+        ctx.globalAlpha = 1;
+      },
+
+      /* 5. 代价：JS 体积 */
+      function (t) {
+        const data = [[2019, 359], [2020, 411], [2021, 427], [2022, 461], [2023, 491], [2024, 558]];
+        const x0 = 70, y0 = 392, bw = 62, gap = 22, max = 620;
+        g.text('每页 JS 中位数（KB，移动端）', 60, 92, { size: 11, mono: true, color: c.faint });
+        g.line(x0 - 10, y0, x0 + data.length * (bw + gap), y0, { color: c.line });
+        data.forEach((d, i) => {
+          const p = A(t, 0.2 + i * 0.25, 0.8 + i * 0.25);
+          const h = (y0 - 130) * d[1] / max * p;
+          const x = x0 + i * (bw + gap);
+          const last = i === data.length - 1;
+          g.box(x, y0 - h, bw, h, { r: 4, fill: last ? c.accent : c.sub });
+          ctx.globalAlpha = p;
+          g.text(String(d[1]), x + bw / 2, y0 - h - 12, { size: 12, mono: true, align: 'center', color: last ? c.accent : c.text });
+          g.text(String(d[0]), x + bw / 2, y0 + 16, { size: 11, mono: true, align: 'center', color: c.faint });
+          ctx.globalAlpha = 1;
+        });
+        ctx.globalAlpha = A(t, 2.0, 2.6);
+        g.chip('2023 → 2024：+14%', x0 + 5 * (bw + gap) + bw / 2, 118, { size: 11.5, color: c.accent, stroke: c.accent });
+        g.text('数据：Web Almanac 2024（HTTP Archive）', 60, 428, { size: 11.5, color: c.faint });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 1.2, 1.8);
+        g.box(600, 120, 320, 200, { fill: c.bgSoft, stroke: c.line });
+        g.text('V8 团队 2019 的结论', 618, 144, { size: 13, weight: 600 });
+        ['主要成本：下载 + CPU 执行时间', '解析与编译已不像以前那么慢', '包要小；单包超过约 50–100 kB 就拆', 'Almanac：这个趋势「令人担忧」'].forEach((r, i) => {
+          g.dot(624, 178 + i * 32, 2.5, c.accent);
+          g.text(r, 636, 178 + i * 32, { size: 12, color: i === 0 ? c.text : c.sub });
+        });
+        ctx.globalAlpha = 1;
+      },
+
+      /* 6. 原生能力 */
+      function (t) {
+        g.text('MDN：Web Components = 三样技术的组合', 40, 92, { size: 11, mono: true, color: c.faint });
+        const cards = [
+          { x: 40, title: '自定义元素', sub: '定义自己的标签和行为', draw: function (x, y) {
+              g.box(x, y, 200, 40, { r: 6, fill: c.bg, stroke: c.lineStrong });
+              g.text('<my-card>', x + 12, y + 21, { size: 13, mono: true, color: c.accent });
+            } },
+          { x: 340, title: 'Shadow DOM', sub: '样式和 ID 封在组件里', draw: function (x, y) {
+              g.box(x, y, 200, 40, { r: 6, fill: c.bg, stroke: c.lineStrong });
+              g.box(x + 10, y + 8, 180, 24, { r: 4, stroke: c.accent, dash: [4, 3] });
+              g.text('shadow', x + 100, y + 21, { size: 11, mono: true, align: 'center', color: c.faint });
+            } },
+          { x: 640, title: 'HTML 模板', sub: '<template> 与 <slot>', draw: function (x, y) {
+              g.box(x, y, 200, 40, { r: 6, fill: c.bg, stroke: c.lineStrong });
+              g.text('<template> <slot>', x + 12, y + 21, { size: 12.5, mono: true, color: c.accent });
+            } }
+        ];
+        cards.forEach((cd, i) => {
+          const p = A(t, 0.15 + i * 0.3, 0.7 + i * 0.3);
+          ctx.globalAlpha = p;
+          g.box(cd.x, 100, 280, 150, { fill: c.bgSoft, stroke: c.line });
+          g.text(cd.title, cd.x + 18, 124, { size: 13.5, weight: 600 });
+          g.text(cd.sub, cd.x + 18, 146, { size: 11.5, color: c.sub });
+          cd.draw(cd.x + 18, 172);
+          ctx.globalAlpha = 1;
+        });
+
+        ctx.globalAlpha = A(t, 1.4, 2.0);
+        g.box(40, 276, 520, 130, { fill: c.bgSoft, stroke: c.line });
+        g.text('Baseline（MDN）', 58, 300, { size: 13, weight: 600 });
+        g.text('widely available = 在 Baseline 浏览器里至少 2.5 年一致支持', 58, 326, { size: 12, color: c.sub });
+        ['Safari', 'Chrome', 'Edge', 'Firefox'].forEach((b, i) => {
+          const x = 58 + i * 120;
+          g.dot(x + 8, 356, 7, c.accent);
+          g.text(b, x + 22, 357, { size: 11.5, mono: true, color: c.sub });
+        });
+        g.text('只是支持情况汇总，不替代无障碍 / 性能 / 安全测试', 58, 386, { size: 11.5, color: c.faint });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 2.0, 2.6);
+        g.box(600, 276, 320, 130, { fill: c.bgSoft, stroke: c.line });
+        g.text('View Transitions（MDN）', 618, 300, { size: 13, weight: 600 });
+        g.text('SPA 状态切换 + MPA 页面跳转', 618, 326, { size: 12, color: c.sub });
+        g.text('都能做过渡动画', 618, 346, { size: 12, color: c.sub });
+        g.text('过去要写很多 CSS / JS', 618, 378, { size: 11.5, color: c.faint });
+        ctx.globalAlpha = 1;
+      },
+
+      /* 7. 三条替代路线 */
+      function (t) {
+        [{ x: 40, title: '① 原生 + 少量库', sub: 'Web Components + ES 模块' },
+         { x: 340, title: '② HTML 优先', sub: 'htmx / Alpine' },
+         { x: 640, title: '③ 服务端 + 岛屿', sub: '整页 HTML，局部加 JS' }].forEach((cd, i) => {
+          const p = A(t, 0.15 + i * 0.35, 0.7 + i * 0.35);
+          ctx.globalAlpha = p;
+          g.box(cd.x, 100, 280, 220, { fill: c.bgSoft, stroke: c.line });
+          g.text(cd.title, cd.x + 18, 124, { size: 13.5, weight: 600 });
+          g.text(cd.sub, cd.x + 18, 146, { size: 11.5, color: c.sub });
+          ctx.globalAlpha = 1;
+        });
+
+        ctx.globalAlpha = A(t, 0.5, 1.1);
+        g.box(58, 176, 244, 110, { r: 8, stroke: c.accent, dash: [5, 4] });
+        g.text('shadow 边界', 68, 194, { size: 11, mono: true, color: c.faint });
+        g.box(72, 208, 216, 60, { r: 6, fill: c.bg, stroke: c.lineStrong });
+        g.text('自己的状态 + 自己的样式', 180, 238, { size: 12, align: 'center' });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 0.9, 1.5);
+        ['<button hx-get="/list"', '        hx-target="#list">', '  刷新', '</button>'].forEach((s, i) => {
+          g.text(s, 358, 186 + i * 20, { size: 11.5, mono: true, color: i < 2 ? c.accent : c.text });
+        });
+        g.arrow(470, 274, 470, 296, { color: c.faint, head: 6 });
+        g.box(358, 298, 224, 26, { r: 6, fill: c.bg, stroke: c.lineStrong });
+        g.text('服务器回一段 HTML 片段', 470, 312, { size: 11.5, align: 'center', color: c.sub });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 1.3, 1.9);
+        g.box(658, 176, 244, 110, { r: 8, fill: c.bg, stroke: c.lineStrong });
+        g.text('服务端渲染的整页 HTML', 670, 194, { size: 11.5, color: c.sub });
+        [[670, 210, 220, 26], [670, 246, 220, 26]].forEach((b, i) => {
+          const on = i === 0;
+          g.box(b[0], b[1], b[2], b[3], { r: 5, fill: on ? c.accent : null, stroke: on ? c.accent : c.lineStrong, dash: on ? null : [4, 3] });
+          g.text(on ? '岛屿：已水合（有交互）' : '占位：静态内容', b[0] + 10, b[1] + 14, { size: 11.5, color: on ? c.accentInk : c.faint });
+        });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 2.2, 2.8);
+        let x = 40;
+        ['htmx：约 16k（压缩后）· 无依赖', 'Alpine：15 个属性', '岛屿：动态区域再水合'].forEach((s) => {
+          const ch = g.chip(s, x, 352, { align: 'left', size: 12, stroke: c.lineStrong });
+          x += ch.w + 12;
+        });
+        ctx.globalAlpha = 1;
+      },
+
+      /* 8. 未来 */
+      function (t) {
+        g.text('浏览器要跑的 JS（示意）', 40, 92, { size: 11, mono: true, color: c.faint });
+        const p = A(t, 0.2, 1.2);
+        const x0 = 60, y0 = 130, x1 = 900, y1 = 190;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p);
+        ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.stroke();
+        ctx.globalAlpha = A(t, 1.0, 1.5);
+        g.text('2006', x0, y0 - 14, { size: 11, mono: true, color: c.faint });
+        g.text('现在 → 未来', x1, y1 + 18, { size: 11, mono: true, color: c.faint, align: 'right' });
+        ctx.globalAlpha = 1;
+
+        [{ x: 40, t: '编译期', s1: 'Svelte 3：构建期把组件', s2: '编译成直接更新 DOM 的代码' },
+         { x: 270, t: '服务端', s1: 'RSC：服务端组件', s2: '不进 JS 包' },
+         { x: 500, t: '细粒度', s1: 'Signals：状态用在哪', s2: '就只更新哪' },
+         { x: 730, t: '原生', s1: 'Baseline / View', s2: 'Transitions 继续吃掉活' }].forEach((cd, i) => {
+          const a = A(t, 1.2 + i * 0.3, 1.8 + i * 0.3);
+          ctx.globalAlpha = a;
+          g.box(cd.x, 232, 200, 120, { fill: c.bgSoft, stroke: i === 0 ? c.accent : c.line });
+          g.text(cd.t, cd.x + 16, 258, { size: 13.5, weight: 600 });
+          g.text(cd.s1, cd.x + 16, 290, { size: 11.5, color: c.sub });
+          g.text(cd.s2, cd.x + 16, 312, { size: 11.5, color: c.sub });
+          ctx.globalAlpha = 1;
+        });
+
+        ctx.globalAlpha = A(t, 2.6, 3.2);
+        g.chip('趋势是变薄，不是消失', 40, 382, { align: 'left', size: 12.5, color: c.accent, stroke: c.accent });
+        g.text('Almanac 2024：每页 JS 仍在涨 —— 变薄还没变成变少', 250, 383, { size: 12, color: c.sub });
+        ctx.globalAlpha = 1;
+      }
+    ];
+
+    /* ===== 渲染 ===== */
+    function railX(i) {
+      const x0 = 80, x1 = CW - 80, n = STEPS.length;
+      return x0 + (x1 - x0) * i / (n - 1);
+    }
+
+    function drawRail(t) {
+      const n = STEPS.length;
+      g.line(railX(0), RAIL_Y, railX(n - 1), RAIL_Y, { color: c.line });
+      g.line(railX(0), RAIL_Y, railX(state.step), RAIL_Y, { color: c.accent, lw: 2 });
+      for (let i = 0; i < n; i++) {
+        const x = railX(i);
+        if (i === state.step) {
+          const pulse = reduce ? 0 : Math.sin(t * 3) * 2;
+          ctx.beginPath(); ctx.arc(x, RAIL_Y, 9 + pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5; ctx.stroke();
+          g.dot(x, RAIL_Y, 5, c.accent);
+        } else if (i < state.step) {
+          g.dot(x, RAIL_Y, 4, c.accent);
+        } else {
+          g.dot(x, RAIL_Y, 4, c.bgSoft);
+          ctx.beginPath(); ctx.arc(x, RAIL_Y, 4, 0, Math.PI * 2);
+          ctx.strokeStyle = c.lineStrong; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+        g.text(STEPS[i].rail, x, RAIL_Y + 24, {
+          size: 11, mono: true, align: 'center',
+          color: i === state.step ? c.text : c.faint
+        });
+      }
+    }
+
+    function draw(t) {
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, CW, CH);
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, CW, CH);
+      ctx.globalAlpha = 1;
+
+      const s = STEPS[state.step];
+      g.text(String(state.step + 1).padStart(2, '0') + ' / ' + STEPS.length, 40, 38, { size: 12, mono: true, color: c.accent });
+      g.text(s.kind, 104, 38, { size: 12, mono: true, color: c.sub });
+      g.text(s.caption, CW - 40, 38, { size: 13, color: c.sub, align: 'right' });
+      g.chip('示意', 40, 70, { align: 'left', size: 11, color: c.faint, stroke: c.line });
+
+      SCENES[state.step](t);
+      ctx.globalAlpha = 1;
+      drawRail(t);
+    }
+
+    function loop(now) {
+      if (visible) {
+        if (reduce) { if (dirty) { draw(6.5); dirty = false; } }
+        else draw((now - stepStart) / 1000);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    /* ===== 演示交互 ===== */
+    const stepper = $('stepper');
+    function buildStepper() {
+      stepper.innerHTML = STEPS.map((s, i) =>
+        '<button class="dot-btn" type="button" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 站：' + esc(s.title) + '">' + (i + 1) + '</button>'
+      ).join('');
+    }
+
+    function renderStep() {
+      const s = STEPS[state.step], n = STEPS.length;
+      $('stepBadge').textContent = '第 ' + (state.step + 1) + ' / ' + n + ' 站';
+      $('stepKind').textContent = s.kind;
+      $('stepTitle').textContent = s.title;
+      $('stepOne').textContent = s.one;
+      $('stepHow').innerHTML = s.how.map((v) => '<li>' + esc(v) + '</li>').join('');
+      $('stepDiff').innerHTML = s.diff.map((v) => '<li>' + esc(v) + '</li>').join('');
+      $('stepTags').innerHTML = s.tags.map((v) => '<span class="tag">' + esc(v) + '</span>').join('');
+      cv.setAttribute('aria-label', '第 ' + (state.step + 1) + ' 站：' + s.title + '。' + s.caption);
+      $('prevBtn').disabled = state.step === 0;
+      $('nextBtn').disabled = state.step === n - 1;
+      stepper.querySelectorAll('.dot-btn').forEach((b, i) => {
+        b.setAttribute('aria-current', i === state.step ? 'true' : 'false');
+        b.classList.toggle('is-done', i < state.step);
+      });
+    }
+
+    function go(i) {
+      state.step = clamp(i, 0, STEPS.length - 1);
+      stepStart = performance.now();
+      dirty = true;
+      renderStep();
+      save();
+      try { history.replaceState(null, '', '#' + (state.step + 1)); } catch (e) {}
+    }
+
+    let autoTimer = null;
+    function setAuto(on) {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      const btn = $('autoBtn');
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? '停止播放' : '自动播放';
+      if (on) {
+        autoTimer = setInterval(() => {
+          if (state.step < STEPS.length - 1) go(state.step + 1);
+          else setAuto(false);
+        }, 9000);
+      }
+    }
+
+    $('prevBtn').addEventListener('click', () => { setAuto(false); go(state.step - 1); });
+    $('nextBtn').addEventListener('click', () => { setAuto(false); go(state.step + 1); });
+    $('replayBtn').addEventListener('click', () => { stepStart = performance.now(); dirty = true; });
+    $('autoBtn').addEventListener('click', () => setAuto(!autoTimer));
+    stepper.addEventListener('click', (e) => {
+      const b = e.target.closest('.dot-btn');
+      if (!b) return;
+      setAuto(false);
+      go(Number(b.dataset.i));
+    });
+
+    function hitNode(e) {
+      const r = cv.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width * CW;
+      const y = (e.clientY - r.top) / r.height * CH;
+      if (Math.abs(y - RAIL_Y) > 26) return -1;
+      let best = -1, bd = 1e9;
+      for (let i = 0; i < STEPS.length; i++) {
+        const d = Math.abs(x - railX(i));
+        if (d < bd) { bd = d; best = i; }
+      }
+      return bd < 30 ? best : -1;
+    }
+    cv.addEventListener('click', (e) => {
+      const i = hitNode(e);
+      if (i > -1) { setAuto(false); go(i); }
+      else { stepStart = performance.now(); dirty = true; }
+    });
+    cv.addEventListener('mousemove', (e) => { cv.style.cursor = hitNode(e) > -1 ? 'pointer' : 'default'; });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.closest && e.target.closest('.quiz')) return;
+      if (e.key === 'ArrowRight') { setAuto(false); go(state.step + 1); }
+      else if (e.key === 'ArrowLeft') { setAuto(false); go(state.step - 1); }
+    });
+
+    /* ===== 对照表渲染 ===== */
+    function renderMatrix() {
+      $('matrixBody').innerHTML = ROUTES.map((row) =>
+        '<tr>' + row.map((cell) => '<td>' + esc(cell) + '</td>').join('') + '</tr>'
+      ).join('');
+    }
+
+    /* ===== 选择题 ===== */
+    const quizList = $('quizList');
+    function buildQuiz() {
+      quizList.innerHTML = QUIZ.map((q, i) => {
+        const dim = DIMS[q.dim];
+        return '<article class="q" data-qid="' + q.id + '">' +
+          '<div class="q-head"><span class="q-no mono">Q' + String(i + 1).padStart(2, '0') + '</span><span class="q-dim">' + esc(dim.name) + '</span></div>' +
+          '<p class="q-stem">' + esc(q.q) + '</p>' +
+          '<div class="q-opts" role="radiogroup" aria-label="第 ' + (i + 1) + ' 题">' +
+          q.options.map((o, j) =>
+            '<button class="opt" type="button" role="radio" aria-checked="false" data-j="' + j + '">' +
+            '<span class="opt-key mono">' + 'ABCD'[j] + '</span>' +
+            '<span class="opt-text">' + esc(o) + '</span>' +
+            '<span class="opt-why" hidden></span>' +
+            '</button>'
+          ).join('') +
+          '</div>' +
+          '<div class="q-exp" hidden>' +
+          '<p class="q-verdict"></p>' +
+          '<p><span class="label">解题原因</span></p>' +
+          '<p class="q-why-text"></p>' +
+          '<p><span class="label">来源</span></p>' +
+          '<ul class="q-srcs">' + q.srcs.map((s) => '<li><a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a></li>').join('') + '</ul>' +
+          '</div>' +
+          '</article>';
+      }).join('');
+    }
+
+    function renderQuiz() {
+      const answered = QUIZ.filter((q) => Number.isInteger(state.answers[q.id])).length;
+      $('quizProgress').textContent = '已答 ' + answered + ' / ' + QUIZ.length;
+      $('submitQuiz').disabled = state.submitted || answered < QUIZ.length;
+
+      let right = 0;
+      const perDim = {};
+      Object.keys(DIMS).forEach((k) => { perDim[k] = 0; });
+
+      QUIZ.forEach((q) => {
+        const el = quizList.querySelector('[data-qid="' + q.id + '"]');
+        const picked = state.answers[q.id];
+        const ok = picked === q.answer;
+        if (state.submitted && ok) { right++; perDim[q.dim]++; }
+        el.querySelectorAll('.opt').forEach((btn, j) => {
+          const on = picked === j;
+          btn.setAttribute('aria-checked', on ? 'true' : 'false');
+          btn.classList.toggle('is-picked', on);
+          btn.classList.toggle('is-correct', state.submitted && j === q.answer);
+          btn.classList.toggle('is-wrong', state.submitted && on && j !== q.answer);
+          const why = btn.querySelector('.opt-why');
+          why.hidden = !state.submitted;
+          why.textContent = state.submitted ? q.reasons[j] : '';
+        });
+        const exp = el.querySelector('.q-exp');
+        exp.hidden = !state.submitted;
+        el.classList.toggle('is-right', state.submitted && ok);
+        el.classList.toggle('is-miss', state.submitted && !ok);
+        if (state.submitted) {
+          el.querySelector('.q-verdict').innerHTML = ok
+            ? '<b>答对了</b> · 正确答案 ' + 'ABCD'[q.answer]
+            : '<b>答错了</b> · 你选了 ' + 'ABCD'[picked] + '，正确答案 ' + 'ABCD'[q.answer];
+          el.querySelector('.q-why-text').textContent = q.why;
+        }
+      });
+
+      const box = $('quizResult');
+      box.hidden = !state.submitted;
+      if (state.submitted) {
+        const keys = Object.keys(DIMS);
+        const weak = keys.filter((k) => perDim[k] < 2);
+        const advice = weak.length
+          ? '需要回看的部分：' + weak.map((k) => DIMS[k].name).join('、') + '。回到上面的演示与结论区，把对应的原话和数字再过一遍。'
+          : '六个部分全部拿满。可以把这三问用在自己手上的项目上：交互复杂度到哪、状态跨不跨页面、团队要不要统一写法。';
+        box.innerHTML = '<div class="result">' +
+          '<div class="score">' + right + ' / ' + QUIZ.length + '</div>' +
+          '<div class="dims">' + keys.map((k) => '<span class="tag">' + esc(DIMS[k].name) + ' ' + perDim[k] + ' / 2</span>').join('') + '</div>' +
+          '<p class="advice">' + esc(advice) + '</p>' +
+          '</div>';
+      } else {
+        box.innerHTML = '';
+      }
+    }
+
+    quizList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt');
+      if (!btn || state.submitted) return;
+      const qid = btn.closest('.q').dataset.qid;
+      state.answers[qid] = Number(btn.dataset.j);
+      save();
+      renderQuiz();
+    });
+    $('submitQuiz').addEventListener('click', () => {
+      if (QUIZ.every((q) => Number.isInteger(state.answers[q.id]))) {
+        state.submitted = true;
+        save();
+        renderQuiz();
+        $('quizResult').scrollIntoView({ block: 'nearest' });
+      }
+    });
+    $('resetQuiz').addEventListener('click', () => {
+      state.answers = {};
+      state.submitted = false;
+      save();
+      renderQuiz();
+    });
+
+    /* ===== 来源渲染 ===== */
+    function renderSources() {
+      $('srcList').innerHTML = SOURCES.map((s) =>
+        '<li><a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a> <span class="when">' + esc(s.when) + '</span></li>'
+      ).join('');
+    }
+
+    /* ===== 启动 ===== */
+    (function applyHash() {
+      const m = /^#(\d{1,2})$/.exec(location.hash || '');
+      if (m) {
+        const n = Number(m[1]) - 1;
+        if (n >= 0 && n < STEPS.length) state.step = n;
+      }
+    })();
+    readTheme();
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    buildStepper();
+    renderStep();
+    renderMatrix();
+    buildQuiz();
+    renderQuiz();
+    renderSources();
+    resize();
+    window.addEventListener('resize', resize);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => { visible = es[0].isIntersecting; dirty = true; }, { threshold: 0.05 }).observe(cv);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

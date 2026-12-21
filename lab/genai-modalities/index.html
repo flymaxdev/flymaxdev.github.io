@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>六种生成：小说、代码、配音、图片、视频、3D · flymaxdev</title>
+  <meta name="description" content="同样叫“生成”，其实是六种不同的机器：点「下一步」在 canvas 里看文本、代码、语音、图片、视频、3D 各是怎么实现的、有什么不同，再做 12 道选择题看解析与来源。">
+  <link rel="canonical" href="https://flymaxdev.github.io/lab/genai-modalities/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="六种生成：小说、代码、配音、图片、视频、3D · flymaxdev">
+  <meta property="og:description" content="7 站 Canvas 演示 + 六类对照表 + 12 道选择题：文本、代码、语音、图片、视频、3D 各是怎么实现的、有什么不同，解读附可点开的来源。">
+  <meta property="og:url" content="https://flymaxdev.github.io/lab/genai-modalities/">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/lab.css">
+  <style>
+    /* ===== 舞台 ===== */
+    .stage { padding: 18px; }
+    .stage-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 12px; }
+    .stage-top h2 { margin: 0; }
+    .badge {
+      font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; color: var(--accent-ink);
+      background: var(--accent); border-radius: 999px; padding: 2px 10px; white-space: nowrap;
+    }
+    .step-kind { font-family: var(--mono); font-size: 12.5px; color: var(--sub); }
+    .canvas-box {
+      border: 1px solid var(--line); border-radius: var(--r-md); overflow-x: auto; overflow-y: hidden;
+      background: var(--bg-soft);
+    }
+    #stage { display: block; width: 100%; min-width: 720px; height: auto; aspect-ratio: 960 / 520; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 4px; }
+    .stepper { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+    .dot-btn {
+      width: 26px; height: 26px; padding: 0; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--line-strong); background: transparent; color: var(--faint);
+      font-family: var(--mono); font-size: 11px; transition: all .16s var(--ease);
+    }
+    .dot-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .dot-btn.is-done { color: var(--sub); }
+    .dot-btn[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .step-body { margin-top: 16px; }
+    .one { margin: 0 0 14px; font-size: 15.5px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .cols h3 {
+      margin: 0 0 6px; font-family: var(--mono); font-size: 11px; font-weight: 500;
+      letter-spacing: .12em; text-transform: uppercase; color: var(--faint);
+    }
+    .cols ul { margin: 0; padding-left: 1.15em; }
+    .cols li { margin: 4px 0; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .tag {
+      font-family: var(--mono); font-size: 11px; color: var(--sub);
+      border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px;
+    }
+
+    /* ===== 对照表 ===== */
+    .matrix { margin-top: 24px; }
+    .table-scroll { overflow-x: auto; }
+    table.matrix-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
+    .matrix-table th, .matrix-table td {
+      text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line);
+    }
+    .matrix-table th {
+      font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--faint); white-space: nowrap;
+    }
+    .matrix-table td:first-child { font-weight: 600; white-space: nowrap; }
+    .matrix-table tr:last-child td { border-bottom: 0; }
+    .matrix-note { margin: 12px 0 0; font-size: 12.5px; color: var(--faint); }
+
+    /* ===== 选择题 ===== */
+    .quiz { margin-top: 24px; }
+    .quiz-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 16px; }
+    .quiz-bar .spacer { flex: 1 1 auto; }
+    .result {
+      border: 1px solid var(--line-strong); border-radius: var(--r-md); padding: 14px 16px;
+      margin-bottom: 16px; background: var(--hover);
+    }
+    .result .score { font-family: var(--mono); font-size: 26px; letter-spacing: -.02em; }
+    .result .dims { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .result .advice { margin: 0; font-size: 13.5px; color: var(--sub); }
+    .q { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; margin-bottom: 12px; }
+    .q.is-right { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+    .q.is-miss { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+    .q-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .q-no { font-size: 11.5px; color: var(--faint); }
+    .q-dim {
+      font-family: var(--mono); font-size: 11px; color: var(--sub);
+      border: 1px solid var(--line-strong); border-radius: 999px; padding: 1px 9px;
+    }
+    .q-stem { margin: 0 0 10px; font-size: 14.5px; }
+    .q-opts { display: grid; gap: 6px; }
+    .opt {
+      display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 10px; align-items: start;
+      width: 100%; text-align: left; cursor: pointer; padding: 9px 12px;
+      border: 1px solid var(--line); border-radius: var(--r-md); background: transparent;
+      transition: all .16s var(--ease);
+    }
+    .opt:hover { border-color: var(--line-strong); background: var(--hover); }
+    .opt-key {
+      width: 22px; height: 22px; display: grid; place-items: center; font-size: 12px;
+      color: var(--faint); border: 1px solid var(--line); border-radius: 5px;
+    }
+    .opt-text { font-size: 14px; }
+    .opt-why { grid-column: 2; margin-top: 2px; font-size: 12.5px; color: var(--sub); }
+    .opt.is-picked { border-color: var(--accent); }
+    .opt.is-picked .opt-key { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .opt.is-correct { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+    .opt.is-correct .opt-key { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .opt.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+    .opt.is-wrong .opt-key { background: var(--danger); border-color: var(--danger); color: var(--bg); }
+    .opt.is-correct .opt-why { color: var(--text); }
+    .q-exp { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-strong); font-size: 13.5px; }
+    .q-exp p { margin: 0 0 4px; }
+    .q-exp .label { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+    .q-srcs { margin: 6px 0 0; padding-left: 1.15em; font-size: 12.5px; color: var(--sub); }
+    .q-srcs a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .howto { margin: 0 0 18px; padding-left: 1.2em; color: var(--sub); font-size: 14px; }
+    .howto li { margin: 3px 0; }
+
+    /* ===== 来源 ===== */
+    .sources { margin-top: 24px; }
+    .src-list { margin: 0; padding-left: 1.2em; font-size: 13px; }
+    .src-list li { margin: 5px 0; }
+    .src-list a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .src-list .when { color: var(--faint); font-family: var(--mono); font-size: 11.5px; }
+
+    @media (max-width: 720px) {
+      .cols { grid-template-columns: 1fr; gap: 14px; }
+      .stage { padding: 14px; }
+      .stepper { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="inner">
+      <a class="back" href="../../prototypes.html">← 原型列表</a>
+      <span class="lab-title">六种生成 · 互动演示</span>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Lab / GenAI Modalities</p>
+      <h1>同样叫“生成”，其实是六种不同的机器</h1>
+      <p>小说、代码、配音、图片、视频、3D 建模，输出的东西看起来完全不同，实现方式也各不相同。点「下一步」走完 7 站，看它们各自把数据切成什么、按什么方式采样、能不能自动验收；再做 12 道题，解析里给出处。</p>
+    </section>
+
+    <ol class="howto">
+      <li>看演示：每站一幅会动的画面，右下角圆点可以跳站，也可以按 ← → 键。</li>
+      <li>看对照表：六类在“输出单位 / 生成方式 / 条件 / 能不能自动验收”上并排比较。</li>
+      <li>做 12 道题：全部作答后提交，才会显示答案、每个选项错在哪、解题原因与来源。</li>
+    </ol>
+
+    <!-- ===== 视图：演示 ===== -->
+    <section class="panel stage" aria-labelledby="stepTitle">
+      <div class="stage-top">
+        <span class="badge" id="stepBadge">第 1 / 7 站</span>
+        <span class="step-kind" id="stepKind">总览</span>
+        <h2 id="stepTitle">总览：同一句提示，六种输出</h2>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="stage" width="960" height="520" role="img" aria-label="第 1 站：六种生成的共同三步与不同输出">你的浏览器不支持 canvas，下面的文字说明同样完整。</canvas>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="prevBtn" type="button">← 上一步</button>
+        <button class="btn primary" id="nextBtn" type="button">下一步 →</button>
+        <button class="btn" id="replayBtn" type="button">重播本站</button>
+        <button class="btn" id="autoBtn" type="button" aria-pressed="false">自动播放</button>
+        <div class="stepper" id="stepper" role="group" aria-label="跳到某一站"></div>
+      </div>
+
+      <div class="step-body">
+        <p class="one" id="stepOne"></p>
+        <div class="cols">
+          <div>
+            <h3>它怎么生成</h3>
+            <ul id="stepHow"></ul>
+          </div>
+          <div>
+            <h3>和别的有什么不同</h3>
+            <ul id="stepDiff"></ul>
+          </div>
+        </div>
+        <div class="tags" id="stepTags"></div>
+      </div>
+    </section>
+
+    <!-- ===== 视图：对照表 ===== -->
+    <section class="panel matrix" aria-labelledby="matrixTitle">
+      <h2 id="matrixTitle">六类对照表</h2>
+      <p class="hint">同一张表回答三个问题：输出单位是什么、怎么采样、能不能自动验收。</p>
+      <div class="table-scroll">
+        <table class="matrix-table" id="matrixTable">
+          <thead>
+            <tr>
+              <th>类别</th><th>输出单位</th><th>生成方式</th><th>条件</th><th>能不能自动验收</th><th>最容易翻车</th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+      <p class="matrix-note">“输出单位”“生成方式”来自页面末尾的来源清单；“能不能自动验收”“最容易翻车”是判断口径，不是评测数据。</p>
+    </section>
+
+    <!-- ===== 视图：选择题 ===== -->
+    <section class="panel quiz" aria-labelledby="quizTitle">
+      <h2 id="quizTitle">12 道选择题</h2>
+      <p class="hint">每类 2 题。全部作答后提交，才会显示答案、每个选项错在哪、解题原因与来源。</p>
+      <div class="quiz-bar">
+        <span class="mono note" id="quizProgress">已答 0 / 12</span>
+        <span class="spacer"></span>
+        <button class="btn primary" id="submitQuiz" type="button" disabled>提交并看解析</button>
+        <button class="btn" id="resetQuiz" type="button">重做一遍</button>
+      </div>
+      <div id="quizResult" hidden></div>
+      <div id="quizList"></div>
+    </section>
+
+    <!-- ===== 视图：来源 ===== -->
+    <section class="panel sources" aria-labelledby="srcTitle">
+      <h2 id="srcTitle">来源</h2>
+      <p class="hint">画面上的数字、每道题解析里的结论，都来自下面这些链接；链接在 2026-12-21 逐个打开核对过标题与日期。画面本身是示意，不是实测数据。</p>
+      <ol class="src-list" id="srcList"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 飞翔的麦克斯 · 六种生成</footer>
+
+  <noscript><p class="wrap">这个页面的演示与题目需要 JavaScript 才能运行。</p></noscript>
+
+  <script>
+    /* ===== 主题 ===== */
+    const THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+    const THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+    const themeBtn = document.getElementById('themeToggle');
+    function applyTheme(name) {
+      const theme = THEME_LABELS[name] ? name : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+      themeBtn.textContent = THEME_LABELS[theme];
+      try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      readTheme();
+      dirty = true;
+    }
+    themeBtn.addEventListener('click', () => {
+      const order = ['dark', 'macaron', 'classic'];
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(order[(order.indexOf(current) + 1) % order.length]);
+    });
+
+    /* ===== 数据：7 站 ===== */
+    const STEPS = [
+      {
+        kind: '总览', rail: '总览',
+        title: '总览：同一句提示，六种输出',
+        caption: '共同点：表示 → 学分布 → 按条件采样',
+        one: '六类生成做的其实是同一件事：把数据变成一种“表示”，学出这种表示的分布，再按条件采样出新的。差别在于表示是什么、采样怎么走、能不能自动验收。',
+        how: ['共同三步：表示 → 学分布 → 按条件采样', '条件可以是文字、代码、声音、视角'],
+        diff: ['先问三件事：输出单位是什么、怎么采样、能不能自动验收', '这三件事决定了它贵不贵、错不错、怎么查'],
+        tags: ['表示', '分布', '采样']
+      },
+      {
+        kind: '文本', rail: '文本',
+        title: '小说：一个 token 一个 token 地续',
+        caption: '自回归：算下一个词的概率，接回去再算',
+        one: '把文字切成 token，模型每一步只做一件事：按前文算出“下一个 token 是什么”的概率分布，选一个接上去，再算下一个。',
+        how: ['GPT-3 是自回归语言模型，1750 亿参数，比此前非稀疏模型大 10 倍', '任务不写进权重，靠提示里的文字指定'],
+        diff: ['输出是离散的 token，可以逐个核对', '没有内置事实库：像不像人话和是不是事实是两回事', '长文里前文没写到的设定，它不会“想起来”'],
+        tags: ['自回归', 'token', '提示指定任务']
+      },
+      {
+        kind: '代码', rail: '代码',
+        title: '代码：同样是 token，但有裁判',
+        caption: '能编译、能跑测试，错了当场知道',
+        one: '代码模型和写小说是同一套机制（GPT 在公开代码上微调），但多了一样东西：编译器和测试能直接判定对错。',
+        how: ['Codex：GPT 在 GitHub 公开代码上微调', 'HumanEval 用“功能是否正确”来打分'],
+        diff: ['Codex 单次采样解出 28.8%，GPT-3 在同一套题上是 0%', '同一题采样 100 次能到 70.2%：多试几次是有效策略', '论文也点了局限：长链操作、变量绑定容易错'],
+        tags: ['HumanEval', '可执行验证', '多次采样']
+      },
+      {
+        kind: '配音', rail: '配音',
+        title: '配音：输出是每秒上万个采样点',
+        caption: '自回归逐点，或把声音离散成 code',
+        one: '语音不是文字。WaveNet 直接在原始波形上自回归生成，每个采样点都条件于之前所有采样点；VALL-E 走另一条路，把声音压成离散 code，当成语言模型来写。',
+        how: ['WaveNet：每秒数万个采样点，一个模型靠“说话人身份”切换音色', 'VALL-E：60K 小时英语语音训练，3 秒录音就能零样本模仿音色'],
+        diff: ['输出是连续波形或离散 code，不是文字 token', '听感与相似度没有“编译器”替你判，人耳和指标都要', '3 秒就能模仿音色：听声确认身份不再可靠，授权与标注要跟上'],
+        tags: ['WaveNet', 'VALL-E', '音色克隆']
+      },
+      {
+        kind: '图片', rail: '图片',
+        title: '图片：从噪声里一步步去噪',
+        caption: '扩散：不是画出来的，是“擦”出来的',
+        one: '扩散模型生成图片的过程是：先给一张纯噪声，再让网络一步步把噪声去掉，最后剩下图。文本条件来自图文对齐模型。',
+        how: ['DDPM：把生成建模成“逐步去噪”，CIFAR10 上 FID 3.17', 'LDM：像素空间训练常耗数百 GPU 天，改到自编码器的潜空间更省', 'CLIP：用 4 亿图文对学“哪句话配哪张图”，给文生图提供文本条件'],
+        diff: ['不是逐像素按顺序写，而是整张图一起逐步变干净', 'Stable Diffusion 的模型卡自述：latent text-to-image diffusion model', '好不好看没有编译器：只能人看或靠指标'],
+        tags: ['扩散', '潜空间', '图文对齐']
+      },
+      {
+        kind: '视频', rail: '视频',
+        title: '视频：图像扩散 + 时间维',
+        caption: '时空 patch + transformer',
+        one: '视频模型沿用图像扩散的架构，只是把“一张图”换成“一段时空”，并用 transformer 在时空 patch 上处理。',
+        how: ['Video Diffusion Models：图像扩散架构的自然扩展，图像与视频可联合训练', 'Sora 技术报告：文本条件扩散模型，在视频与图像的时空 patch 潜码上用 transformer；最大模型能生成一分钟视频'],
+        diff: ['比图片多一维：同一画面在时间上要连贯', '数据与算力都成倍上涨，报告也说明不含模型与实现细节', '验收最难：既要单帧好看，又要前后一致'],
+        tags: ['时空 patch', '联合训练', '连贯性']
+      },
+      {
+        kind: '3D', rail: '3D',
+        title: '3D 建模：用一个函数存场景',
+        caption: '不是画一张图，是让任意角度都成立',
+        one: '3D 生成的目标是“从任何角度看都成立”。NeRF 用一个网络把场景存成函数；DreamFusion 借用 2D 文生图模型当裁判，去优化这个 3D 表示。',
+        how: ['NeRF：输入 5D 坐标（位置 + 视角），输出密度与颜色，沿光线体渲染', 'DreamFusion：用预训练 2D 扩散模型做先验，优化一个随机初始化的 NeRF', '3D Gaussian Splatting：1080p 下达到实时（≥30 fps）渲染'],
+        diff: ['论文里 DreamFusion 优化出来的是 NeRF，不是网格；要进引擎还得转换', '验收看多视角一致性：换个角度就崩，就是没学到 3D', '算力与数据最贵，标注过的 3D 数据也最少'],
+        tags: ['NeRF', 'DreamFusion', '多视角一致']
+      }
+    ];
+
+    /* ===== 数据：对照表 ===== */
+    const MATRIX = [
+      ['小说（文本）', 'token', '自回归：逐个 token 算概率', '前文', '难：只能人读', '编出不存在的事实；长文设定前后不一致'],
+      ['代码', 'token', '自回归（与文本同源）', '前文 + 可执行反馈', '能：编译、跑测试', '语法过但逻辑错；长链操作与变量绑定'],
+      ['配音', '波形采样点 / 离散 audio code', '自回归逐点（WaveNet）或 code 语言模型（VALL-E）', '文本 + 音色', '部分：指标 + 人耳', '音色被模仿、授权不清'],
+      ['图片', '像素或潜空间', '扩散：逐步去噪', '文本（图文对齐）', '难：人看 / 指标', '结构与细节错，和提示对不上'],
+      ['视频', '时空 patch 潜码', '扩散 + transformer', '文本', '更难：单帧 + 连贯', '前后不一致、物体变形'],
+      ['3D 建模', '3D 表示（NeRF / 高斯）', '优化 3D 表示（借 2D 扩散当先验）', '文本', '难：多视角一致性', '换角度就崩；产出不是引擎直接可用的网格']
+    ];
+
+    /* ===== 数据：维度 ===== */
+    const DIMS = {
+      text: { name: '文本' },
+      code: { name: '代码' },
+      speech: { name: '配音' },
+      image: { name: '图片' },
+      video: { name: '视频' },
+      three: { name: '3D' }
+    };
+
+    /* ===== 数据：12 道选择题 ===== */
+    const QUIZ = [
+      {
+        dim: 'text',
+        q: '模型写小说时，“下一个词”是怎么来的？',
+        options: [
+          '从记忆库里挑一句最像的抄出来',
+          '按前文算出下一个 token 的概率分布，选一个接上去，再算下一个',
+          '一次性把整篇想好，再逐字抄写',
+          '按语法模板填空'
+        ],
+        answer: 1,
+        why: '这就是自回归：每一步只预测下一个 token，条件是已经写出来的前文。GPT-3 论文里把它叫做 autoregressive language model，1750 亿参数。',
+        reasons: [
+          '它不查库：输出是算概率算出来的。',
+          '对。算概率 → 选一个 → 接回去 → 再算。',
+          '不是先想好再抄：每一步只看得见已有的前文。',
+          '模板是人写的，模型学的是分布。'
+        ],
+        srcs: [{ t: 'GPT-3：Language Models are Few-Shot Learners（arXiv:2005.14165）', u: 'https://arxiv.org/abs/2005.14165' }]
+      },
+      {
+        dim: 'text',
+        q: '长篇写着写着，前面的设定被写丢了。最贴近机制的解释是？',
+        options: [
+          '模型没有记住任何东西，全靠随机',
+          '它每一步只按当前上下文里的 token 算概率，上下文里没有的设定就不会被“想起”',
+          '训练数据里没有这个设定',
+          '采样温度太高'
+        ],
+        answer: 1,
+        why: '自回归模型的条件只有前文。上下文里还留着的信息会影响输出，被稀释或滑出上下文的细节，等于不存在。',
+        reasons: [
+          '不是随机：它按概率算，只是条件里没有那条设定。',
+          '对。条件只有前文，前文里没有的就不会被想起。',
+          '可能，但机制上的直接原因是条件里没有它。',
+          '温度只影响选得多发散，不决定记不记得。'
+        ],
+        srcs: [{ t: 'GPT-3 论文摘要：自回归语言模型，任务靠文本交互指定（arXiv:2005.14165）', u: 'https://arxiv.org/abs/2005.14165' }]
+      },
+      {
+        dim: 'code',
+        q: '代码生成比写小说更容易“验收”，关键差别是？',
+        options: [
+          '代码模型不会错',
+          '有编译器和测试当外部裁判，能直接判定功能对不对',
+          '代码语法简单',
+          '训练数据更多'
+        ],
+        answer: 1,
+        why: 'Codex 论文用 HumanEval 衡量“功能正确性”：给定 docstring，看生成的程序能不能通过测试。这把“像不像”变成了“对不对”。',
+        reasons: [
+          '会错：Codex 单次只解出 28.8%。',
+          '对。编译与测试是模型之外的裁判。',
+          '语法不简单，而且语法过不等于逻辑对。',
+          '数据量不是验收方式。'
+        ],
+        srcs: [{ t: 'Codex：Evaluating Large Language Models Trained on Code（arXiv:2107.03374）', u: 'https://arxiv.org/abs/2107.03374' }]
+      },
+      {
+        dim: 'code',
+        q: 'Codex 论文里一个值得记住的事实是？',
+        options: [
+          '一次生成就能解决全部题目',
+          '单次采样解出 28.8%，同一题采样 100 次能到 70.2%',
+          'GPT-3 在同一套题上解出 28.8%',
+          '论文认为代码模型没有局限'
+        ],
+        answer: 1,
+        why: '论文给了这两个数：单次 28.8%，每题采样 100 次到 70.2%；GPT-3 在 HumanEval 上是 0%，GPT-J 是 11.4%。论文同时列了局限：长链操作、变量绑定容易出错。',
+        reasons: [
+          '远不是全部：单次只有 28.8%。',
+          '对。多次采样是论文强调的有效策略。',
+          'GPT-3 是 0%，GPT-J 是 11.4%。',
+          '论文专门写了局限与影响。'
+        ],
+        srcs: [{ t: 'Codex 论文摘要（arXiv:2107.03374）', u: 'https://arxiv.org/abs/2107.03374' }]
+      },
+      {
+        dim: 'speech',
+        q: '语音合成的“输出单位”和文字最大的不同是？',
+        options: [
+          '也是文字 token',
+          '是每秒上万个采样点的波形，或把声音压成的离散 code',
+          '是像素',
+          '是 3D 点云'
+        ],
+        answer: 1,
+        why: 'WaveNet 直接在原始波形上生成，论文说音频每秒有数万个采样点；VALL-E 用神经音频编解码器把声音压成离散 code，再把语音合成当成条件语言建模任务。',
+        reasons: [
+          '不是文字：VALL-E 用的是音频 code。',
+          '对。波形采样点或离散 code。',
+          '像素是图片的单位。',
+          '点云是 3D 的单位。'
+        ],
+        srcs: [
+          { t: 'WaveNet: A Generative Model for Raw Audio（arXiv:1609.03499）', u: 'https://arxiv.org/abs/1609.03499' },
+          { t: 'VALL-E：Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers（arXiv:2301.02111）', u: 'https://arxiv.org/abs/2301.02111' }
+        ]
+      },
+      {
+        dim: 'speech',
+        q: '3 秒录音就能让模型模仿一个人的音色，这意味着？',
+        options: [
+          '模型更强了，可以放心用在任何场景',
+          '零样本音色克隆让“听声音确认身份”不再可靠，授权、标注与用途限制必须跟上',
+          '配音不再需要文本',
+          'WaveNet 做不到，所以这条路不可用'
+        ],
+        answer: 1,
+        why: 'VALL-E 论文写明：只要一段 3 秒的未见说话人录音作为声学提示，就能合成高质量的个性化语音。门槛越低，越要靠流程管住用途。',
+        reasons: [
+          '门槛低不等于可以随便用。',
+          '对。可信度判断要从“听起来像”改成“有没有授权、能不能追溯”。',
+          'VALL-E 仍然是文本到语音。',
+          'WaveNet 也能靠说话人身份条件切换音色，两条路都成立。'
+        ],
+        srcs: [
+          { t: 'VALL-E 论文摘要（arXiv:2301.02111）', u: 'https://arxiv.org/abs/2301.02111' },
+          { t: 'WaveNet 论文摘要：一个模型可按说话人身份切换（arXiv:1609.03499）', u: 'https://arxiv.org/abs/1609.03499' }
+        ]
+      },
+      {
+        dim: 'image',
+        q: '扩散模型生成图片的过程，更接近哪一种？',
+        options: [
+          '从一张纯噪声开始，一步步把噪声去掉',
+          '按从左到右的顺序逐个像素写',
+          '从图库里挑几张拼贴',
+          '一次性渲染出整张图'
+        ],
+        answer: 0,
+        why: 'LDM 论文把图像生成描述成“一系列去噪自编码器的顺序应用”；DDPM 用扩散概率模型做高质量图像合成。生成不是写出来的，是“擦”出来的。',
+        reasons: [
+          '对。逐步去噪。',
+          '逐个写是自回归的做法，扩散是整张一起变干净。',
+          '不是拼贴：图是新采样出来的。',
+          '要很多步，不是一步。'
+        ],
+        srcs: [
+          { t: 'DDPM：Denoising Diffusion Probabilistic Models（arXiv:2006.11239）', u: 'https://arxiv.org/abs/2006.11239' },
+          { t: 'LDM：High-Resolution Image Synthesis with Latent Diffusion Models（arXiv:2112.10752）', u: 'https://arxiv.org/abs/2112.10752' }
+        ]
+      },
+      {
+        dim: 'image',
+        q: '为什么很多文生图模型不在像素上直接做扩散？',
+        options: [
+          '像素空间训练常耗数百 GPU 天，推理也因为串行评估而昂贵；改到自编码器的潜空间更省',
+          '像素空间根本生成不出图片',
+          '潜空间的分辨率更高',
+          '因为图文对齐模型只支持潜空间'
+        ],
+        answer: 0,
+        why: 'LDM 论文的动机写得很直接：直接在像素空间优化强大的扩散模型常耗数百 GPU 天，推理也因串行评估而昂贵，所以在预训练自编码器的潜空间里做扩散。',
+        reasons: [
+          '对。这正是 LDM 的动机。',
+          '像素空间能做（DDPM 就在像素上做），只是贵。',
+          '潜空间更小，不是分辨率更高。',
+          '图文对齐与在哪个空间扩散无关。'
+        ],
+        srcs: [
+          { t: 'LDM 论文摘要（arXiv:2112.10752）', u: 'https://arxiv.org/abs/2112.10752' },
+          { t: 'DDPM 论文摘要（arXiv:2006.11239）', u: 'https://arxiv.org/abs/2006.11239' }
+        ]
+      },
+      {
+        dim: 'video',
+        q: '视频模型和图像模型是什么关系？',
+        options: [
+          '完全不同的架构',
+          '视频扩散是图像扩散架构的自然扩展，而且可以图像与视频联合训练',
+          '视频不需要扩散模型',
+          '视频只能靠逐帧拼接'
+        ],
+        answer: 1,
+        why: 'Video Diffusion Models 论文原话：模型是标准图像扩散架构的自然扩展，并支持图像与视频联合训练，作者发现这能降低小批量梯度的方差、加快优化。',
+        reasons: [
+          '恰恰相反，是自然扩展。',
+          '对。架构同源，多了时间维。',
+          '扩散是主流做法之一。',
+          '逐帧拼接得不到连贯性。'
+        ],
+        srcs: [{ t: 'Video Diffusion Models（arXiv:2204.03458）', u: 'https://arxiv.org/abs/2204.03458' }]
+      },
+      {
+        dim: 'video',
+        q: 'Sora 技术报告里，模型是按什么单位处理画面的？',
+        options: [
+          '每一帧单独处理',
+          '视频与图像潜码的时空 patch，用 transformer 处理',
+          '3D 网格',
+          '文本 token'
+        ],
+        answer: 1,
+        why: '报告写明：训练文本条件扩散模型（在不同时长、分辨率、宽高比的视频与图像上联合训练），并用 transformer 处理视频与图像潜码的时空 patch；最大模型能生成一分钟高保真视频。报告也说明不含模型与实现细节。',
+        reasons: [
+          '不是逐帧独立：时空 patch 跨帧。',
+          '对。spacetime patches + transformer。',
+          '网格是 3D 建模的产物。',
+          '文本是条件，不是处理单位。'
+        ],
+        srcs: [
+          { t: 'OpenAI：Video generation models as world simulators（2024-02-15）', u: 'https://openai.com/index/video-generation-models-as-world-simulators/' },
+          { t: 'DiT：Scalable Diffusion Models with Transformers（arXiv:2212.09748）', u: 'https://arxiv.org/abs/2212.09748' }
+        ]
+      },
+      {
+        dim: 'three',
+        q: 'NeRF 是怎么“存”一个场景的？',
+        options: [
+          '存成很多张照片',
+          '用一个网络：输入 5D 坐标（位置 + 视角），输出密度与颜色，再沿光线做体渲染',
+          '存成三角网格',
+          '存成深度图'
+        ],
+        answer: 1,
+        why: 'NeRF 论文：用全连接网络表示场景，输入单个连续 5D 坐标（空间位置 x,y,z 与视角 θ,φ），输出该点的体密度与视角相关辐射；沿相机光线查询并用体渲染合成视图，而体渲染是可微的。',
+        reasons: [
+          '照片是输入，不是存储形式。',
+          '对。场景被存成一个连续函数。',
+          '网格是另一种表示，NeRF 不是。',
+          '深度图只有几何，没有视角相关颜色。'
+        ],
+        srcs: [{ t: 'NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis（arXiv:2003.08934）', u: 'https://arxiv.org/abs/2003.08934' }]
+      },
+      {
+        dim: 'three',
+        q: 'DreamFusion 生成 3D 的关键做法是？',
+        options: [
+          '训练一个专门的 3D 扩散模型',
+          '借用已训练好的 2D 文生图扩散模型当先验，去优化一个随机初始化的 NeRF，让它从随机角度渲染出的图都“像”',
+          '用大量 3D 扫描数据训练',
+          '把一张图片贴到立方体上'
+        ],
+        answer: 1,
+        why: '论文说明：大规模带标注 3D 数据与高效 3D 去噪架构都不存在，所以他们用预训练 2D 文生图扩散模型做 text-to-3D，提出基于概率密度蒸馏的损失，用梯度下降优化随机初始化的 NeRF，使它从随机角度渲染的 2D 图损失低；结果可以从任意角度观看。',
+        reasons: [
+          '论文正是为了绕开 3D 数据与 3D 扩散架构的缺失。',
+          '对。2D 模型当裁判，3D 表示被优化出来。',
+          '恰恰因为缺少 3D 数据才这么做。',
+          '贴图得不到任意角度一致的结果。'
+        ],
+        srcs: [{ t: 'DreamFusion: Text-to-3D using 2D Diffusion（arXiv:2209.14988）', u: 'https://arxiv.org/abs/2209.14988' }]
+      }
+    ];
+    QUIZ.forEach((q, i) => { q.id = 'q' + (i + 1); });
+
+    /* ===== 数据：来源 ===== */
+    const SOURCES = [
+      { t: 'Attention Is All You Need（Vaswani 等）', u: 'https://arxiv.org/abs/1706.03762', when: 'arXiv:1706.03762 · 2017-06-12 提交' },
+      { t: 'Language Models are Few-Shot Learners（Brown 等，GPT-3）', u: 'https://arxiv.org/abs/2005.14165', when: 'arXiv:2005.14165 · 2020-05-28 提交' },
+      { t: 'Evaluating Large Language Models Trained on Code（Chen 等，Codex）', u: 'https://arxiv.org/abs/2107.03374', when: 'arXiv:2107.03374 · 2021-07-07 提交' },
+      { t: 'WaveNet: A Generative Model for Raw Audio（van den Oord 等）', u: 'https://arxiv.org/abs/1609.03499', when: 'arXiv:1609.03499 · 2016-09-12 提交' },
+      { t: 'Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers（Wang 等，VALL-E）', u: 'https://arxiv.org/abs/2301.02111', when: 'arXiv:2301.02111 · 2023-01-05 提交' },
+      { t: 'Denoising Diffusion Probabilistic Models（Ho 等，DDPM）', u: 'https://arxiv.org/abs/2006.11239', when: 'arXiv:2006.11239 · 2020-06-19 提交' },
+      { t: 'High-Resolution Image Synthesis with Latent Diffusion Models（Rombach 等，LDM）', u: 'https://arxiv.org/abs/2112.10752', when: 'arXiv:2112.10752 · 2021-12-20 提交' },
+      { t: 'Learning Transferable Visual Models From Natural Language Supervision（Radford 等，CLIP）', u: 'https://arxiv.org/abs/2103.00020', when: 'arXiv:2103.00020 · 2021-02-26 提交' },
+      { t: 'Stable Diffusion v1-4 Model Card（CompVis）', u: 'https://huggingface.co/CompVis/stable-diffusion-v1-4', when: '模型卡 · latent text-to-image diffusion model' },
+      { t: 'Video Diffusion Models（Ho 等）', u: 'https://arxiv.org/abs/2204.03458', when: 'arXiv:2204.03458 · 2022-04-07 提交' },
+      { t: 'Scalable Diffusion Models with Transformers（Peebles & Xie，DiT）', u: 'https://arxiv.org/abs/2212.09748', when: 'arXiv:2212.09748 · 2022-12-19 提交' },
+      { t: 'Video generation models as world simulators（OpenAI，Sora 技术报告）', u: 'https://openai.com/index/video-generation-models-as-world-simulators/', when: '2024-02-15 发布' },
+      { t: 'NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis（Mildenhall 等）', u: 'https://arxiv.org/abs/2003.08934', when: 'arXiv:2003.08934 · 2020-03-19 提交' },
+      { t: 'DreamFusion: Text-to-3D using 2D Diffusion（Poole 等）', u: 'https://arxiv.org/abs/2209.14988', when: 'arXiv:2209.14988 · 2022-09-29 提交' },
+      { t: '3D Gaussian Splatting for Real-Time Radiance Field Rendering（Kerbl 等）', u: 'https://arxiv.org/abs/2308.04079', when: 'arXiv:2308.04079 · 2023-08-08 提交' }
+    ];
+
+    /* ===== 工具 ===== */
+    const esc = (v) => String(v).replace(/[&<>"']/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const ease = (p) => { p = clamp(p, 0, 1); return 1 - Math.pow(1 - p, 3); };
+    const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+    const A = (t, a, b) => ease(seg(t, a, b));
+    const $ = (id) => document.getElementById(id);
+    const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+    /* ===== 状态 ===== */
+    const STORE_KEY = 'labGenaiModalities';
+    const state = { step: 0, answers: {}, submitted: false };
+    (function load() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+        if (raw && typeof raw === 'object') {
+          if (Number.isInteger(raw.step)) state.step = clamp(raw.step, 0, STEPS.length - 1);
+          if (raw.answers && typeof raw.answers === 'object') state.answers = raw.answers;
+          state.submitted = !!raw.submitted && QUIZ.every((q) => Number.isInteger(state.answers[q.id]));
+        }
+      } catch (e) {}
+    })();
+    function save() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    /* ===== canvas 基础 ===== */
+    const SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+    const MONO = '"SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace';
+    const CW = 960, CH = 520, RAIL_Y = 468;
+    const cv = $('stage');
+    const ctx = cv.getContext('2d');
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let c = null, scale = 1, dirty = true, visible = true;
+    let stepStart = performance.now();
+
+    function readTheme() {
+      const cs = getComputedStyle(document.documentElement);
+      const v = (n, f) => cs.getPropertyValue(n).trim() || f;
+      c = {
+        bg: v('--bg', '#0b0d0c'), bgSoft: v('--bg-soft', '#121513'), text: v('--text', '#eae8e3'),
+        sub: v('--sub', '#9d9d95'), faint: v('--faint', '#6a6a63'), line: v('--line', 'rgba(255,255,255,.09)'),
+        lineStrong: v('--line-strong', 'rgba(255,255,255,.16)'), accent: v('--accent', '#d4ff4f'),
+        accentInk: v('--accent-ink', '#10130a'), danger: v('--danger', '#ff8a7a'),
+        card: v('--card', 'rgba(255,255,255,.03)')
+      };
+    }
+
+    function resize() {
+      const cssW = cv.clientWidth || CW;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      scale = cssW * dpr / CW;
+      cv.width = Math.round(CW * scale);
+      cv.height = Math.round(CH * scale);
+      dirty = true;
+    }
+
+    /* 绘图小工具：所有场景共用 */
+    const g = {
+      font(size, o) { return ((o && o.weight) || 400) + ' ' + Math.round(size) + 'px ' + ((o && o.mono) ? MONO : SANS); },
+      text(str, x, y, o) {
+        o = o || {};
+        ctx.font = g.font(o.size || 13, o);
+        ctx.fillStyle = o.color || c.text;
+        ctx.textAlign = o.align || 'left';
+        ctx.textBaseline = o.base || 'middle';
+        ctx.fillText(str, x, y);
+      },
+      measure(str, o) {
+        ctx.font = g.font((o && o.size) || 13, o);
+        return ctx.measureText(str).width;
+      },
+      rr(x, y, w, h, r) {
+        r = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      },
+      box(x, y, w, h, o) {
+        o = o || {};
+        if (w <= 0 || h <= 0) return;
+        g.rr(x, y, w, h, o.r == null ? 10 : o.r);
+        if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); }
+        if (o.stroke) {
+          ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 1;
+          if (o.dash) ctx.setLineDash(o.dash);
+          ctx.stroke(); ctx.setLineDash([]);
+        }
+      },
+      chip(str, cx, cy, o) {
+        o = o || {};
+        const size = o.size || 13;
+        const w = g.measure(str, { size: size, weight: o.weight }) + (o.pad || 22);
+        const h = o.h || Math.round(size * 1.9);
+        const x = o.align === 'left' ? cx : (o.align === 'right' ? cx - w : cx - w / 2);
+        g.box(x, cy - h / 2, w, h, { r: h / 2, fill: o.fill, stroke: o.stroke, lw: o.lw });
+        g.text(str, x + w / 2, cy + 0.5, { size: size, weight: o.weight, color: o.color, align: 'center' });
+        return { x: x, w: w, h: h };
+      },
+      line(x1, y1, x2, y2, o) {
+        o = o || {};
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.strokeStyle = o.color || c.lineStrong; ctx.lineWidth = o.lw || 1;
+        if (o.dash) ctx.setLineDash(o.dash);
+        ctx.stroke(); ctx.setLineDash([]);
+      },
+      arrow(x1, y1, x2, y2, o) {
+        o = o || {};
+        g.line(x1, y1, x2, y2, o);
+        const a = Math.atan2(y2 - y1, x2 - x1), s = o.head || 7;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - s * Math.cos(a - 0.45), y2 - s * Math.sin(a - 0.45));
+        ctx.lineTo(x2 - s * Math.cos(a + 0.45), y2 - s * Math.sin(a + 0.45));
+        ctx.closePath();
+        ctx.fillStyle = o.color || c.lineStrong; ctx.fill();
+      },
+      dot(x, y, r, fill) {
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = fill; ctx.fill();
+      }
+    };
+
+    /* ===== 场景：7 站 ===== */
+    const SCENES = [
+      /* 1. 总览 */
+      function (t) {
+        const a = A(t, 0, 0.5);
+        ctx.globalAlpha = a;
+        g.box(40, 100, 440, 52, { fill: c.bgSoft, stroke: c.lineStrong });
+        g.text('提示', 58, 116, { size: 11, mono: true, color: c.faint });
+        g.text('一只在雨里等人的猫', 58, 136, { size: 15 });
+        ctx.globalAlpha = 1;
+
+        const steps = ['表示', '学分布', '按条件采样'];
+        let x = 510;
+        steps.forEach((s, i) => {
+          const ai = A(t, 0.4 + i * 0.35, 0.8 + i * 0.35);
+          ctx.globalAlpha = ai;
+          const chip = g.chip(s, x, 126, { align: 'left', size: 12.5, stroke: i === 2 ? c.accent : c.lineStrong, color: i === 2 ? c.accent : c.text });
+          x += chip.w + 14;
+          if (i < steps.length - 1) g.arrow(x - 10, 126, x + 8, 126, { color: c.faint, head: 6 });
+          x += 12;
+          ctx.globalAlpha = 1;
+        });
+
+        const tiles = [
+          { label: '文本', draw: (px, py, w, h, tt) => {
+              for (let i = 0; i < 3; i++) {
+                const p = A(tt, 0.3 + i * 0.5, 0.9 + i * 0.5);
+                g.box(px, py + i * 20, (w - 20) * (0.9 - i * 0.18) * p, 8, { r: 4, fill: c.sub });
+              }
+            } },
+          { label: '代码', draw: (px, py, w, h, tt) => {
+              const lines = ['def wait(cat):', '    if rain:', '        return cat'];
+              lines.forEach((s, i) => {
+                const p = A(tt, 0.3 + i * 0.5, 0.9 + i * 0.5);
+                ctx.globalAlpha = p;
+                g.text(s, px, py + i * 20, { size: 12, mono: true, color: i === 0 ? c.accent : c.text });
+                ctx.globalAlpha = 1;
+              });
+            } },
+          { label: '配音', draw: (px, py, w, h, tt) => {
+              const n = 46, prog = A(tt, 0.3, 2.4);
+              ctx.beginPath();
+              for (let i = 0; i <= n * prog; i++) {
+                const xx = px + (w - 10) * i / n;
+                const yy = py + 20 + Math.sin(i * 0.6 + tt * 2) * 14 * (0.4 + 0.6 * Math.sin(i * 0.21));
+                if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+              }
+              ctx.strokeStyle = c.accent; ctx.lineWidth = 1.6; ctx.stroke();
+            } },
+          { label: '图片', draw: (px, py, w, h, tt) => {
+              const n = 5, cell = 12, p = A(tt, 0.4, 2.6);
+              for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+                const k = hash(i * 31 + j * 17 + 5);
+                const inside = ((i + 0.5) / n - 0.62) * ((i + 0.5) / n - 0.62) + ((j + 0.5) / n - 0.38) * ((j + 0.5) / n - 0.38) < 0.06;
+                const v = Math.round(40 + 120 * k);
+                const noise = 'rgb(' + v + ',' + v + ',' + (v - 6) + ')';
+                ctx.fillStyle = p > 0.75 ? (inside ? c.accent : 'rgba(255,255,255,.08)') : noise;
+                if (p <= 0.75) ctx.globalAlpha = 0.35 + 0.65 * (1 - p);
+                ctx.fillRect(px + i * cell, py + j * cell, cell - 1, cell - 1);
+                ctx.globalAlpha = 1;
+              }
+            } },
+          { label: '视频', draw: (px, py, w, h, tt) => {
+              for (let i = 0; i < 3; i++) {
+                const ox = i * 14, oy = i * 6;
+                g.box(px + ox, py + oy, 74, 46, { fill: c.bgSoft, stroke: c.lineStrong, r: 6 });
+                const d = ((tt * 0.35 + i * 0.18) % 1);
+                g.dot(px + ox + 10 + 54 * d, py + oy + 30 - 14 * Math.sin(d * 3.1), 4, c.accent);
+              }
+            } },
+          { label: '3D', draw: (px, py, w, h, tt) => {
+              const cx = px + 46, cy = py + 28, r = 24, ang = tt * 0.7;
+              const pts = [];
+              for (let i = 0; i < 8; i++) {
+                const sx = (i & 1) ? 1 : -1, sy = (i & 2) ? 1 : -1, sz = (i & 4) ? 1 : -1;
+                const x3 = sx * r, z3 = sz * r;
+                const rx = x3 * Math.cos(ang) - z3 * Math.sin(ang);
+                const rz = x3 * Math.sin(ang) + z3 * Math.cos(ang);
+                pts.push([cx + rx, cy + sy * r * 0.75 + rz * 0.32]);
+              }
+              const edges = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+              edges.forEach((e) => g.line(pts[e[0]][0], pts[e[0]][1], pts[e[1]][0], pts[e[1]][1], { color: c.accent, lw: 1.2 }));
+            } }
+        ];
+
+        tiles.forEach((tile, i) => {
+          const col = i % 3, row = Math.floor(i / 3);
+          const x = 40 + col * 300, y = 172 + row * 138, w = 280, h = 118;
+          const p = A(t, 0.5 + i * 0.25, 1.1 + i * 0.25);
+          ctx.globalAlpha = p;
+          g.box(x, y, w, h, { fill: c.bgSoft, stroke: c.line });
+          g.text(tile.label, x + 16, y + 22, { size: 13, weight: 600 });
+          tile.draw(x + 16, y + 44, w - 32, h - 52, t);
+          ctx.globalAlpha = 1;
+        });
+      },
+
+      /* 2. 文本：自回归 */
+      function (t) {
+        const tokens = ['雨', '下', '了', '一', '整', '夜', '，'];
+        const shown = clamp(Math.floor(t * 1.5) + 1, 1, tokens.length);
+        let x = 60;
+        const y = 190;
+        g.text('前文', 60, 140, { size: 11, mono: true, color: c.faint });
+        for (let i = 0; i < shown; i++) {
+          const w = g.measure(tokens[i], { size: 22, weight: 600 }) + 26;
+          const isLast = i === shown - 1;
+          g.box(x, y - 24, w, 48, { fill: isLast ? c.accent : c.bgSoft, stroke: isLast ? c.accent : c.lineStrong });
+          g.text(tokens[i], x + w / 2, y + 1, { size: 22, weight: 600, align: 'center', color: isLast ? c.accentInk : c.text });
+          x += w + 10;
+        }
+        const p = A(t, 0.4, 1.4);
+        ctx.globalAlpha = p;
+        g.text('接回去，再算下一个', 60, 262, { size: 12.5, color: c.sub });
+        g.arrow(x - 20, y + 44, 70, y + 44, { color: c.faint, head: 6, dash: [4, 4] });
+        ctx.globalAlpha = 1;
+
+        const cands = [['猫', 0.46], ['伞', 0.26], ['灯', 0.17], ['车', 0.11]];
+        const bx = 600, bw = 260;
+        g.text('下一个 token 的概率', bx, 140, { size: 11, mono: true, color: c.faint });
+        cands.forEach((cd, i) => {
+          const p2 = A(t, 0.8 + i * 0.25, 1.6 + i * 0.25);
+          const yy = 176 + i * 44;
+          ctx.globalAlpha = p2;
+          g.text(cd[0], bx, yy, { size: 15, weight: 600 });
+          g.box(bx + 34, yy - 9, bw * cd[1] * p2, 18, { r: 4, fill: i === 0 ? c.accent : c.sub });
+          ctx.globalAlpha = 1;
+        });
+        ctx.globalAlpha = A(t, 1.6, 2.2);
+        g.chip('示意概率', bx + bw + 20, 140, { align: 'right', size: 11, color: c.faint, stroke: c.line });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 2.2, 2.8);
+        g.box(60, 320, 440, 54, { fill: c.bgSoft, stroke: c.line });
+        g.text('GPT-3：自回归语言模型', 78, 340, { size: 13.5 });
+        g.text('1750 亿参数 · 任务靠提示里的文字指定', 78, 358, { size: 12, color: c.sub });
+        ctx.globalAlpha = 1;
+      },
+
+      /* 3. 代码：可执行验证 */
+      function (t) {
+        const code = ['def fib(n):', '    if n < 2:', '        return n', '    return fib(n-1) + fib(n-2)'];
+        g.box(40, 108, 470, 190, { fill: c.bgSoft, stroke: c.line });
+        g.text('生成：逐 token 写出来的代码', 58, 130, { size: 11, mono: true, color: c.faint });
+        code.forEach((s, i) => {
+          const p = A(t, 0.2 + i * 0.45, 0.7 + i * 0.45);
+          ctx.globalAlpha = p;
+          g.text(s, 58, 162 + i * 30, { size: 14, mono: true, color: i === 0 ? c.accent : c.text });
+          ctx.globalAlpha = 1;
+        });
+
+        const p1 = A(t, 2.2, 2.9);
+        ctx.globalAlpha = p1;
+        g.box(540, 108, 380, 190, { fill: c.bgSoft, stroke: c.lineStrong });
+        g.text('裁判：编译 + 跑测试', 558, 130, { size: 11, mono: true, color: c.faint });
+        const rows = [['fib(0) → 0', 1], ['fib(1) → 1', 1], ['fib(10) → 55', 1], ['fib(30) → 超时', 0]];
+        rows.forEach((r, i) => {
+          const pp = A(t, 2.6 + i * 0.35, 3.0 + i * 0.35);
+          ctx.globalAlpha = p1 * pp;
+          g.text(r[1] ? '✓' : '✗', 566, 164 + i * 30, { size: 14, color: r[1] ? c.accent : c.danger });
+          g.text(r[0], 590, 164 + i * 30, { size: 13, mono: true, color: c.text });
+          ctx.globalAlpha = 1;
+        });
+
+        const bars = [
+          ['单次采样', 0.288, '28.8%', c.sub],
+          ['采样 100 次', 0.702, '70.2%', c.accent],
+          ['GPT-3', 0.0, '0%', c.faint]
+        ];
+        g.text('HumanEval（Codex 论文）', 40, 330, { size: 11, mono: true, color: c.faint });
+        bars.forEach((b, i) => {
+          const p = A(t, 3.4 + i * 0.4, 4.2 + i * 0.4);
+          const yy = 358 + i * 30;
+          ctx.globalAlpha = p;
+          g.text(b[0], 40, yy, { size: 13 });
+          g.box(150, yy - 9, 420 * b[1] * p, 18, { r: 4, fill: b[3] });
+          g.text(b[2], 150 + 420 * b[1] * p + 12, yy, { size: 13, mono: true, color: c.text });
+          ctx.globalAlpha = 1;
+        });
+      },
+
+      /* 4. 配音：波形与 code */
+      function (t) {
+        g.text('WaveNet：在原始波形上自回归生成', 40, 116, { size: 11, mono: true, color: c.faint });
+        const n = 180, prog = A(t, 0.2, 2.6), x0 = 40, x1 = 920, y0 = 196;
+        ctx.beginPath();
+        for (let i = 0; i <= n * prog; i++) {
+          const xx = x0 + (x1 - x0) * i / n;
+          const amp = 34 * (0.35 + 0.65 * Math.abs(Math.sin(i * 0.09))) * Math.sin(i * 0.55);
+          const yy = y0 + amp;
+          if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+        }
+        ctx.strokeStyle = c.accent; ctx.lineWidth = 1.4; ctx.stroke();
+        for (let i = 0; i <= n * prog; i += 6) {
+          const xx = x0 + (x1 - x0) * i / n;
+          const amp = 34 * (0.35 + 0.65 * Math.abs(Math.sin(i * 0.09))) * Math.sin(i * 0.55);
+          g.dot(xx, y0 + amp, 2, c.text);
+        }
+        ctx.globalAlpha = A(t, 1.2, 1.8);
+        g.text('每秒数万个采样点', 40, 262, { size: 12.5, color: c.sub });
+        ctx.globalAlpha = 1;
+
+        const p2 = A(t, 2.8, 3.4);
+        ctx.globalAlpha = p2;
+        g.text('VALL-E：把声音压成离散 code，再当语言模型写', 40, 306, { size: 11, mono: true, color: c.faint });
+        ctx.globalAlpha = 1;
+        const codes = [12, 87, 3, 45, 66, 20, 91, 5, 38, 72, 14, 59];
+        codes.forEach((v, i) => {
+          const p = A(t, 3.0 + i * 0.12, 3.4 + i * 0.12);
+          ctx.globalAlpha = p;
+          const x = 40 + i * 74;
+          g.box(x, 326, 62, 40, { fill: c.bgSoft, stroke: c.lineStrong, r: 8 });
+          g.text(String(v), x + 31, 347, { size: 14, mono: true, align: 'center' });
+          ctx.globalAlpha = 1;
+        });
+
+        ctx.globalAlpha = A(t, 4.2, 4.9);
+        g.chip('60K 小时英语语音', 40, 400, { align: 'left', size: 12, stroke: c.line, color: c.sub });
+        g.chip('3 秒录音 → 零样本音色', 210, 400, { align: 'left', size: 12, stroke: c.accent, color: c.accent });
+        ctx.globalAlpha = 1;
+      },
+
+      /* 5. 图片：扩散去噪 */
+      function (t) {
+        const frames = [0, 0.35, 0.7, 1];
+        const size = 148, gap = 22, x0 = 40, y0 = 108;
+        const active = reduce ? 3 : Math.floor(t / 1.1) % 4;
+        frames.forEach((p, i) => {
+          const x = x0 + i * (size + gap);
+          const n = 10, cell = size / n;
+          g.box(x - 1, y0 - 1, size + 2, size + 2, { fill: 'rgb(18,21,19)', stroke: i === active ? c.accent : c.line, lw: i === active ? 1.6 : 1, r: 4 });
+          for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+            const k = hash(a * 31 + b * 17 + i * 7 + 3);
+            const cx = (a + 0.5) / n, cy = (b + 0.5) / n;
+            let tr, tg, tb;
+            if ((cx - 0.68) * (cx - 0.68) + (cy - 0.3) * (cy - 0.3) < 0.03) { tr = 212; tg = 255; tb = 79; }
+            else if (cy > 0.62 + 0.1 * Math.sin(cx * 6)) { tr = 74; tg = 104; tb = 78; }
+            else { tr = 30; tg = 36; tb = 33; }
+            const v = 50 + 130 * k;
+            const mix = p;
+            const r = Math.round(v * (1 - mix) + tr * mix);
+            const gg = Math.round(v * (1 - mix) + tg * mix);
+            const bb = Math.round((v - 8) * (1 - mix) + tb * mix);
+            ctx.fillStyle = 'rgb(' + r + ',' + gg + ',' + bb + ')';
+            ctx.fillRect(x + a * cell, y0 + b * cell, cell - 1, cell - 1);
+          }
+          g.text(i === 0 ? '纯噪声' : (i === 3 ? '成图' : '去噪中'), x + size / 2, y0 + size + 18, { size: 12, align: 'center', color: i === active ? c.text : c.faint });
+        });
+
+        const p1 = A(t, 0.8, 1.6);
+        ctx.globalAlpha = p1;
+        g.text('扩散：整张图一起逐步变干净（DDPM / LDM）', 40, 306, { size: 12.5, color: c.sub });
+        ctx.globalAlpha = 1;
+
+        const p2 = A(t, 1.8, 2.6);
+        ctx.globalAlpha = p2;
+        g.box(40, 326, 420, 96, { fill: c.bgSoft, stroke: c.line });
+        g.text('像素空间', 58, 348, { size: 13, weight: 600 });
+        g.text('训练常耗数百 GPU 天，推理因串行评估而昂贵', 58, 372, { size: 12, color: c.sub });
+        g.text('LDM 论文的动机', 58, 394, { size: 11, mono: true, color: c.faint });
+        g.box(480, 326, 440, 96, { fill: c.bgSoft, stroke: c.accent });
+        g.text('自编码器的潜空间', 498, 348, { size: 13, weight: 600, color: c.accent });
+        g.text('更省算力，细节由解码器补回', 498, 372, { size: 12, color: c.sub });
+        g.text('Stable Diffusion：latent text-to-image diffusion model', 498, 394, { size: 11, mono: true, color: c.faint });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 2.8, 3.4);
+        g.chip('CLIP：4 亿图文对学“哪句话配哪张图”', 40, 440, { align: 'left', size: 12, stroke: c.line, color: c.sub });
+        ctx.globalAlpha = 1;
+      },
+
+      /* 6. 视频：时空 patch */
+      function (t) {
+        const fw = 152, fh = 96, gap = 20, x0 = 40, y0 = 112;
+        g.text('一串帧：同一画面在时间上要连贯', 40, 100, { size: 11, mono: true, color: c.faint });
+        for (let i = 0; i < 5; i++) {
+          const x = x0 + i * (fw + gap);
+          const p = A(t, 0.1 + i * 0.25, 0.6 + i * 0.25);
+          ctx.globalAlpha = p;
+          g.box(x, y0, fw, fh, { fill: c.bgSoft, stroke: c.lineStrong, r: 6 });
+          const d = clamp((t * 0.25 + i * 0.2) % 1.2, 0, 1);
+          g.dot(x + 18 + (fw - 36) * d, y0 + fh - 26 - 18 * Math.sin(d * 3.1), 6, c.accent);
+          ctx.globalAlpha = p * 0.55;
+          for (let k = 1; k < 4; k++) g.line(x + fw * k / 4, y0, x + fw * k / 4, y0 + fh, { color: c.lineStrong, dash: [3, 3] });
+          for (let k = 1; k < 3; k++) g.line(x, y0 + fh * k / 3, x + fw, y0 + fh * k / 3, { color: c.lineStrong, dash: [3, 3] });
+          ctx.globalAlpha = 1;
+        }
+        ctx.globalAlpha = A(t, 1.4, 2.0);
+        g.text('切成时空 patch（跨帧的小块）', 40, 236, { size: 12.5, color: c.sub });
+        ctx.globalAlpha = 1;
+
+        const p2 = A(t, 2.0, 2.8);
+        ctx.globalAlpha = p2;
+        g.box(40, 262, 880, 92, { fill: c.bgSoft, stroke: c.line });
+        g.text('transformer', 60, 292, { size: 14, weight: 600, mono: true, color: c.accent });
+        g.text('在视频与图像潜码的时空 patch 上做扩散去噪', 60, 318, { size: 13 });
+        g.text('Sora 技术报告（2024-02-15）：不含模型与实现细节', 60, 338, { size: 11, mono: true, color: c.faint });
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 3.0, 3.6);
+        g.chip('最大模型：生成一分钟高保真视频', 40, 392, { align: 'left', size: 12, stroke: c.accent, color: c.accent });
+        g.chip('图像 + 视频联合训练（Video Diffusion Models）', 300, 392, { align: 'left', size: 12, stroke: c.line, color: c.sub });
+        ctx.globalAlpha = 1;
+      },
+
+      /* 7. 3D：函数与多视角 */
+      function (t) {
+        g.text('NeRF：把场景存成一个函数', 40, 104, { size: 11, mono: true, color: c.faint });
+        g.box(40, 122, 120, 54, { fill: c.bgSoft, stroke: c.lineStrong });
+        g.text('相机', 100, 150, { size: 13, align: 'center' });
+        const vx = 300, vy = 116, vw = 200, vh = 140;
+        g.box(vx, vy, vw, vh, { stroke: c.lineStrong, dash: [5, 4], fill: c.bgSoft });
+        const rays = 5;
+        for (let i = 0; i < rays; i++) {
+          const p = A(t, 0.3 + i * 0.25, 1.1 + i * 0.25);
+          const ty = vy + 20 + i * (vh - 40) / (rays - 1);
+          ctx.globalAlpha = p;
+          g.arrow(160, 150, vx + 20 + i * 30, ty, { color: c.accent, head: 6 });
+          g.dot(vx + 20 + i * 30, ty, 3.5, c.accent);
+          ctx.globalAlpha = 1;
+        }
+        ctx.globalAlpha = A(t, 1.6, 2.2);
+        g.box(540, 122, 380, 140, { fill: c.bgSoft, stroke: c.line });
+        g.text('f(x, y, z, θ, φ)', 560, 150, { size: 15, mono: true, weight: 600, color: c.accent });
+        g.arrow(560, 172, 640, 172, { color: c.faint, head: 6 });
+        g.text('密度 + 颜色', 652, 172, { size: 14 });
+        g.text('沿光线体渲染，渲染过程可微', 560, 204, { size: 12.5, color: c.sub });
+        g.text('NeRF（arXiv:2003.08934）', 560, 232, { size: 11, mono: true, color: c.faint });
+        ctx.globalAlpha = 1;
+
+        const p2 = A(t, 2.4, 3.0);
+        ctx.globalAlpha = p2;
+        g.text('换个角度看：多视角一致才算 3D', 40, 300, { size: 11, mono: true, color: c.faint });
+        const cx = 150, cy = 372, r = 46, ang = reduce ? 0.6 : t * 0.6;
+        const pts = [];
+        for (let i = 0; i < 8; i++) {
+          const sx = (i & 1) ? 1 : -1, sy = (i & 2) ? 1 : -1, sz = (i & 4) ? 1 : -1;
+          const x3 = sx * r, z3 = sz * r;
+          const rx = x3 * Math.cos(ang) - z3 * Math.sin(ang);
+          const rz = x3 * Math.sin(ang) + z3 * Math.cos(ang);
+          pts.push([cx + rx, cy + sy * r * 0.7 + rz * 0.3]);
+        }
+        const edges = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+        edges.forEach((e) => g.line(pts[e[0]][0], pts[e[0]][1], pts[e[1]][0], pts[e[1]][1], { color: c.accent, lw: 1.3 }));
+        ctx.globalAlpha = 1;
+
+        ctx.globalAlpha = A(t, 3.2, 3.8);
+        for (let i = 0; i < 9; i++) {
+          const a = ang * 1.3 + i * 0.7;
+          const bx = 420 + Math.cos(a) * (40 + i * 6), by = 372 + Math.sin(a) * (16 + i * 3);
+          ctx.beginPath(); ctx.arc(bx, by, 16 - i, 0, Math.PI * 2);
+          ctx.globalAlpha = 0.22;
+          ctx.fillStyle = c.accent; ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        g.text('3D Gaussian Splatting：1080p 下实时（≥30 fps）', 560, 356, { size: 12.5, color: c.sub });
+        g.chip('DreamFusion：用 2D 扩散模型当先验，优化 NeRF', 560, 396, { align: 'left', size: 12, stroke: c.accent, color: c.accent });
+        ctx.globalAlpha = 1;
+      }
+    ];
+
+    /* ===== 渲染 ===== */
+    function railX(i) {
+      const x0 = 80, x1 = CW - 80, n = STEPS.length;
+      return x0 + (x1 - x0) * i / (n - 1);
+    }
+
+    function drawRail(t) {
+      const n = STEPS.length;
+      g.line(railX(0), RAIL_Y, railX(n - 1), RAIL_Y, { color: c.line });
+      g.line(railX(0), RAIL_Y, railX(state.step), RAIL_Y, { color: c.accent, lw: 2 });
+      for (let i = 0; i < n; i++) {
+        const x = railX(i);
+        if (i === state.step) {
+          const pulse = reduce ? 0 : Math.sin(t * 3) * 2;
+          ctx.beginPath(); ctx.arc(x, RAIL_Y, 9 + pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5; ctx.stroke();
+          g.dot(x, RAIL_Y, 5, c.accent);
+        } else if (i < state.step) {
+          g.dot(x, RAIL_Y, 4, c.accent);
+        } else {
+          g.dot(x, RAIL_Y, 4, c.bgSoft);
+          ctx.beginPath(); ctx.arc(x, RAIL_Y, 4, 0, Math.PI * 2);
+          ctx.strokeStyle = c.lineStrong; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+        g.text(STEPS[i].rail, x, RAIL_Y + 24, {
+          size: 11, mono: true, align: 'center',
+          color: i === state.step ? c.text : c.faint
+        });
+      }
+    }
+
+    function draw(t) {
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, CW, CH);
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, CW, CH);
+      ctx.globalAlpha = 1;
+
+      const s = STEPS[state.step];
+      g.text(String(state.step + 1).padStart(2, '0') + ' / ' + STEPS.length, 40, 38, { size: 12, mono: true, color: c.accent });
+      g.text(s.kind, 104, 38, { size: 12, mono: true, color: c.sub });
+      g.text(s.caption, CW - 40, 38, { size: 13, color: c.sub, align: 'right' });
+      g.chip('示意', 40, 70, { align: 'left', size: 11, color: c.faint, stroke: c.line });
+
+      SCENES[state.step](t);
+      ctx.globalAlpha = 1;
+      drawRail(t);
+    }
+
+    function loop(now) {
+      if (visible) {
+        if (reduce) { if (dirty) { draw(6.5); dirty = false; } }
+        else draw((now - stepStart) / 1000);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    /* ===== 演示交互 ===== */
+    const stepper = $('stepper');
+    function buildStepper() {
+      stepper.innerHTML = STEPS.map((s, i) =>
+        '<button class="dot-btn" type="button" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 站：' + esc(s.title) + '">' + (i + 1) + '</button>'
+      ).join('');
+    }
+
+    function renderStep() {
+      const s = STEPS[state.step], n = STEPS.length;
+      $('stepBadge').textContent = '第 ' + (state.step + 1) + ' / ' + n + ' 站';
+      $('stepKind').textContent = s.kind;
+      $('stepTitle').textContent = s.title;
+      $('stepOne').textContent = s.one;
+      $('stepHow').innerHTML = s.how.map((v) => '<li>' + esc(v) + '</li>').join('');
+      $('stepDiff').innerHTML = s.diff.map((v) => '<li>' + esc(v) + '</li>').join('');
+      $('stepTags').innerHTML = s.tags.map((v) => '<span class="tag">' + esc(v) + '</span>').join('');
+      cv.setAttribute('aria-label', '第 ' + (state.step + 1) + ' 站：' + s.title + '。' + s.caption);
+      $('prevBtn').disabled = state.step === 0;
+      $('nextBtn').disabled = state.step === n - 1;
+      stepper.querySelectorAll('.dot-btn').forEach((b, i) => {
+        b.setAttribute('aria-current', i === state.step ? 'true' : 'false');
+        b.classList.toggle('is-done', i < state.step);
+      });
+    }
+
+    function go(i) {
+      state.step = clamp(i, 0, STEPS.length - 1);
+      stepStart = performance.now();
+      dirty = true;
+      renderStep();
+      save();
+      try { history.replaceState(null, '', '#' + (state.step + 1)); } catch (e) {}
+    }
+
+    let autoTimer = null;
+    function setAuto(on) {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      const btn = $('autoBtn');
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? '停止播放' : '自动播放';
+      if (on) {
+        autoTimer = setInterval(() => {
+          if (state.step < STEPS.length - 1) go(state.step + 1);
+          else setAuto(false);
+        }, 9000);
+      }
+    }
+
+    $('prevBtn').addEventListener('click', () => { setAuto(false); go(state.step - 1); });
+    $('nextBtn').addEventListener('click', () => { setAuto(false); go(state.step + 1); });
+    $('replayBtn').addEventListener('click', () => { stepStart = performance.now(); dirty = true; });
+    $('autoBtn').addEventListener('click', () => setAuto(!autoTimer));
+    stepper.addEventListener('click', (e) => {
+      const b = e.target.closest('.dot-btn');
+      if (!b) return;
+      setAuto(false);
+      go(Number(b.dataset.i));
+    });
+
+    function hitNode(e) {
+      const r = cv.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width * CW;
+      const y = (e.clientY - r.top) / r.height * CH;
+      if (Math.abs(y - RAIL_Y) > 26) return -1;
+      let best = -1, bd = 1e9;
+      for (let i = 0; i < STEPS.length; i++) {
+        const d = Math.abs(x - railX(i));
+        if (d < bd) { bd = d; best = i; }
+      }
+      return bd < 30 ? best : -1;
+    }
+    cv.addEventListener('click', (e) => {
+      const i = hitNode(e);
+      if (i > -1) { setAuto(false); go(i); }
+      else { stepStart = performance.now(); dirty = true; }
+    });
+    cv.addEventListener('mousemove', (e) => { cv.style.cursor = hitNode(e) > -1 ? 'pointer' : 'default'; });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.closest && e.target.closest('.quiz')) return;
+      if (e.key === 'ArrowRight') { setAuto(false); go(state.step + 1); }
+      else if (e.key === 'ArrowLeft') { setAuto(false); go(state.step - 1); }
+    });
+
+    /* ===== 对照表渲染 ===== */
+    function renderMatrix() {
+      $('matrixBody').innerHTML = MATRIX.map((row) =>
+        '<tr>' + row.map((cell) => '<td>' + esc(cell) + '</td>').join('') + '</tr>'
+      ).join('');
+    }
+
+    /* ===== 选择题 ===== */
+    const quizList = $('quizList');
+    function buildQuiz() {
+      quizList.innerHTML = QUIZ.map((q, i) => {
+        const dim = DIMS[q.dim];
+        return '<article class="q" data-qid="' + q.id + '">' +
+          '<div class="q-head"><span class="q-no mono">Q' + String(i + 1).padStart(2, '0') + '</span><span class="q-dim">' + esc(dim.name) + '</span></div>' +
+          '<p class="q-stem">' + esc(q.q) + '</p>' +
+          '<div class="q-opts" role="radiogroup" aria-label="第 ' + (i + 1) + ' 题">' +
+          q.options.map((o, j) =>
+            '<button class="opt" type="button" role="radio" aria-checked="false" data-j="' + j + '">' +
+            '<span class="opt-key mono">' + 'ABCD'[j] + '</span>' +
+            '<span class="opt-text">' + esc(o) + '</span>' +
+            '<span class="opt-why" hidden></span>' +
+            '</button>'
+          ).join('') +
+          '</div>' +
+          '<div class="q-exp" hidden>' +
+          '<p class="q-verdict"></p>' +
+          '<p><span class="label">解题原因</span></p>' +
+          '<p class="q-why-text"></p>' +
+          '<p><span class="label">来源</span></p>' +
+          '<ul class="q-srcs">' + q.srcs.map((s) => '<li><a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a></li>').join('') + '</ul>' +
+          '</div>' +
+          '</article>';
+      }).join('');
+    }
+
+    function renderQuiz() {
+      const answered = QUIZ.filter((q) => Number.isInteger(state.answers[q.id])).length;
+      $('quizProgress').textContent = '已答 ' + answered + ' / ' + QUIZ.length;
+      $('submitQuiz').disabled = state.submitted || answered < QUIZ.length;
+
+      let right = 0;
+      const perDim = {};
+      Object.keys(DIMS).forEach((k) => { perDim[k] = 0; });
+
+      QUIZ.forEach((q) => {
+        const el = quizList.querySelector('[data-qid="' + q.id + '"]');
+        const picked = state.answers[q.id];
+        const ok = picked === q.answer;
+        if (state.submitted && ok) { right++; perDim[q.dim]++; }
+        el.querySelectorAll('.opt').forEach((btn, j) => {
+          const on = picked === j;
+          btn.setAttribute('aria-checked', on ? 'true' : 'false');
+          btn.classList.toggle('is-picked', on);
+          btn.classList.toggle('is-correct', state.submitted && j === q.answer);
+          btn.classList.toggle('is-wrong', state.submitted && on && j !== q.answer);
+          const why = btn.querySelector('.opt-why');
+          why.hidden = !state.submitted;
+          why.textContent = state.submitted ? q.reasons[j] : '';
+        });
+        const exp = el.querySelector('.q-exp');
+        exp.hidden = !state.submitted;
+        el.classList.toggle('is-right', state.submitted && ok);
+        el.classList.toggle('is-miss', state.submitted && !ok);
+        if (state.submitted) {
+          el.querySelector('.q-verdict').innerHTML = ok
+            ? '<b>答对了</b> · 正确答案 ' + 'ABCD'[q.answer]
+            : '<b>答错了</b> · 你选了 ' + 'ABCD'[picked] + '，正确答案 ' + 'ABCD'[q.answer];
+          el.querySelector('.q-why-text').textContent = q.why;
+        }
+      });
+
+      const box = $('quizResult');
+      box.hidden = !state.submitted;
+      if (state.submitted) {
+        const keys = Object.keys(DIMS);
+        const weak = keys.filter((k) => perDim[k] < 2);
+        const advice = weak.length
+          ? '需要回看的类别：' + weak.map((k) => DIMS[k].name).join('、') + '。回到上面的演示与对照表，把“输出单位 / 生成方式 / 能不能自动验收”再过一遍。'
+          : '六类全部拿满。可以试着把这三问用到自己手上的工具上：它输出什么单位、怎么采样、能不能自动验收。';
+        box.innerHTML = '<div class="result">' +
+          '<div class="score">' + right + ' / ' + QUIZ.length + '</div>' +
+          '<div class="dims">' + keys.map((k) => '<span class="tag">' + esc(DIMS[k].name) + ' ' + perDim[k] + ' / 2</span>').join('') + '</div>' +
+          '<p class="advice">' + esc(advice) + '</p>' +
+          '</div>';
+      } else {
+        box.innerHTML = '';
+      }
+    }
+
+    quizList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt');
+      if (!btn || state.submitted) return;
+      const qid = btn.closest('.q').dataset.qid;
+      state.answers[qid] = Number(btn.dataset.j);
+      save();
+      renderQuiz();
+    });
+    $('submitQuiz').addEventListener('click', () => {
+      if (QUIZ.every((q) => Number.isInteger(state.answers[q.id]))) {
+        state.submitted = true;
+        save();
+        renderQuiz();
+        $('quizResult').scrollIntoView({ block: 'nearest' });
+      }
+    });
+    $('resetQuiz').addEventListener('click', () => {
+      state.answers = {};
+      state.submitted = false;
+      save();
+      renderQuiz();
+    });
+
+    /* ===== 来源渲染 ===== */
+    function renderSources() {
+      $('srcList').innerHTML = SOURCES.map((s) =>
+        '<li><a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a> <span class="when">' + esc(s.when) + '</span></li>'
+      ).join('');
+    }
+
+    /* ===== 启动 ===== */
+    (function applyHash() {
+      const m = /^#(\d{1,2})$/.exec(location.hash || '');
+      if (m) {
+        const n = Number(m[1]) - 1;
+        if (n >= 0 && n < STEPS.length) state.step = n;
+      }
+    })();
+    readTheme();
+    applyTheme(document.documentElement.getAttribute('data-theme'));
+    buildStepper();
+    renderStep();
+    renderMatrix();
+    buildQuiz();
+    renderQuiz();
+    renderSources();
+    resize();
+    window.addEventListener('resize', resize);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => { visible = es[0].isIntersecting; dirty = true; }, { threshold: 0.05 }).observe(cv);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

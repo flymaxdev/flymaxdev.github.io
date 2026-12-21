@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>前端框架的来时路：互动演示页的导览与依据 · flymaxdev</title>
+  <meta name="description" content="新做的互动演示页讲前端框架从哪来、要不要学、不学用什么、往哪走；这篇只做导览，说明页面里有什么、怎么用、结论依据在哪。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/frontend-frameworks-guide.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="前端框架的来时路：互动演示页的导览与依据">
+  <meta property="og:description" content="新做的互动演示页讲前端框架从哪来、要不要学、不学用什么、往哪走；这篇只做导览，说明页面里有什么、怎么用、结论依据在哪。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/frontend-frameworks-guide.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "前端框架的来时路：互动演示页的导览与依据",
+    "description": "新做的互动演示页讲前端框架从哪来、要不要学、不学用什么、往哪走；这篇只做导览，说明页面里有什么、怎么用、结论依据在哪。",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "inLanguage": "zh-CN",
+    "keywords": "前端框架, 科普, 互动演示",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/frontend-frameworks-guide.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-12-21">2026-12-21</time> · 前端工程 · 约 4 分钟</p>
+    <h1>前端框架的来时路：互动演示页的导览与依据</h1>
+    <p class="lede">新做了一个互动演示页，讲前端框架从哪来、要不要学、不学用什么、往哪走。这篇只做导览：页面里有什么、怎么用、结论依据在哪；科普正文按仓库规范放在演示页里。</p>
+    <ul class="tags"><li>前端框架</li><li>科普</li><li>互动演示</li></ul>
+
+    <article>
+      <h2>页面里有什么</h2>
+      <p>入口是 <a href="../lab/frontend-frameworks/">lab/frontend-frameworks/</a>，结构和其他科普页一致：演示 → 结论 → 答题 → 来源。</p>
+      <ul>
+        <li><strong>8 站 Canvas 演示</strong>：2006 手写 DOM、框架要解决的问题、组件化、工程化、代价、原生能力、三条替代路线、未来。</li>
+        <li><strong>三问三答 + 判断清单 + 三条路线对照表</strong>：结论是我的判断，论据都附链接。</li>
+        <li><strong>12 道选择题</strong>：六个部分各 2 题，全部作答后提交才显示答案、每个选项错在哪、解题原因与来源。</li>
+        <li><strong>20 条来源</strong>：逐个打开核对过标题与页面给出的日期。</li>
+      </ul>
+
+      <h2>三问三答（摘要）</h2>
+
+      <h3>要不要学？</h3>
+      <p>学「框架解决的那几件事」，不必把某个框架当信仰。生态仍按框架对齐：Stack Overflow 2025 调查（23,678 份回答，占 48.3%）里 React 44.7%、jQuery 23.4%、Next.js 20.8%、Angular 18.2%、Vue.js 17.6%、Svelte 7.2%、Astro 4.5%；但具体框架会折旧，AngularJS 官网写着支持已于 2022 年 1 月正式结束。</p>
+
+      <h3>不学用什么？</h3>
+      <p>按交互复杂度选一条：原生 Web Components + ES 模块（能不能用看 Baseline）；HTML 优先（htmx 官网写约 16k 压缩后、无依赖，Alpine 一共 15 个属性）；服务端渲染 + 岛屿（服务端出 HTML，动态区域再水合）。代价是复杂状态、路由和团队统一写法要自己扛。</p>
+
+      <h3>未来趋势？</h3>
+      <p>框架不会消失但会变薄：Svelte 3 在构建期把组件编译成命令式代码，React Compiler 自动处理记忆化，React Server Components 让服务端组件不进 JS 包，Angular Signals 细粒度更新；原生也在继续吃掉一部分（View Transitions 已覆盖 SPA 与 MPA）。但每页 JS 总量仍在涨：Web Almanac 2024 测到 2024 年移动端中位数 558 KB、桌面端 613 KB，比 2023 年涨 14%。</p>
+
+      <h2>为什么正文不写在这里</h2>
+      <p>仓库规范是：讲原理、讲演进、讲「怎么判断」的科普向文章统一用「动画演示 + 答题」，资料型说明写进答题解读并配可点开的来源。所以正文在演示页，这篇只做导览；文中出现的数字与原话同样按来源规则核对。</p>
+
+      <h2>本篇核对过的来源</h2>
+      <p>以下链接在 2026-12-21 逐个打开核对过（标题与页面给出的日期）；演示页底部有完整 20 条。</p>
+      <ul>
+        <li>jQuery 官方博客，<a href="https://blog.jquery.com/2006/08/26/jquery-10/">jQuery 1.0</a>，2006-08-26 发布。</li>
+        <li><a href="https://angularjs.org/">AngularJS 官网</a>：支持已于 2022 年 1 月结束；Why AngularJS? 一节。</li>
+        <li>React 官方教程，<a href="https://react.dev/learn/thinking-in-react">Thinking in React</a>。</li>
+        <li><a href="https://vuejs.org/about/faq.html">Vue.js FAQ</a>：2014 年由 Evan You 创建；与 Web Components 的比较。</li>
+        <li>Vite 官方文档，<a href="https://vite.dev/guide/why.html">Why Vite</a>。</li>
+        <li>HTTP Archive，<a href="https://almanac.httparchive.org/en/2024/javascript">Web Almanac 2024 · JavaScript</a>，2025-03-03 发布、2026-01-16 更新。</li>
+        <li>V8 团队，<a href="https://v8.dev/blog/cost-of-javascript-2019">The cost of JavaScript in 2019</a>，2019-06-25。</li>
+        <li>MDN：<a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components">Web Components</a>、<a href="https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility">Baseline</a>、<a href="https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API">View Transition API</a>。</li>
+        <li><a href="https://htmx.org/">htmx 官网</a>、<a href="https://alpinejs.dev/">Alpine.js 官网</a>。</li>
+        <li>Jason Miller，<a href="https://jasonformat.com/islands-architecture/">Islands Architecture</a>，2020-08-11；<a href="https://docs.astro.build/en/concepts/islands/">Astro 岛屿文档</a>。</li>
+        <li>Rich Harris，<a href="https://svelte.dev/blog/svelte-3-rethinking-reactivity">Svelte 3: Rethinking reactivity</a>，2019-04-22。</li>
+        <li>React 官方：<a href="https://react.dev/learn/react-compiler">React Compiler</a>、<a href="https://react.dev/blog/2023/03/22/react-labs-what-we-have-been-working-on-march-2023">React Labs 2023-03-22</a>。</li>
+        <li>Angular 官方，<a href="https://angular.dev/guide/signals">Signals</a>。</li>
+        <li>Stack Overflow，<a href="https://survey.stackoverflow.co/2025/technology">2025 Developer Survey · Technology</a>。</li>
+      </ul>
+    </article>
+
+    <nav class="pager">
+      <a class="next" href="./popular-science-writing-guide.html"><span>下一篇</span>科普向文章怎么写：动画演示 + 答题，资料放进解读</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>
