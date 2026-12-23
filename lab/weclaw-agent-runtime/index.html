@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>从 Prompt 到 Agent Runtime：WeClaw 交互式解构 · flymaxdev</title>
+<meta name="description" content="12 章 Canvas 动画 + 17 道选择题，拆开腾讯 WeClaw 一年工程复盘：Agent Loop、上下文四层治理、Checkpoint 与恢复边界、Agent Runtime 四层、评测留出集，以及本地能不能跑。">
+<link rel="canonical" href="https://flymaxdev.github.io/lab/weclaw-agent-runtime/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="飞翔的麦克斯">
+<meta property="og:title" content="从 Prompt 到 Agent Runtime：WeClaw 交互式解构 · flymaxdev">
+<meta property="og:description" content="12 章 Canvas 动画 + 17 道选择题：Harness、Runtime、上下文、状态与评测怎么决定 Agent 能不能把事做完。">
+<meta property="og:url" content="https://flymaxdev.github.io/lab/weclaw-agent-runtime/">
+<meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#090e1a" id="themeColor">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('homeTheme');
+      if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+<style>
+:root{--radius:16px}
+[data-theme="dark"]{
+  --bg:#090e1a; --bg2:#0d1426; --card:#131d33; --card2:#18243d; --line:#253455;
+  --text:#e8eefc; --dim:#91a3c7; --muted:#63769c;
+  --cyan:#4fd1c5; --blue:#60a5fa; --amber:#f6ad55; --red:#f87171;
+  --purple:#a78bfa; --green:#34d399;
+  --glow1:#172748; --glow2:#1a1b3d;
+  --code-bg:#070b15; --code-ink:#bcd0f0;
+  --danger-ink:#ffb4b4; --insight-ink:#d8cdf9;
+  --topbar:color-mix(in srgb, var(--bg) 86%, transparent);
+  --chip:color-mix(in srgb, var(--bg) 72%, transparent);
+  --veil:color-mix(in srgb, var(--bg) 50%, transparent);
+  --veil-soft:color-mix(in srgb, var(--bg) 35%, transparent);
+}
+[data-theme="macaron"]{
+  --bg:#fdf4ef; --bg2:#f8ebe4; --card:#ffffff; --card2:#fdf4ef; --line:#e3d7ea;
+  --text:#453d57; --dim:#6f6685; --muted:#8f87a6;
+  --cyan:#0f8f85; --blue:#2f6fc4; --amber:#b06a12; --red:#c93a5b;
+  --purple:#6b4bb0; --green:#1c8a5e;
+  --glow1:#ffe1ec; --glow2:#ddf2e8;
+  --code-bg:#f6ebe4; --code-ink:#4a4060;
+  --danger-ink:#a32a48; --insight-ink:#4a3a78;
+  --topbar:color-mix(in srgb, var(--bg) 86%, transparent);
+  --chip:color-mix(in srgb, var(--bg) 72%, transparent);
+  --veil:color-mix(in srgb, var(--bg) 50%, transparent);
+  --veil-soft:color-mix(in srgb, var(--bg) 35%, transparent);
+}
+[data-theme="classic"]{
+  --bg:#ece0c6; --bg2:#e4d6b6; --card:#f6ecd6; --card2:#fbf4e2; --line:#cbb894;
+  --text:#3a2c1c; --dim:#6d5a3e; --muted:#8f7b5c;
+  --cyan:#157a70; --blue:#2a63a8; --amber:#9a5a0c; --red:#a8402c;
+  --purple:#5f429f; --green:#2b7248;
+  --glow1:#e6d7b4; --glow2:#d9cdb0;
+  --code-bg:#e2d4b4; --code-ink:#3f3120;
+  --danger-ink:#8c2f1c; --insight-ink:#4c3a7a;
+  --topbar:color-mix(in srgb, var(--bg) 86%, transparent);
+  --chip:color-mix(in srgb, var(--bg) 72%, transparent);
+  --veil:color-mix(in srgb, var(--bg) 50%, transparent);
+  --veil-soft:color-mix(in srgb, var(--bg) 35%, transparent);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 15% -10%,var(--glow1) 0%,transparent 60%),radial-gradient(900px 500px at 95% 5%,var(--glow2) 0%,transparent 55%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+code,.mono{font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+
+/* Hero */
+.hero{padding:64px 0 40px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;left:50%;top:0;width:900px;height:500px;transform:translateX(-50%);background:radial-gradient(ellipse,color-mix(in srgb, var(--cyan) 9%, transparent),transparent 70%);pointer-events:none}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;color:var(--cyan);border:1px solid color-mix(in srgb, var(--cyan) 35%, transparent);background:color-mix(in srgb, var(--cyan) 8%, transparent);padding:5px 14px;border-radius:999px}
+.hero h1{font-size:clamp(32px,5vw,58px);line-height:1.18;margin:20px 0 12px;letter-spacing:-.02em;font-weight:800}
+.hero h1 span{background:linear-gradient(95deg,var(--cyan),var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:17px;color:var(--dim);max-width:780px;margin:0 0 26px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:13px;color:var(--muted)}
+.meta b{color:var(--dim);font-weight:600}
+.quote-hero{margin-top:32px;padding:20px 26px;border-left:3px solid var(--cyan);background:linear-gradient(90deg,color-mix(in srgb, var(--cyan) 10%, transparent),transparent);border-radius:0 12px 12px 0;font-size:19px;font-weight:600}
+.quote-hero small{display:block;font-size:13px;color:var(--dim);font-weight:400;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:30px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kpi .v{font-size:24px;font-weight:800;font-family:Consolas,monospace;color:var(--cyan)}
+.kpi .l{font-size:12px;color:var(--dim);margin-top:2px}
+
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:50;background:var(--topbar);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar .inner{display:flex;align-items:center;gap:16px;height:58px}
+.brand{font-weight:800;font-size:15px;letter-spacing:.03em;white-space:nowrap}
+.brand em{font-style:normal;color:var(--cyan)}
+.navlinks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{padding:6px 11px;border-radius:8px;font-size:13px;color:var(--dim);white-space:nowrap}
+.navlinks a:hover{background:var(--card2);color:var(--text);text-decoration:none}
+.hud{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.score{font-size:13px;background:color-mix(in srgb, var(--cyan) 12%, transparent);border:1px solid color-mix(in srgb, var(--cyan) 35%, transparent);color:var(--cyan);padding:5px 12px;border-radius:999px;font-weight:700}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--text);padding:6px 12px;border-radius:8px;font-size:13px;cursor:pointer;transition:.18s}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.active{background:color-mix(in srgb, var(--cyan) 16%, transparent);border-color:var(--cyan);color:var(--cyan)}
+.btn.sm{padding:4px 9px;font-size:12px}
+
+/* Sections */
+section{padding:48px 0;border-bottom:1px solid color-mix(in srgb, var(--line) 60%, transparent)}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.sec-head .idx{font-family:Consolas,monospace;font-size:13px;color:var(--cyan);border:1px solid color-mix(in srgb, var(--cyan) 35%, transparent);padding:2px 8px;border-radius:6px}
+.sec-head h2{font-size:26px;margin:0;font-weight:800}
+.sec-head p{margin:0;color:var(--dim);font-size:14px}
+
+/* Overview */
+.arc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.arc-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden}
+.arc-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),transparent)}
+.arc-card:nth-child(2):before{background:linear-gradient(90deg,var(--amber),transparent)}
+.arc-card:nth-child(3):before{background:linear-gradient(90deg,var(--purple),transparent)}
+.arc-card .step{font-family:Consolas,monospace;color:var(--cyan);font-size:12px}
+.arc-card:nth-child(2) .step{color:var(--amber)}
+.arc-card:nth-child(3) .step{color:var(--purple)}
+.arc-card h3{margin:8px 0 8px;font-size:18px}
+.arc-card p{margin:0;color:var(--dim);font-size:13.5px}
+.arc-card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tag{font-size:11px;padding:3px 8px;border-radius:6px;background:color-mix(in srgb, var(--blue) 10%, transparent);border:1px solid color-mix(in srgb, var(--blue) 22%, transparent);color:var(--blue)}
+.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:20px}
+.mod{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.mod b{color:var(--cyan);font-size:13.5px;display:block}
+.mod span{font-size:12.5px;color:var(--dim)}
+
+/* Explorer */
+.explorer{display:grid;grid-template-columns:252px 1fr;gap:20px;align-items:start}
+.chapters{position:sticky;top:76px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.chapters .cap{font-size:11px;letter-spacing:.12em;color:var(--muted);padding:6px 10px 10px}
+.ch{display:flex;align-items:center;gap:10px;width:100%;text-align:left;appearance:none;border:1px solid transparent;background:transparent;color:var(--dim);padding:9px 10px;border-radius:9px;cursor:pointer;font-size:13px;transition:.18s}
+.ch:hover{background:var(--card2);color:var(--text)}
+.ch.on{background:color-mix(in srgb, var(--cyan) 12%, transparent);border-color:color-mix(in srgb, var(--cyan) 35%, transparent);color:var(--text);font-weight:700}
+.ch .num{font-family:Consolas,monospace;font-size:11px;color:var(--muted);width:22px}
+.ch.on .num{color:var(--cyan)}
+.ch .done{margin-left:auto;color:var(--green);font-size:12px;display:none}
+.ch.completed .done{display:block}
+.ch .prog{margin-left:auto;font-size:10px;color:var(--muted)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.chapter-head{padding:22px 26px 16px;border-bottom:1px solid var(--line)}
+.chapter-head .kick{font-family:Consolas,monospace;font-size:12px;color:var(--cyan);letter-spacing:.08em}
+.chapter-head h3{margin:6px 0 8px;font-size:24px;font-weight:800}
+.chapter-head .lead{margin:0;color:var(--dim);font-size:15px}
+.canvas-box{position:relative;background:var(--bg2);border-bottom:1px solid var(--line)}
+#stage-canvas{display:block;width:100%;height:340px}
+.canvas-bar{position:absolute;left:14px;top:12px;right:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:10px}
+.scene-name{font-size:11px;font-family:Consolas,monospace;color:var(--dim);background:var(--chip);padding:4px 10px;border-radius:6px;border:1px solid color-mix(in srgb, var(--line) 80%, transparent)}
+.canvas-actions{display:flex;gap:6px;pointer-events:auto}
+.canvas-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 26px;background:var(--veil);border-bottom:1px solid var(--line);min-height:48px}
+.canvas-controls .hint{font-size:12px;color:var(--muted);margin-right:4px}
+.ctrl-btn{appearance:none;border:1px solid color-mix(in srgb, var(--cyan) 40%, transparent);background:color-mix(in srgb, var(--cyan) 10%, transparent);color:var(--cyan);padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer}
+.ctrl-btn:hover{background:color-mix(in srgb, var(--cyan) 20%, transparent)}
+.ctrl-btn.warn{border-color:color-mix(in srgb, var(--amber) 45%, transparent);background:color-mix(in srgb, var(--amber) 10%, transparent);color:var(--amber)}
+.ctrl-range{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.ctrl-range input{accent-color:var(--cyan);width:130px}
+.prose{padding:20px 26px}
+.prose ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.prose li{position:relative;padding-left:20px;font-size:14px;color:var(--dim)}
+.prose li:before{content:"";position:absolute;left:2px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+.prose li b{color:var(--text);font-weight:700}
+.prose li em{font-style:normal;color:var(--amber);font-weight:700}
+.insight{margin-top:16px;padding:13px 16px;background:color-mix(in srgb, var(--purple) 8%, transparent);border:1px solid color-mix(in srgb, var(--purple) 28%, transparent);border-radius:10px;font-size:13.5px;color:var(--insight-ink)}
+.insight b{color:var(--purple)}
+.quiz{padding:20px 26px 26px;border-top:1px solid var(--line);background:var(--veil-soft)}
+.quiz-title{font-size:12px;font-family:Consolas,monospace;color:var(--amber);letter-spacing:.1em;margin-bottom:14px}
+.qbox{margin-bottom:18px}
+.qbox:last-child{margin-bottom:0}
+.qtext{font-size:15px;font-weight:700;margin-bottom:11px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--dim);padding:10px 13px;border-radius:9px;cursor:pointer;font-size:13.5px;transition:.16s}
+.opt:hover:not(:disabled){border-color:var(--blue);color:var(--text)}
+.opt .k{font-family:Consolas,monospace;color:var(--muted);font-weight:700}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--green);background:color-mix(in srgb, var(--green) 12%, transparent);color:var(--text)}
+.opt.right .k{color:var(--green)}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb, var(--red) 11%, transparent);color:var(--text)}
+.opt.wrong .k{color:var(--red)}
+.exp{margin-top:10px;padding:10px 13px;border-radius:8px;font-size:13px;display:none;background:color-mix(in srgb, var(--blue) 8%, transparent);border:1px solid color-mix(in srgb, var(--blue) 25%, transparent);color:var(--dim)}
+.exp.show{display:block}
+.exp b{color:var(--blue)}
+.chapter-nav{display:flex;justify-content:space-between;gap:10px;padding:16px 26px;border-top:1px solid var(--line)}
+
+/* Feasibility */
+.callout{border:1px solid color-mix(in srgb, var(--red) 40%, transparent);background:linear-gradient(100deg,color-mix(in srgb, var(--red) 12%, transparent),color-mix(in srgb, var(--amber) 5%, transparent));border-radius:var(--radius);padding:20px 24px;margin-bottom:22px}
+.callout h3{margin:0 0 8px;font-size:17px;color:var(--danger-ink)}
+.callout p{margin:0;font-size:14px;color:var(--dim)}
+.callout b{color:var(--text)}
+.callout .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--dim)}
+.badge.no{border-color:color-mix(in srgb, var(--red) 40%, transparent);color:var(--danger-ink)}
+.badge.yes{border-color:color-mix(in srgb, var(--green) 40%, transparent);color:var(--green)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--card2);color:var(--cyan);font-weight:700;font-size:12px;letter-spacing:.03em}
+tr:last-child td{border-bottom:none}
+td{color:var(--dim)}
+td b{color:var(--text)}
+.rate{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;white-space:nowrap;font-weight:700}
+.rate.g{background:color-mix(in srgb, var(--green) 14%, transparent);color:var(--green);border:1px solid color-mix(in srgb, var(--green) 30%, transparent)}
+.rate.y{background:color-mix(in srgb, var(--amber) 14%, transparent);color:var(--amber);border:1px solid color-mix(in srgb, var(--amber) 30%, transparent)}
+.rate.r{background:color-mix(in srgb, var(--red) 14%, transparent);color:var(--red);border:1px solid color-mix(in srgb, var(--red) 30%, transparent)}
+.mvp-frame{background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:22px 0}
+#mvp-canvas{display:block;width:100%;height:300px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+.step-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.step-card h4{margin:0 0 10px;font-size:15px;color:var(--cyan)}
+.step-card h4 span{font-family:Consolas,monospace;color:var(--muted);margin-right:8px}
+.step-card p{margin:0 0 10px;font-size:13px;color:var(--dim)}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:9px;padding:12px 14px;overflow-x:auto;font-size:12px;line-height:1.65;color:var(--code-ink);margin:0}
+.risks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+.risk{background:color-mix(in srgb, var(--amber) 6%, transparent);border:1px solid color-mix(in srgb, var(--amber) 25%, transparent);border-radius:10px;padding:14px 16px;font-size:13px;color:var(--dim)}
+.risk b{display:block;color:var(--amber);margin-bottom:4px}
+
+/* Takeaways */
+.judgements{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.j{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:13.5px;color:var(--dim)}
+.j .n{font-family:Consolas,monospace;color:var(--cyan);font-size:12px;margin-right:8px}
+.j b{color:var(--text)}
+.final-note{margin-top:22px;padding:22px 24px;background:linear-gradient(120deg,color-mix(in srgb, var(--cyan) 10%, transparent),color-mix(in srgb, var(--purple) 8%, transparent));border:1px solid color-mix(in srgb, var(--cyan) 30%, transparent);border-radius:var(--radius);font-size:15px}
+footer{padding:30px 0 50px;color:var(--muted);font-size:12.5px}
+footer a{color:var(--dim)}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--card2);border:1px solid var(--cyan);color:var(--cyan);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:100}
+.toast.show{opacity:1;transform:none}
+/* 站内导航与主题按钮 */
+.topbar .btn{white-space:nowrap}
+#themeToggle{min-width:34px;text-align:center}
+/* 来源清单 */
+.src-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}
+.src-list li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--dim);line-height:1.65}
+.src-list li b{color:var(--text);font-weight:700}
+.src-list li i{font-style:normal;color:var(--muted);font-size:12px}
+.src-note{font-size:13px;color:var(--muted);margin:0 0 16px}
+@media(max-width:900px){
+  .explorer{grid-template-columns:1fr}
+  .chapters{position:static;display:flex;gap:6px;overflow-x:auto;padding:8px}
+  .chapters .cap{display:none}
+  .ch{min-width:140px;flex:0 0 auto}
+  .ch .prog{display:none}
+  .arc{grid-template-columns:1fr}
+  #stage-canvas{height:300px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <div class="eyebrow">◈ 交互式技术复盘 · Canvas + 文字 + 闯关答题</div>
+  <h1>从 Prompt 到 <span>Agent Runtime</span><br>WeClaw 从零开始做 Agent</h1>
+  <p class="sub">把「DeepSeek-V4.1 吞吐提升 100%」从几周工程师攻坚，变成手机上一句话的云端托付——靠的不是模型变聪明，而是 Harness、Runtime、上下文、状态与评测这一整套躯干。用可运行的动画把这篇万字复盘拆开看。</p>
+  <div class="meta">
+    <span><b>来源</b> 腾讯技术工程 · 微信公众号</span>
+    <span><b>作者</b> sarlmolchen</span>
+    <span><b>发布</b> 2026-12-22</span>
+    <span><b>原文</b> mp.weixin.qq.com/s/rSJepGBkJR1Pj8udg6CydA</span>
+  </div>
+  <div class="quote-hero">
+    「模型负责处理不确定性，程序负责提供边界、状态和执行保障。」
+    <small>全文最重要的一句工程判断：当 Agent 在真实业务中反复失败，先别怪模型。</small>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="v">12 章</div><div class="l">一年工程演进的完整复盘</div></div>
+    <div class="kpi"><div class="v">30s → 29.1s</div><div class="l">框架提速 10× 的真实收益</div></div>
+    <div class="kpi"><div class="v">35K → 5</div><div class="l">MCP 工具定义到统一执行入口</div></div>
+    <div class="kpi"><div class="v">7h / 8h</div><div class="l">长任务崩溃不能从头再来</div></div>
+    <div class="kpi"><div class="v">64 → 60</div><div class="l">留出集总分回落暴露过拟合</div></div>
+  </div>
+</header>
+
+<div class="topbar">
+  <div class="wrap inner">
+    <a class="btn sm" href="../../prototypes.html">← 原型列表</a>
+    <a class="btn sm" href="../../posts/weclaw-agent-runtime-guide.html">导览与来源</a>
+    <div class="brand">WeClaw <em>Decoded</em></div>
+    <div class="navlinks">
+      <a href="#overview">总览</a>
+      <a href="#explorer">12 章交互解构</a>
+      <a href="#feasibility">本地可行性</a>
+      <a href="#takeaways">工程判断</a>
+      <a href="#sources">来源</a>
+    </div>
+    <div class="hud">
+      <span class="score" id="score-hud">得分 0 / 17</span>
+      <button class="btn sm" id="reset-btn">重置答题</button>
+      <button class="btn sm" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<section id="overview">
+  <div class="sec-head"><span class="idx">MAP</span><h2>全文主线：三个工程重心</h2><p>不是严格代际划分，而是问题自然升级的顺序</p></div>
+  <div class="arc">
+    <div class="arc-card"><div class="step">重心 01 · 能力</div><h3>让模型把事做出来</h3><p>选 Python 抢生态迭代速度；从 Graph 编排收敛到可控的 Agent Loop；用 5 个核心抽象支撑 ReAct 循环。</p><div class="tags"><span class="tag">Python + asyncio</span><span class="tag">AgentBase / AgentState</span><span class="tag">GraphBuilder</span></div></div>
+    <div class="arc-card"><div class="step">重心 02 · 稳定</div><h3>让任务可靠地完成</h3><p>Context Engineering 四层治理；工具分层与 MCP 统一执行；配置热更新与会话版本锁；QA 状态机、Checkpoint 与恢复边界。</p><div class="tags"><span class="tag">Progressive Disclosure</span><span class="tag">CAS</span><span class="tag">Agent Team</span></div></div>
+    <div class="arc-card"><div class="step">重心 03 · 运行</div><h3>作为云服务长期运行</h3><p>接入 / 控制 / 执行 / 存储四层 Runtime；Middleware 与 Plugin 扩展；Langfuse Trace + 无泄漏评测飞轮；Memory 探索。</p><div class="tags"><span class="tag">MCP / AG-UI</span><span class="tag">Langfuse</span><span class="tag">Holdout</span></div></div>
+  </div>
+  <div class="modules">
+    <div class="mod"><b>Astra-LLM</b><span>模型部署与 API 网关</span></div>
+    <div class="mod"><b>WeClaw-Core</b><span>后端开发框架，运行抽象与扩展机制</span></div>
+    <div class="mod"><b>WeClaw-Agent</b><span>完整后端实例，内置适配 WeLM 的 Harness</span></div>
+    <div class="mod"><b>WeClaw-Client-SDK</b><span>适配 Web 与小程序前端</span></div>
+    <div class="mod"><b>Agent-Optimize</b><span>提示词、工具、Skill、策略评测与迭代</span></div>
+    <div class="mod"><b>Model-Optimize</b><span>模型后训练</span></div>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin:16px 0 0">一句话区分：<b style="color:var(--text)">Agent Framework 解决开发问题，Agent Platform 还要解决运行、治理和持续优化问题。</b>这一年大部分工程量花在后者。</p>
+</section>
+
+<section id="explorer">
+  <div class="sec-head"><span class="idx">01—12</span><h2>逐章交互解构</h2><p>每章：动态画布演示 → 核心文字解读 → 即时判分答题；进度自动保存在本机</p></div>
+  <div class="explorer">
+    <aside class="chapters" id="chapter-list"><div class="cap">章节导航 · 点击切换画布</div></aside>
+    <div class="stage">
+      <div class="chapter-head">
+        <div class="kick" id="ch-kick"></div>
+        <h3 id="ch-title"></h3>
+        <p class="lead" id="ch-lead"></p>
+      </div>
+      <div class="canvas-box">
+        <div class="canvas-bar">
+          <span class="scene-name" id="scene-name"></span>
+          <div class="canvas-actions"><button class="btn sm" id="pause-btn">⏸ 暂停</button></div>
+        </div>
+        <canvas id="stage-canvas"></canvas>
+      </div>
+      <div class="canvas-controls" id="canvas-controls"></div>
+      <div class="prose" id="ch-prose"></div>
+      <div class="quiz">
+        <div class="quiz-title">◆ 随堂检测 · 选出最符合原文工程判断的一项</div>
+        <div id="quiz-box"></div>
+      </div>
+      <div class="chapter-nav">
+        <button class="btn" id="prev-btn">← 上一章</button>
+        <button class="btn" id="next-btn">下一章 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="feasibility">
+  <div class="sec-head"><span class="idx">LOCAL</span><h2>在本地使用这个项目，可行吗？</h2><p>先辨明「哪个 WeClaw」，再谈「能不能跑起来」</p></div>
+
+  <div class="callout">
+    <h3>⚠ 关键结论：文章里的 WeClaw 是腾讯内部生产平台，未开源，无法直接本地安装</h3>
+    <p>文中 6 个组件（Astra-LLM、WeClaw-Core、WeClaw-Agent、Client-SDK、Agent-Optimize、Model-Optimize）没有公开仓库、安装包或镜像，深度绑定 <b>wxmesh / Svrkit、Astra-Ray、WeLM、TTLKV、TableKV、TDSQL、微信后台 CGI</b> 等内部设施。GitHub 上多个同名 <code>WeClaw</code>（<code>fastclaw-ai/weclaw</code>、<code>shp-ai/weclaw</code>、<code>MegaSuperKitty/WeClaw</code>）是<b>微信/QQ ↔ 本地 Agent 的桥接器或个人助理</b>，与本文的云端 Agent Runtime <b>同名但不同物</b>。</p>
+    <div class="badges">
+      <span class="badge no">✕ 直接部署原项目：不可行</span>
+      <span class="badge yes">✓ 按文章蓝图本地复刻核心架构：完全可行</span>
+      <span class="badge yes">✓ 借用同名开源桥接器做手机入口：可行</span>
+    </div>
+  </div>
+
+  <h3 style="font-size:16px;margin:0 0 12px">能力对照与本地替代映射</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:20%">文章中的能力</th><th style="width:26%">腾讯内部实现</th><th style="width:34%">本地开源替代</th><th style="width:20%">可行性</th></tr></thead>
+      <tbody>
+        <tr><td><b>模型供给 / 网关</b></td><td>Astra-LLM、WeLM 适配</td><td>OpenAI 兼容 API（DeepSeek / 中继平台）、Ollama / vLLM 本地推理</td><td><span class="rate g">高 · 开箱即用</span></td></tr>
+        <tr><td><b>Agent Loop</b></td><td>5 个抽象 + LangGraph StateGraph</td><td>LangGraph（Python）或自写 async while 循环 + Pydantic State</td><td><span class="rate g">高 · 核心可直接照搬</span></td></tr>
+        <tr><td><b>工具与 MCP</b></td><td>MCP 统一执行器 + 强类型校验</td><td>mcp Python SDK / FastMCP + 固定 execute_mcp 入口 + JSON Schema 校验</td><td><span class="rate g">高</span></td></tr>
+        <tr><td><b>Skill 渐进披露</b></td><td>DirectoryToolLoader / SkillLoader</td><td>标准目录 <code>SKILL.md / config.json / references</code> + 启动时校验，几十行代码</td><td><span class="rate g">高 · 最易复刻</span></td></tr>
+        <tr><td><b>上下文四层治理</b></td><td>tool_result 压缩、recall_context、沙箱外置、前端可见</td><td>结构化概要程序 + 本地工作区目录 + 容量条与手动压缩入口</td><td><span class="rate y">中高 · 需自行调参</span></td></tr>
+        <tr><td><b>会话状态 / Checkpoint</b></td><td>Session Store + TTLKV / TableKV / TDSQL + CAS</td><td>SQLite（单机）→ PostgreSQL（版本列 CAS）→ Temporal（Durable Execution）</td><td><span class="rate y">中高 · 幂等需自己设计</span></td></tr>
+        <tr><td><b>执行沙箱</b></td><td>云端隔离沙箱 + 免执行通道读写</td><td>Docker 容器 / 本地受限工作区 + 资源配额；强隔离需 K8s / gVisor</td><td><span class="rate y">中 · 安全边界要额外投入</span></td></tr>
+        <tr><td><b>前后端协议</b></td><td>AG-UI 事件 + 微信 CGI Long Polling</td><td>FastAPI + SSE 流式事件（可对齐 AG-UI schema）；手机端用同名开源桥接器</td><td><span class="rate g">高</span></td></tr>
+        <tr><td><b>热更新与版本锁</b></td><td>ConfigWatcher 30s + 会话级快照</td><td>watchdog / mtime 指纹轮询 + 任务启动时冻结 config snapshot</td><td><span class="rate g">高</span></td></tr>
+        <tr><td><b>可观测 / 评测</b></td><td>Langfuse + 内部 IDKey / WeCube + 留出集飞轮</td><td>Langfuse 自部署（Docker）+ pytest 评测集 + 搜索集/留出集 1:1 隔离</td><td><span class="rate g">高 · 评测思路可直接照搬</span></td></tr>
+        <tr><td><b>多 Agent / Team</b></td><td>SubAgentExecutor + 异步消息通知</td><td>LangGraph Subgraph / 独立会话 + 队列通知，做成可开关中间件</td><td><span class="rate y">中 · 协调成本高</span></td></tr>
+        <tr><td><b>微信后台大规模接入 / 权限治理</b></td><td>Svrkit 票据认证、微信 KV、企业权限与审计</td><td>个人场景可省略；团队场景用 OAuth2 + 审计日志 + 人工确认闸门</td><td><span class="rate r">低 · 无内部设施无法等价复现</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mvp-frame">
+    <canvas id="mvp-canvas"></canvas>
+  </div>
+
+  <h3 style="font-size:16px;margin:0 0 6px">本地最小可行路径（单用户 / 小团队）</h3>
+  <p style="font-size:13px;color:var(--dim);margin:0">不需要一步到位复刻 6 个组件。按文章「可靠性优先」的顺序分三阶段推进，每阶段都能独立跑通并验证。</p>
+  <div class="steps">
+    <div class="step-card"><h4><span>STAGE 1</span>跑通可控 Agent Loop</h4><p>目标：把「一句话 → 多轮工具调用 → 流式回答」稳定跑起来，状态不放在进程内存里。</p><pre>pip install langgraph langchain-openai \
+  fastapi uvicorn mcp
+# 目录
+core/  state.py  graph.py
+skills/ &lt;name&gt;/SKILL.md
+session/ sqlite_checkpoint.db</pre></div>
+    <div class="step-card"><h4><span>STAGE 2</span>补齐长任务可靠性</h4><p>目标：崩溃可从 Checkpoint 续跑；高风险操作幂等 + 人工确认；上下文不再爆炸。</p><pre># 关键清单
+QA 状态机 + 心跳 + version 列 CAS
+幂等键 + 先查远端再推进
+tool_result 压缩 + recall_context
+大日志落工作区，仅回传路径
+ConfigWatcher + 会话版本锁定</pre></div>
+    <div class="step-card"><h4><span>STAGE 3</span>可观测与评测闭环</h4><p>目标：能解释每次改动到底变好了还是过拟合，并按需启用子 Agent。</p><pre>docker run -d -p 3000:3000 \
+  langfuse/langfuse
+# 搜索集 / 留出集 1:1 切分
+# 五步归因 + 相似度去重防泄漏
+# Agent Team 做成独立可开关中间件</pre></div>
+  </div>
+
+  <div class="risks">
+    <div class="risk"><b>最大难点不是框架，是外部副作用</b>Checkpoint 只保存图状态；GPU 申请、服务发布等不可重复操作必须配幂等键与「先查询远端状态」策略。</div>
+    <div class="risk"><b>本地沙箱 ≠ 安全隔离</b>直接读写本机目录风险高，涉及删除/发布/付费的操作要走 Docker 隔离与人工确认闸门。</div>
+    <div class="risk"><b>成本与噪声</b>长任务 token 消耗大、Trace 数据偏斜严重；上下文压缩过勤会破坏前缀缓存命中、诱发重复重读。</div>
+    <div class="risk"><b>别踩同名项目坑</b>想从手机上远程指挥，可用 <code>fastclaw-ai/weclaw</code>（Go 桥）或 <code>MegaSuperKitty/WeClaw</code>（带 Web Console 的个人版），但它们不具备本文的生产级 Runtime。</div>
+  </div>
+
+  <div class="qbox" style="margin-top:24px;padding-top:18px;border-top:1px solid var(--line)" id="feasibility-quiz"></div>
+</section>
+
+<section id="takeaways">
+  <div class="sec-head"><span class="idx">11</span><h2>这一年沉淀的 7 条工程判断</h2><p>比任何单个模块都更值得抄走的部分</p></div>
+  <div class="judgements">
+    <div class="j"><span class="n">01</span><b>可靠性是前提：</b>模型答得好 ≠ 任务能完成，用户敢不敢托付长任务取决于状态、Checkpoint、幂等与恢复。</div>
+    <div class="j"><span class="n">02</span><b>Context Engineering 是核心能力：</b>每轮推理都重新决定什么信息值得进上下文，而不是把窗口塞满。</div>
+    <div class="j"><span class="n">03</span><b>Harness 边界由可验证行为决定：</b>适合程序约束的别只写 Prompt，适合模型判断的别全硬编码。</div>
+    <div class="j"><span class="n">04</span><b>多 Agent 按任务结构使用：</b>并行、隔离、专业化有收益，通信与聚合也有成本，不是越多越先进。</div>
+    <div class="j"><span class="n">05</span><b>优化要形成证据闭环：</b>Trace 记过程，Eval 定义预期，留出集减少误判，原始轨迹让结果可审查。</div>
+    <div class="j"><span class="n">06</span><b>平台能力既要可调用也要可治理：</b>MCP / CLI 让 Agent 操作系统，认证、授权、审计、配额决定能否进生产。</div>
+    <div class="j"><span class="n">07</span><b>长任务体验来自过程可控：</b>进度、工具调用视图、上下文用量、子 Agent 状态，都是信任机制的一部分。</div>
+  </div>
+  <div class="final-note">
+    <b>如果只保留一句话：</b>当 Agent 在真实业务中反复失败时，不要第一时间归咎于模型能力不足。先检查上下文是否正确、工具是否可靠、状态是否完整、执行环境是否隔离、评测是否公平。工程不能替代模型能力，但决定了模型能力能否稳定发挥出来。
+  </div>
+</section>
+
+</main>
+
+<section id="sources">
+  <div class="sec-head"><span class="idx">REF</span><h2>核对过的来源</h2><p>2026-12-23 逐个打开确认标题与页面给出的日期</p></div>
+  <p class="src-note">页面上的数字与原话都来自下面第一篇原文；其余是原文延伸阅读与本篇核对用的对照资料。</p>
+  <ul class="src-list">
+    <li><b>原文</b>　sarlmolchen，《从 Prompt 到 Agent Runtime：WeClaw 从零开始做Agent》，腾讯技术工程（微信公众号），2026-12-22 17:46。<br><a href="https://mp.weixin.qq.com/s/rSJepGBkJR1Pj8udg6CydA" target="_blank" rel="noopener">mp.weixin.qq.com/s/rSJepGBkJR1Pj8udg6CydA</a></li>
+    <li><b>上下文工程</b>　Anthropic，<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering for AI agents</a>，2025-09-29。原文用它解释 context rot 与「每轮重新决定放什么进上下文」。</li>
+    <li><b>Agent 模式</b>　Anthropic，<a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a>，2024-12-19。Orchestrator-Workers、Parallelization 等模式出处。</li>
+    <li><b>持久化执行</b>　<a href="https://temporal.io/" target="_blank" rel="noopener">Temporal 官网</a>（Durable Execution Solutions）。原文用它对照「Checkpoint 不等于 exactly-once」。</li>
+    <li><b>MCP</b>　<a href="https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro" target="_blank" rel="noopener">What is the Model Context Protocol (MCP)?</a>，2026-07-28 版规范入门。</li>
+    <li><b>AG-UI</b>　<a href="https://github.com/ag-ui-protocol/ag-ui" target="_blank" rel="noopener">ag-ui-protocol/ag-ui</a>，Agent 与前端应用之间的事件协议，仓库 README 标注 1.0 规范已冻结。</li>
+    <li><b>改进闭环</b>　OpenAI Cookbook，<a href="https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop" target="_blank" rel="noopener">Build an Agent Improvement Loop with Traces, Evals, and Codex</a>，2026-05-12。</li>
+    <li><b>Skill 评测</b>　OpenAI，<a href="https://developers.openai.com/blog/eval-skills" target="_blank" rel="noopener">Testing Agent Skills Systematically with Evals</a>，2026-01-22。</li>
+    <li><b>恢复与幂等</b>　LangGraph，<a href="https://github.com/langchain-ai/docs/blob/main/src/oss/langgraph/functional-api.mdx" target="_blank" rel="noopener">Functional API overview</a>：resume 从 checkpoint 边界 replay，副作用要放进 task 并保证幂等。</li>
+    <li><b>同名项目</b>　<a href="https://github.com/fastclaw-ai/weclaw" target="_blank" rel="noopener">fastclaw-ai/weclaw</a>、<a href="https://github.com/shp-ai/weclaw" target="_blank" rel="noopener">shp-ai/weclaw</a>（微信 ↔ 本地 Agent 桥接器，Go）；<a href="https://github.com/MegaSuperKitty/WeClaw" target="_blank" rel="noopener">MegaSuperKitty/WeClaw</a>（手机 QQ ↔ Windows 个人助理，带 Web Console）。<i>均与原文的腾讯内部平台不同物。</i></li>
+  </ul>
+</section>
+
+<footer class="wrap">
+  依据《从 Prompt 到 Agent Runtime：WeClaw 从零开始做Agent》（腾讯技术工程，sarlmolchen，2026-12-22）整理与可视化。本页为离线单文件，Canvas 动画与答题进度全部存在本机。<br>
+  原文：<a href="https://mp.weixin.qq.com/s/rSJepGBkJR1Pj8udg6CydA" target="_blank" rel="noopener">mp.weixin.qq.com/s/rSJepGBkJR1Pj8udg6CydA</a> · 完整来源清单见<a href="#sources">上一节</a>。
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   WeClaw Interactive Decoded — 单文件离线 Canvas + Quiz 引擎
+   ============================================================ */
+/* 三套主题调色板：与 CSS 里的 [data-theme] 一一对应，Canvas 才能跟着换肤 */
+const PALETTES = {
+  dark: {
+    bg:'#0d1426', panel:'#141f36', panel2:'#1a2845', line:'#2a3b60',
+    text:'#e8eefc', dim:'#91a3c7', muted:'#5c7096',
+    cyan:'#4fd1c5', blue:'#60a5fa', amber:'#f6ad55', red:'#f87171',
+    purple:'#a78bfa', green:'#34d399',
+    track:C.track, bar:C.bar,
+    overlay:C.overlay, sweep:C.sweep
+  },
+  macaron: {
+    bg:'#f8ebe4', panel:'#ffffff', panel2:'#fdf4ef', line:'#e3d7ea',
+    text:'#453d57', dim:'#6f6685', muted:'#8f87a6',
+    cyan:'#0f8f85', blue:'#2f6fc4', amber:'#b06a12', red:'#c93a5b',
+    purple:'#6b4bb0', green:'#1c8a5e',
+    track:'#efe2da', bar:'#cfe0f5',
+    overlay:'rgba(255,255,255,.92)', sweep:'rgba(69,61,87,.25)'
+  },
+  classic: {
+    bg:'#e4d6b6', panel:'#f6ecd6', panel2:'#fbf4e2', line:'#cbb894',
+    text:'#3a2c1c', dim:'#6d5a3e', muted:'#8f7b5c',
+    cyan:'#157a70', blue:'#2a63a8', amber:'#9a5a0c', red:'#a8402c',
+    purple:'#5f429f', green:'#2b7248',
+    track:'#dccba4', bar:'#cdd6dc',
+    overlay:'rgba(251,244,226,.92)', sweep:'rgba(58,44,28,.25)'
+  }
+};
+function rgba(hex,a){
+  const n=parseInt(hex.slice(1),16);
+  return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';
+}
+let C = {};
+function applyPalette(name){
+  const p = PALETTES[name] || PALETTES.dark;
+  C = Object.assign({}, p, {
+    grid: rgba(p.line,.25),
+    lineA90: rgba(p.line,.9), lineA70: rgba(p.line,.7),
+    lineA60: rgba(p.line,.6), lineA50: rgba(p.line,.5),
+    panelSolid: rgba(p.panel,.95), panelA45: rgba(p.panel,.45),
+    cyanA25: rgba(p.cyan,.25), cyanA16: rgba(p.cyan,.16), cyanA15: rgba(p.cyan,.15),
+    amberA08: rgba(p.amber,.08), purpleA15: rgba(p.purple,.15), redA45: rgba(p.red,.45)
+  });
+}
+const cv = document.getElementById('stage-canvas');
+const ctx = cv.getContext('2d');
+const mvpCv = document.getElementById('mvp-canvas');
+const mvpCtx = mvpCv.getContext('2d');
+let W = 900, H = 340, MW = 900, MH = 300, DPR = Math.min(2, window.devicePixelRatio || 1);
+
+function resizeCanvas(c, context, setSize){
+  const r = c.getBoundingClientRect();
+  const w = Math.max(320, r.width), h = Math.max(220, r.height);
+  c.width = Math.round(w * DPR); c.height = Math.round(h * DPR);
+  context.setTransform(DPR, 0, 0, DPR, 0, 0);
+  setSize(w, h);
+}
+function resizeAll(){
+  resizeCanvas(cv, ctx, (w,h)=>{W=w;H=h;});
+  resizeCanvas(mvpCv, mvpCtx, (w,h)=>{MW=w;MH=h;});
+}
+window.addEventListener('resize', resizeAll);
+
+/* ---------- Canvas helpers ---------- */
+function rr(x,y,w,h,r,fill,stroke,lw){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke();}
+}
+function txt(s,x,y,size,color,align,weight){
+  ctx.font = (weight||'500') + ' ' + size + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = color || C.text;
+  ctx.textAlign = align || 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(s, x, y);
+}
+function arrow(x1,y1,x2,y2,color,lw,head){
+  ctx.strokeStyle=color||C.line; ctx.lineWidth=lw||1.5;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  const a = Math.atan2(y2-y1,x2-x1), s = head||7;
+  ctx.fillStyle=color||C.line;
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-s*Math.cos(a-.45), y2-s*Math.sin(a-.45));
+  ctx.lineTo(x2-s*Math.cos(a+.45), y2-s*Math.sin(a+.45));
+  ctx.closePath(); ctx.fill();
+}
+function dot(x,y,r,color,glow){
+  if(glow){ctx.save();ctx.shadowColor=color;ctx.shadowBlur=glow;}
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.restore();
+}
+function nodeBox(x,y,w,h,title,sub,color,active){
+  rr(x,y,w,h,10, active ? C.panel2 : C.panel, active ? color : C.line, active ? 1.6 : 1);
+  if(active){ctx.save();ctx.shadowColor=color;ctx.shadowBlur=14;rr(x,y,w,h,10,null,color,1.2);ctx.restore();}
+  txt(title, x+w/2, sub ? y+h/2-9 : y+h/2, 13, active?C.text:C.dim, 'center', '700');
+  if(sub) txt(sub, x+w/2, y+h/2+11, 10.5, C.muted, 'center', '400');
+}
+function labelPill(x,y,s,color){
+  ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif';
+  const w = ctx.measureText(s).width + 16;
+  rr(x,y,w,22,11,C.overlay,color,1);
+  txt(s,x+w/2,y+11,11,color,'center','600');
+  return w;
+}
+function lerp(a,b,t){return a+(b-a)*t;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function ease(t){return 1-Math.pow(1-clamp(t,0,1),3);}
+function particleAlong(x1,y1,x2,y2,p,color,r){
+  dot(lerp(x1,x2,p), lerp(y1,y2,p), r||4, color, 12);
+}
+function gridBg(){
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=C.grid;ctx.lineWidth=1;
+  const step=36;
+  for(let x=step;x<W;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=step;y<H;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+}
+function topCaption(s,color){
+  let size=11.5;
+  ctx.font='600 '+size+'px "PingFang SC","Microsoft YaHei",sans-serif';
+  while(ctx.measureText(s).width > W-40 && size>8){size-=0.5;ctx.font='600 '+size+'px "PingFang SC","Microsoft YaHei",sans-serif';}
+  txt(s, 18, 22, size, color||C.muted, 'left', '600');
+}
+
+/* ---------- Scene 1: 能力 vs 可靠性 ---------- */
+function s1(t, ui){
+  gridBg(); topCaption('同样是 68% 处进程崩溃：左「Demo 内存态」归零重来，右「Checkpoint 持久化」就近续跑');
+  const x0=110, x1=W-60, barW=x1-x0;
+  const cycle=11, p=(t%cycle);
+  function progDemo(){
+    if(p<4.5) return ease(p/4.5)*0.68;
+    if(p<6.2) return 0.68;
+    return ease((p-6.2)/4.0);
+  }
+  function prodProg(){
+    if(p<4.5) return ease(p/4.5)*0.68;
+    if(p<5.3) return 0.52;
+    if(p<9.5) return 0.52+ease((p-5.3)/4.2)*0.48;
+    return 1;
+  }
+  const rows=[
+    {y:100, name:'笔记本 Demo', sub:'QA 在进程内存 · 无 Checkpoint', prog:progDemo(), color:C.red, crash:(p>=4.5&&p<6.2)},
+    {y:215, name:'生产级 Runtime', sub:'5s 持久化 · Checkpoint · 心跳', prog:prodProg(), color:C.cyan, crash:false}
+  ];
+  rows.forEach((r,i)=>{
+    txt(r.name,x0,r.y-34,14,C.text,'left','700');
+    txt(r.sub,x0+130,r.y-34,11,C.dim,'left','400');
+    rr(x0,r.y-14,barW,28,14,C.track,C.line,1);
+    const fillW=Math.max(4,barW*r.prog);
+    const grd=ctx.createLinearGradient(x0,0,x0+barW,0);
+    grd.addColorStop(0, r.color+'55'); grd.addColorStop(1, r.color);
+    rr(x0,r.y-14,fillW,28,14,grd,null);
+    dot(x0+fillW-4,r.y,7,r.color,14);
+    txt(Math.round(r.prog*100)+'%', x1+4, r.y, 13, r.color, 'left', '700');
+    if(i===1){
+      [0.2,0.52,0.8].forEach((c,j)=>{
+        const cx=x0+barW*c;
+        ctx.setLineDash([3,3]);ctx.strokeStyle=C.amber;ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(cx,r.y+20);ctx.lineTo(cx,r.y+38);ctx.stroke();ctx.setLineDash([]);
+        txt('CP'+(j+1),cx,r.y+48,10,C.amber,'center','600');
+      });
+    }
+    if(r.crash){
+      const blink = 0.55+0.45*Math.sin(t*18);
+      ctx.globalAlpha=blink;
+      labelPill(x0+barW*0.68-40, r.y-56, '✕ 进程崩溃 · 进度归零', C.red);
+      ctx.globalAlpha=1;
+    }
+  });
+  if(p>=4.5&&p<5.6){
+    labelPill(x0+barW*0.52-40, 160, '↶ 回到最近 Checkpoint', C.amber);
+  }
+  if(p>=9.5) labelPill(x0+barW*0.42, 278, '✓ 任务可靠完成', C.green);
+}
+
+/* ---------- Scene 2: Python 时间预算 ---------- */
+function s2(t, ui){
+  gridBg(); topCaption('一次 30 秒请求的时间结构：框架优化 ≠ 端到端提速');
+  const x0=80, x1=W-80, barW=x1-x0, y=110;
+  const fw = ui.fw || 1.0; // seconds
+  const total = 29 + fw;
+  const scale = barW/32;
+  rr(x0,y-22,barW,44,10,C.track,C.line,1);
+  rr(x0,y-22,29*scale,44,10,C.bar,C.blue,1);
+  const fx = x0+29*scale;
+  rr(fx,y-22,Math.max(10,fw*scale),44,10,C.cyanA25,C.cyan,1.5);
+  txt('29s  模型推理 + 外部 API + 工具执行', x0+16, y, 13, C.text, 'left','700');
+  if(fw*scale>60) txt(fw.toFixed(2)+'s 框架', fx+6, y, 11, C.cyan, 'left','700');
+  else txt('框架 '+fw.toFixed(2)+'s', fx-6, y-40, 11, C.cyan, 'right','700');
+  // sweep cursor
+  const sweep = (t%3)/3;
+  const cx = x0 + barW*sweep;
+  ctx.strokeStyle=C.sweep;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(cx,y-28);ctx.lineTo(cx,y+28);ctx.stroke();
+
+  txt('端到端总耗时', x0, 195, 12, C.dim, 'left','600');
+  txt(total.toFixed(2)+'s', x0+115, 195, 26, C.cyan, 'left','800');
+  txt('框架提速 10× → 仅省 '+(30-total).toFixed(2)+'s（'+(100*(1-total/30)).toFixed(1)+'%）', x0+240, 195, 13, C.amber, 'left','600');
+
+  // iteration speed chart
+  const cy=280, cw=barW*0.55;
+  txt('语言选型的真正代价：每个新协议 / 新工具的适配周期', x0, cy-26, 11.5, C.dim, 'left','600');
+  rr(x0,cy,cw,6,3,C.track,C.line,1);
+  rr(x0,cy,cw*0.12,6,3,C.cyan);
+  txt('Python：生态最快接入', x0, cy+22, 11, C.cyan, 'left','600');
+  rr(x0+cw+40,cy,cw*0.8,6,3,C.track,C.line,1);
+  rr(x0+cw+40,cy,cw*(0.8*clamp((t%8)/8+.15,0,1)),6,3,C.red);
+  txt('C++：每接一个新组件可能额外封装 / 重写', x0+cw+40, cy+22, 11, C.red, 'left','600');
+}
+
+/* ---------- Scene 3: Agent Loop ---------- */
+function s3(t, ui){
+  gridBg(); topCaption('Harness 驱动的可控 Agent Loop：模型提出行动，程序提供边界与状态');
+  const cx=W*0.5, cy=H*0.52, R=Math.min(W*0.32, H*0.36);
+  const names=['① 目标 + 状态','② 组装上下文','③ 模型决策','④ 执行工具','⑤ 写回 messages','⑥ 关键边界持久化'];
+  const cols=[C.cyan,C.blue,C.purple,C.amber,C.blue,C.green];
+  const n=names.length;
+  const crash = ui.crashUntil && t < ui.crashUntil;
+  const loopT = crash ? 0 : ((t + (ui.loopOffset||0)) % 7.2) / 7.2 * n;
+  const active = Math.floor(loopT) % n;
+  for(let i=0;i<n;i++){
+    const a = -Math.PI/2 + i*2*Math.PI/n;
+    const x = cx + R*Math.cos(a), y = cy + R*Math.sin(a);
+    const nextA = -Math.PI/2 + (i+1)*2*Math.PI/n;
+    const nx = cx + R*Math.cos(nextA), ny = cy + R*Math.sin(nextA);
+    // arc segment
+    ctx.strokeStyle = i===active ? cols[i] : C.lineA90;
+    ctx.lineWidth = i===active ? 3 : 1.5;
+    ctx.beginPath();ctx.moveTo(x,y);
+    ctx.arc(cx,cy,R,a+0.12,nextA-0.12);ctx.stroke();
+    // particle on arc
+    const segP = clamp(loopT-i,0,1);
+    if(i===active && !crash){
+      const pa = a + (nextA-a)*segP;
+      dot(cx+R*Math.cos(pa), cy+R*Math.sin(pa), 5, cols[i], 16);
+    }
+    nodeBox(x-66,y-20,132,40,names[i],'',cols[i],i===active&&!crash);
+  }
+  rr(cx-86,cy-38,172,76,14,C.panelSolid,crash?C.red:C.cyan,1.5);
+  txt(crash?'✕ 进程中断':'Harness Agent Loop',cx,cy-12,15,crash?C.red:C.cyan,'center','800');
+  txt(crash?'从 CP 恢复…':'第 '+(Math.floor(t/7.2)+1)+' 轮 · Checkpointer',cx,cy+14,11,C.dim,'center','500');
+  labelPill(18,H-42,'模型：处理不确定性',C.purple);
+  labelPill(W-196,H-42,'程序：提供确定性',C.green);
+}
+
+/* ---------- Scene 4: Context 四层治理 ---------- */
+function s4(t, ui){
+  gridBg(); topCaption('Context Engineering：同一 100K 预算，塞满工具 Schema vs 四层治理');
+  const on = ui.ctxOn;
+  const bx=56, by=76, bw=W*0.44, bh=32;
+  const segs = on ? [
+    {w:.08,c:C.cyan,n:'5 个基础原语'},
+    {w:.06,c:C.purple,n:'Skill 摘要'},
+    {w:.05,c:C.blue,n:'统一 MCP 入口'},
+    {w:.12,c:C.amber,n:'精简结论'},
+    {w:.08,c:C.green,n:'当前任务'}
+  ] : [
+    {w:.35,c:C.red,n:'MCP 35K Schema'},
+    {w:.24,c:C.amber,n:'网页正文'},
+    {w:.22,c:C.purple,n:'数万行日志'},
+    {w:.11,c:C.blue,n:'历史消息'}
+  ];
+  txt(on?'治理后 · 顶层工具列表稳定，保护前缀缓存':'早期 · 还没问问题，输入预算已被占满', bx, by-22, 12, on?C.green:C.red,'left','700');
+  rr(bx,by,bw,bh,8,C.track,C.line,1);
+  let cur=bx;
+  segs.forEach(s=>{
+    const w=bw*s.w;
+    rr(cur+1,by+2,Math.max(2,w-2),bh-4,5,s.c+'66',s.c,1);
+    if(w>76) txt(s.n,cur+w/2,by+bh/2,10.5,C.text,'center','600');
+    cur+=w;
+  });
+  const used = on ? 0.31 + 0.02*Math.sin(t*1.5) : 0.92;
+  txt('上下文占用 '+Math.round(used*100)+'%', bx, by+bh+22, 12, on?C.green:C.red,'left','700');
+  txt('“最佳智力点”区间', bx+bw*0.45, by+bh+22, 11, C.dim,'left','400');
+
+  // right side: 4 layers
+  const rx=W*0.58, rw=W-56-rx;
+  const layers=[
+    ['L1 分层', 'Skill 渐进披露 · MCP 统一执行器', C.cyan],
+    ['L2 压缩', '保留结论/约束/来源 + recall_context', C.amber],
+    ['L3 外置', '数万行日志落沙箱，上下文只留路径', C.purple],
+    ['L4 可见', '容量 / 缓存命中率 / 手动压缩入口', C.green]
+  ];
+  layers.forEach((L,i)=>{
+    const y=76+i*58;
+    const hi = on && (Math.floor(t*1.1)%4===i);
+    nodeBox(rx,y,rw,46,L[0],L[1],L[2],hi);
+    arrow(bx+bw+6,y+23,rx-8,y+23,hi?L[2]:C.line,1.2,5);
+    // flow particle
+    if(on){
+      const p=((t*0.8+i*0.25)%1);
+      particleAlong(bx+bw+8,y+23,rx-8,y+23,p,L[2],3.5);
+    }
+  });
+  if(!on){
+    labelPill(rx+rw/2-100, H-44, '点「启用四层治理」看变化', C.amber);
+  } else {
+    labelPill(rx+rw/2-110, H-44, '压缩 ≠ 丢弃 · 原文可回查', C.green);
+  }
+}
+
+/* ---------- Scene 5: 热更新 + 版本锁 ---------- */
+function s5(t, ui){
+  gridBg(); topCaption('ConfigWatcher 每 30s 扫描指纹：热更新只对新会话生效，长任务锁定创建时快照');
+  const x0=70, x1=W-60, yA=105, yB=205;
+  const v2x = x0 + (x1-x0)*0.48;
+  // time axis
+  arrow(x0,H-46,x1,H-46,C.line,1.5,7);
+  txt('t = 0s', x0, H-30, 10.5, C.muted,'center');
+  txt('t = 30s · 指纹变化 → reload v2', v2x, H-30, 10.5, C.amber,'center','700');
+  txt('t = 8h', x1, H-30, 10.5, C.muted,'center');
+  // tracks
+  txt('会话 A（长任务）', x0, yA-32, 12.5, C.text,'left','700');
+  txt('会话 B（新建）', x0, yB-32, 12.5, C.text,'left','700');
+  rr(x0,yA-13,x1-x0,26,13,C.track,C.line,1);
+  rr(x0,yA-13,v2x-x0,26,13,C.cyanA15,C.cyan,1.2);
+  rr(v2x,yB-13,x1-v2x,26,13,C.purpleA15,C.purple,1.2);
+  txt('v1 快照 · 全程锁定，不中途变 Prompt', x0+16, yA, 11.5, C.cyan,'left','700');
+  txt('v2 快照 · 热更新后生效', v2x+16, yB, 11.5, C.purple,'left','700');
+  // Watch pulse
+  const pulse = (t%3)/3;
+  dot(v2x, yA+52, 4+6*pulse, C.amber, 16*(1-pulse));
+  labelPill(v2x-78, yA+66, 'ConfigWatcher 扫描', C.amber);
+  // moving particles
+  particleAlong(x0+10,yA,x1-10,yA,(t*0.12)%1,C.cyan,4);
+  if(t%9>4) particleAlong(v2x+10,yB,x1-10,yB,((t*0.22)%1),C.purple,4);
+  labelPill(x0+10, yB+66, '避免长任务前后步骤「精神分裂」', C.green);
+}
+
+/* ---------- Scene 6: 状态机 / CAS / 恢复 ---------- */
+function s6(t, ui){
+  gridBg(); topCaption('QA 状态机 + 心跳 + CAS 版本保护；恢复框架状态 ≠ 恢复外部世界一致性');
+  const states=[
+    ['Question 入库',C.blue,60,78],['RUNNING',C.cyan,205,78],['IDLE',C.green,360,78],
+    ['NEED_INPUT',C.amber,60,165],['ABORTED',C.red,360,165],['STALLED',C.purple,205,165]
+  ];
+  const act = Math.floor(t*0.7)%states.length;
+  states.forEach((s,i)=>nodeBox(s[2],s[3],122,40,s[0],'',s[1],i===act));
+  arrow(182,98,203,98,C.line,1.3,5); arrow(327,98,358,98,C.line,1.3,5);
+  arrow(121,118,121,163,C.line,1.3,5); arrow(266,118,266,163,C.line,1.3,5); arrow(327,185,184,185,C.line,1.3,5);
+  // heartbeat
+  const hb=0.5+0.5*Math.sin(t*5);
+  txt('♥ 心跳 '+ (hb>0.5?'正常':'探测'), 492, 96, 11.5, C.green,'left','600');
+
+  const boxX=492, boxY=126, bw=W-boxX-30;
+  rr(boxX,boxY,bw,160,10,C.track,C.line,1);
+  txt('CAS 并发写：两方都基于 version v7 提交', boxX+14, boxY+20, 11.5, C.dim,'left','700');
+  // workers
+  const cyc=(t%5)/5;
+  rr(boxX+14,boxY+42,110,34,7,C.panel,C.cyan,1); txt('Worker 1',boxX+69,boxY+59,11,C.cyan,'center','700');
+  rr(boxX+14,boxY+86,110,34,7,C.panel,C.amber,1); txt('Worker 2',boxX+69,boxY+103,11,C.amber,'center','700');
+  arrow(boxX+126,boxY+59,boxX+176,boxY+70,C.cyan,1.4,5);
+  arrow(boxX+126,boxY+103,boxX+176,boxY+90,cyc>0.45?C.red:C.amber,1.4,5);
+  rr(boxX+180,boxY+52,bw-196,76,9,C.panel2,C.line,1);
+  txt('✓ W1 成功 → v8',boxX+194,boxY+74,12,C.green,'left','700');
+  txt(cyc>0.45?'✕ W2 冲突 → 重读 v8 再决策':'… W2 同时提交 v7',boxX+194,boxY+104,11.5,cyc>0.45?C.red:C.amber,'left','600');
+  txt('CAS ≠ 任务执行锁，也不保证唯一 Worker', boxX+14, boxY+144, 10.5, C.muted,'left');
+  // bottom recovery line
+  labelPill(60, H-46, '故障恢复：Checkpoint → 先查询远端集群状态 → 确认已就绪再推进（切忌盲发发布请求）', C.amber);
+}
+
+/* ---------- Scene 7: Agent Team ---------- */
+function s7(t, ui){
+  gridBg(); topCaption('同步 Sub-Agent 会被半小时的下载阻塞；Agent Team 通过独立会话异步派发与汇报');
+  const mid=W/2;
+  ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.setLineDash([4,5]);
+  ctx.beginPath();ctx.moveTo(mid,36);ctx.lineTo(mid,H-20);ctx.stroke();ctx.setLineDash([]);
+  txt('同步 Sub-Agent · 主流程阻塞', 26, 42, 12, C.red,'left','700');
+  txt('Agent Team · 异步隔离', mid+20, 42, 12, C.green,'left','700');
+  // left
+  nodeBox(40,100,150,50,'主 Agent','等待子任务返回',C.red,true);
+  nodeBox(40,190,150,50,'用户补充指令','排队中…',C.muted,false);
+  nodeBox(235,100,170,50,'子 Agent：下载权重','30 min 轮询 / 重试',C.amber,true);
+  arrow(192,125,233,125,C.amber,2,6);
+  // hourglass
+  const ph=(t%4)/4;
+  dot(212,125+Math.sin(ph*8)*6,4,C.red,10);
+  labelPill(44, H-48, '✕ 主流程被单个耗时工具锁死', C.red);
+  // right
+  const mx=mid+70;
+  nodeBox(mx,100,145,52,'主 Agent','调度 · 决策 · 聚合',C.cyan,true);
+  nodeBox(mx,190,145,46,'用户新指令','随时可插入 ✓',C.green,false);
+  arrow(mx+72,190,mx+72,154,C.green,1.5,5);
+  const subs=[['下载权重',C.blue],['构建镜像',C.purple],['进度诊断',C.amber]];
+  subs.forEach((s,i)=>{
+    const sy=76+i*68, sx=W-190;
+    nodeBox(sx,sy,150,44,s[0],'独立会话 / 预算',s[1],Math.floor(t*1.3)%3===i);
+    // report particle back to main
+    const p=((t*0.55+i*0.33)%1);
+    particleAlong(sx-4,sy+22,mx+148,126,p,s[1],3.5);
+  });
+  arrow(mx+147,126,W-198,98,C.cyan,1.4,5);
+  arrow(mx+147,126,W-198,166,C.cyan,1.4,5);
+  arrow(mx+147,126,W-198,234,C.cyan,1.4,5);
+  labelPill(mx, H-48, '按需启用：任务独立 / 可并行 / 边界清晰才拆', C.green);
+}
+
+/* ---------- Scene 8: Runtime 四层 ---------- */
+function s8(t, ui){
+  gridBg(); topCaption('接入层 → 控制面 → 执行面（沙箱）→ 存储层：长任务 8 小时，第 7 小时故障也能续跑');
+  const lanes=[
+    ['接入层','服务发现 · 票据认证 · 路由',C.blue],
+    ['控制面','Agent 定义 · 任务创建 · 无状态扩容',C.cyan],
+    ['执行面','进程内轻量工具 / 隔离云端沙箱',C.purple],
+    ['存储层','会话 · 消息 · 授权 · 工作区 · 轨迹',C.green]
+  ];
+  const x0=52, bw=W-104, lh=52, gap=10, y0=62;
+  lanes.forEach((L,i)=>{
+    const y=y0+i*(lh+gap);
+    rr(x0,y,bw,lh,10,C.panel,C.line,1);
+    rr(x0,y,5,lh,2,L[2]);
+    txt(L[0],x0+20,y+18,13.5,L[2],'left','800');
+    txt(L[1],x0+20,y+37,11,C.dim,'left','400');
+    // moving flow
+    const p=((t*0.28 + i*0.18)%1);
+    particleAlong(x0+bw*0.52, y+lh/2, x0+bw-20, y+lh/2, p, L[2], 4);
+  });
+  // vertical connectors
+  for(let i=0;i<3;i++){
+    const y=y0+i*(lh+gap)+lh;
+    arrow(x0+bw*0.48,y,x0+bw*0.48,y+gap,C.line,1.3,5);
+  }
+  // failure / recovery marker
+  const phase=(t%10)/10;
+  if(phase>0.55&&phase<0.85){
+    labelPill(x0+bw*0.56, y0+2*(lh+gap)+12, '⚡ 7h 进程故障', C.red);
+  } else if(phase>=0.85){
+    labelPill(x0+bw*0.54, y0+1*(lh+gap)+12, '↶ 读 Checkpoint → 新执行面接管', C.amber);
+  }
+  // timeline
+  const ty=H-28;
+  rr(x0,ty,bw,5,3,C.track,C.line,1);
+  rr(x0,ty,bw*0.875,5,3,C.cyan+'88');
+  dot(x0+bw*0.875,ty+2,5,C.red,10);
+  txt('0h',x0,ty-12,10,C.muted); txt('7h 故障点',x0+bw*0.875,ty-12,10,C.red,'center'); txt('8h 完成',x0+bw,ty-12,10,C.green,'right');
+}
+
+/* ---------- Scene 9: Harness 扩展 ---------- */
+function s9(t, ui){
+  gridBg(); topCaption('配置 → Middleware → Plugin → 不 Fork：把 Prompt 约束转成运行时机制');
+  const cx=W*0.36, cy=H*0.52;
+  const rings=[
+    {r:118,c:C.purple,n:'Web Plugin',s:'授权交互'},
+    {r:90,c:C.blue,n:'Server Plugin',s:'接口 / 认证'},
+    {r:62,c:C.amber,n:'Middleware',s:'参数改写 / 风控'},
+    {r:34,c:C.cyan,n:'Core',s:'Agent Loop'}
+  ];
+  rings.forEach((R,i)=>{
+    ctx.beginPath();ctx.arc(cx,cy,R.r,0,Math.PI*2);
+    ctx.fillStyle = i===2 ? C.amberA08 : C.panelA45;
+    ctx.fill();ctx.strokeStyle=R.c;ctx.lineWidth=i===2?2:1.2;ctx.stroke();
+    txt(R.n,cx,cy-R.r+14,11,R.c,'center','700');
+  });
+  txt('Core',cx,cy-4,12,C.cyan,'center','800');
+  txt('± 配置',cx,cy+14,10,C.dim,'center');
+  // request passes middleware
+  const p=(t%3.2)/3.2;
+  const px=lerp(40,W*0.78,p), py=cy;
+  dot(px,py,6,p>0.25&&p<0.75?C.amber:C.green,16);
+  if(p>0.35&&p<0.72) labelPill(px-74, py-56, '+ 用户部门隔离参数', C.amber);
+  if(p>0.72) labelPill(W*0.63, py+38, '✓ 对模型透明，无需改 Prompt', C.green);
+  // right explanation
+  const rx=W*0.62;
+  ['能配置解决 → 不写代码','能 Middleware 解决 → 不改框架','能 Plugin 解决 → 不 Fork'].forEach((s,i)=>{
+    nodeBox(rx,84+i*62,W-rx-30,48,s,'',[C.cyan,C.amber,C.purple][i],Math.floor(t)%3===i);
+  });
+}
+
+/* ---------- Scene 10: Eval 数据飞轮 + 留出集 ---------- */
+function s10(t, ui){
+  gridBg(); topCaption('Trace → 五步归因 → Eval → Harness 迭代：留出集独立验收，严防数据泄漏');
+  const leak=ui.leak;
+  // flywheel left
+  const cx=125, cy=H*0.52, R=66;
+  ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.strokeStyle=C.line;ctx.lineWidth=2;ctx.stroke();
+  const steps=['Trace','归因','Eval','Harness'];
+  const a0=-Math.PI/2 + t*0.55;
+  steps.forEach((s,i)=>{
+    const a=a0+i*Math.PI/2;
+    const x=cx+(R+26)*Math.cos(a), y=cy+(R+26)*Math.sin(a);
+    nodeBox(x-36,y-15,72,30,s,'',i%2?C.purple:C.cyan,true);
+    dot(cx+R*Math.cos(a),cy+R*Math.sin(a),3.5,C.cyan,8);
+  });
+  txt('证据闭环',cx,cy,12,C.dim,'center','700');
+
+  // chart right
+  const gx=270, gy=72, gw=W-gx-46, gh=180;
+  rr(gx,gy,gw,gh,10,C.track,C.line,1);
+  txt('红包封面客服 · 6~8 轮迭代（满分 75）',gx+14,gy+18,11.5,C.dim,'left','700');
+  const cy0=gy+44, cy1=gy+gh-24;
+  const mapV=v=>cy1-(v/75)*(cy1-cy0);
+  // grid
+  [0,30,60,75].forEach(v=>{
+    const y=mapV(v);ctx.strokeStyle=C.lineA50;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(gx+36,y);ctx.lineTo(gx+gw-14,y);ctx.stroke();
+    txt(String(v),gx+28,y,9.5,C.muted,'right');
+  });
+  const X=n=>gx+50+(n/8)*(gw-80);
+  const search=[0,1,2,4,6,8], searchV=[38,46,52,58,66,leak?75:71];
+  const hold=[0,1,2,4,6,8], holdV=[64,64,63,62,60,leak?18:60];
+  function line(xs,vs,color,label){
+    ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.beginPath();
+    xs.forEach((x,i)=>{const px=X(x),py=mapV(vs[i]); i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
+    ctx.stroke();
+    xs.forEach((x,i)=>dot(X(x),mapV(vs[i]),3.5,color,8));
+    txt(label, X(xs[xs.length-1])-8, mapV(vs[vs.length-1])-14, 10.5, color,'right','700');
+  }
+  line(search,searchV,C.cyan,'搜索集');
+  line(hold,holdV,leak?C.red:C.amber,'留出集');
+  txt('留出集 64→60：局部修补破坏了全局泛化', gx+14, gy+gh+22, 11.5, C.amber,'left','600');
+  if(leak) labelPill(gx+gw-216, gy+2, '✕ 提示词硬编码题号 → 数据泄漏', C.red);
+}
+
+/* ---------- Scene 11: 工程判断雷达 ---------- */
+function s11(t, ui){
+  gridBg(); topCaption('六个维度共同决定「模型能力能否稳定发挥」——点击右侧维度查看对应判断');
+  const dims=[
+    ['可靠性','状态机 / Checkpoint / 幂等','任务状态、Checkpoint、幂等工具和恢复机制决定用户是否敢托付长任务。'],
+    ['上下文','分层 / 压缩 / 外置 / 可见','每轮推理重新判断：哪些系统指令、Skill、工具结果和记忆值得进入上下文。'],
+    ['Harness 边界','可验证的行为','程序约束确定性，模型处理不确定性；别只写 Prompt，也别全硬编码。'],
+    ['多 Agent','按需启用的隔离','子任务独立、可并行、边界清晰才拆；否则通信与聚合成本反而更高。'],
+    ['评测闭环','Trace + 留出集','Trace 记录事实，Eval 定义预期，留出集防止把开发集优化成过拟合。'],
+    ['权限治理','MCP + 审计 + 确认','认证、授权、人工确认与资源配额决定平台能力能否安全进入生产。']
+  ];
+  const sel=ui.dimSel||0;
+  const cx=W*0.28, cy=H*0.54, R=Math.min(W*0.19,H*0.32);
+  for(let ring=1;ring<=3;ring++){
+    ctx.beginPath();
+    for(let i=0;i<6;i++){
+      const a=-Math.PI/2+i*Math.PI/3;
+      const x=cx+R*ring/3*Math.cos(a),y=cy+R*ring/3*Math.sin(a);
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.closePath();ctx.strokeStyle=C.lineA70;ctx.lineWidth=1;ctx.stroke();
+  }
+  ctx.beginPath();
+  dims.forEach((d,i)=>{
+    const a=-Math.PI/2+i*Math.PI/3;
+    const v=.62+.12*Math.sin(t*1.2+i*1.1)+(i===sel?.2:0);
+    const x=cx+R*v*Math.cos(a),y=cy+R*v*Math.sin(a);
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  });
+  ctx.closePath();ctx.fillStyle=C.cyanA16;ctx.fill();ctx.strokeStyle=C.cyan;ctx.lineWidth=2;ctx.stroke();
+  dims.forEach((d,i)=>{
+    const a=-Math.PI/2+i*Math.PI/3;
+    const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+    dot(x,y,4,i===sel?C.amber:C.cyan,10);
+    txt(d[0],cx+(R+28)*Math.cos(a),cy+(R+24)*Math.sin(a),11.5,i===sel?C.amber:C.dim,'center',i===sel?'800':'500');
+  });
+  const rx=W*0.52, rw=W-rx-30;
+  dims.forEach((d,i)=>{
+    const y=56+i*42;
+    const on=i===sel;
+    rr(rx,y,rw,36,8,on?C.panel2:C.panel,on?C.amber:C.line,on?1.5:1);
+    txt(d[0],rx+12,y+18,12.5,on?C.amber:C.text,'left','700');
+    txt(d[1],rx+92,y+18,11,C.dim,'left');
+  });
+  txt(dims[sel][2], 30, H-24, 11.5, C.cyan,'left','600');
+}
+
+/* ---------- Scene 12: Memory 双指标 ---------- */
+function s12(t, ui){
+  gridBg(); topCaption('ALFWorld 48 条任务重放：成功率上升 ≠ 整体执行质量同步提升');
+  const p=ease((t%7)/3.5);
+  const gx=90, gy=76, gw=W-180, gh=150;
+  rr(gx,gy,gw,gh,10,C.track,C.line,1);
+  const base=gy+gh-28;
+  const pairs=[
+    {name:'任务重放成功率', a:27.1, b:38.5, color:C.cyan, x:gx+gw*0.28},
+    {name:'无效步骤占比', a:0.5, b:21.1, color:C.amber, x:gx+gw*0.68}
+  ];
+  pairs.forEach(pair=>{
+    const va=lerp(pair.a,pair.b,p);
+    const hA=(pair.a/50)*(gh-60), hB=(va/50)*(gh-60);
+    rr(pair.x-58,base-hA,46,hA,6,C.lineA60,C.muted,1);
+    txt(pair.a+'%',pair.x-35,base-hA-14,11,C.muted,'center');
+    rr(pair.x+8,base-hB,46,hB,6,pair.color+'55',pair.color,1.5);
+    txt(va.toFixed(1)+'%',pair.x+31,base-hB-14,12,pair.color,'center','800');
+    arrow(pair.x-8,base-hA-6,pair.x+4,base-hB-6,pair.color,1.2,5);
+    txt(pair.name,pair.x-4,gy+gh-12,11.5,C.text,'center','700');
+  });
+  labelPill(gx+gw/2-160, H-46, '记忆机制同样需要同时评估「收益」与「副作用」', C.red);
+  txt('探索：mem0 / WeLM 记忆 / SIMEM / Hy-Memory / soft token；压缩走向规则 + 专用模型协同', gx, 52, 11.5, C.dim,'left');
+}
+
+/* ---------- Scene registry ---------- */
+const SCENES = [s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12];
+const state = { fw:1.0, ctxOn:false, crashUntil:0, leak:false, dimSel:0 };
+
+/* ---------- Chapter content + questions ---------- */
+const Q = [
+  {id:'q1', ch:0, text:'WeClaw 对自身的定位，最准确的是哪一项？', opts:['一个面向开发者的单一 Agent 应用','面向生产环境的 Agent 服务框架 / 平台','一个专门做模型后训练的工具','一个微信聊天前端 SDK'], ans:1, exp:'原文明确：从一开始就把 WeClaw 定位为「面向生产环境的 Agent 服务框架，而不是单一的 Agent 应用」，并逐步演进为 Agent Platform 雏形。'},
+  {id:'q2', ch:1, text:'一次请求 30s，其中 29s 在模型/工具、1s 在框架。把框架层优化到 1/10 后，总耗时约为？', opts:['3.0s','20.0s','29.1s','0.1s'], ans:2, exp:'框架 1s → 0.1s，总耗时 30s → 29.1s。主要矛盾在 Agent 能力与外部依赖，不在指令执行速度，因此选 Python 换取生态迭代效率。'},
+  {id:'q3', ch:2, text:'以下哪一个不属于 WeClaw-Core 收敛出的五个核心运行抽象？', opts:['AgentBase','GraphBuilder','BaseCheckpointSaver','ToolExecutor'], ans:3, exp:'五个抽象是 AgentBase、AgentState、GraphBuilder、BaseCheckpointSaver、StreamEventWriter。原文特别注明：ToolExecutor 是工具执行组件，不属于这五个核心运行抽象。'},
+  {id:'q4', ch:2, text:'Agent Loop 中的职责分工，最符合原文的是？', opts:['模型负责所有确定性约束，程序只负责展示','模型负责处理不确定性，程序负责边界、状态和执行保障','全部写成 System Prompt 即可，不需要 Harness','完全用硬编码流程取代模型决策'], ans:1, exp:'「模型负责处理不确定性，程序负责提供边界、状态和执行保障」是全文核心判断之一。'},
+  {id:'q5', ch:3, text:'面对 MCP 工具定义膨胀（某业务约 35K token），WeClaw 采用的关键做法是？', opts:['搜索命中后动态注入海量 Tool Schema','把全部 Schema 硬塞进系统提示词','提供固定 MCP 统一执行入口 + Skill 渐进式披露 + 错误自修正','硬性把工具总数限制到 3 个'], ans:2, exp:'统一执行器保持顶层工具列表极度精简、保护前缀缓存；未读文档盲调导致参数错误时，把错误原因与精简 Schema 作为 tool_result 返回引导自修正。'},
+  {id:'q6', ch:3, text:'关于 tool_result 自动压缩，正确的工程原则是？', opts:['压缩等于丢弃原文，节省存储','只保留模型觉得有趣的句子','保留结论/约束/未完成项/来源引用，并提供 recall_context 回查原文','每次都交由大模型重写全部历史'], ans:2, exp:'「压缩不等于丢弃」：摘要保留确定性结论与来源，原始材料放外部存储；且程序生成结构化概要与模型语义摘要按信息类型分工。'},
+  {id:'q7', ch:4, text:'热更新后，如何避免一个长任务跑到一半时 Prompt 或工具定义突变？', opts:['禁止一切配置热更新','会话级版本锁定：任务创建时绑定配置快照','每轮都重新加载最新配置','每次热更新重启所有服务进程'], ans:1, exp:'ConfigWatcher 每 30s 扫描指纹触发 reload，但热更新仅对新建会话生效；单个任务创建时绑定当前最新配置快照，运行期间始终沿用该版本。'},
+  {id:'q8', ch:5, text:'关于 CAS 在 Session Store 中的作用，正确的说法是？', opts:['保证同一任务只有一个 Worker 执行','自动保证外部工具操作 exactly-once','解决并发写入时的版本冲突，不等于任务执行锁','替代所有幂等设计'], ans:2, exp:'CAS 仅保护并发写版本冲突；任务接管与执行者隔离还需租约、执行者标识或 fencing token，外部副作用还需幂等键与结果核对。'},
+  {id:'q9', ch:5, text:'GPU 资源申请 / 服务发布请求等待响应时进程退出，恢复后正确做法是？', opts:['直接重发发布请求，保证不漏','从头重跑整个长任务','先查询远端集群状态，确认实例已就绪后再推进到下一阶段','标记任务失败并放弃'], ans:2, exp:'第一次请求可能已经成功，只是响应丢失。恢复框架状态相对直接，恢复外部世界的一致性要困难得多，因此要先核对远端状态。'},
+  {id:'q10', ch:6, text:'文章对 Agent Team / 多 Agent 的最终态度是？', opts:['所有任务默认拆成多个 Agent 越并行越好','按需启用的执行模式：核心价值是上下文隔离与异步推进，但要付协调成本','多 Agent 能显著提升单步模型智力','用多 Agent 完全取代 Checkpoint 与状态机'], ans:1, exp:'并行不是目的，隔离才是关键；高度耦合的任务拆分后会形成「电话游戏」，因此做成独立可开关的中间件。'},
+  {id:'q11', ch:7, text:'MCP 与 AG-UI 的职责边界分别是？', opts:['两者都负责 Agent 与前端的交互','MCP 面向 Agent 与前端，AG-UI 面向 Agent 与工具','MCP 面向 Agent 与外部工具/数据源，AG-UI 面向 Agent 与前端应用','AG-UI 只负责模型部署与网关'], ans:2, exp:'把存储与传输分开后，前端可变化、客户端可增加，消息持久化语义不必跟着变化。'},
+  {id:'q12', ch:8, text:'业务需要对敏感数据查询自动注入用户部门隔离参数，最合适的扩展点是？', opts:['硬塞进 System Prompt','Agent Middleware，在工具调用前动态改写入参','直接 Fork 并修改 WeClaw-Core 源码','在前端展示层过滤结果'], ans:1, exp:'Middleware 在模型调用、工具执行等节点插入自定义逻辑，对模型完全透明。优先级是：配置 → Middleware → Plugin → 不 Fork。'},
+  {id:'q13', ch:9, text:'红包封面客服 6~8 轮迭代中，搜索集某多条件题从 0/3 升到 2/3，但留出集总分 64/75 回落至 60/75。这说明？', opts:['模型能力突然退化','局部修补破坏了全局泛化，不能用搜索集反复窥探留出集','留出集没有价值，应合并进搜索集','应该立刻换更大的模型'], ans:1, exp:'这正是留出集「独立验收」的价值；后续还发生过提示词硬编码题号与金标导致的数据泄漏，因此严格隔离留出集。'},
+  {id:'q14', ch:9, text:'把单次 Agent 运行拆解为可归因步骤时，以下哪一项不属于原文的五步？', opts:['工具是否选对 / 参数是否正确','工具是否执行成功 / 返回结果是否被正确理解','最终目标是否达成','模型参数量是否达到千亿级'], ans:3, exp:'非确定性输出下，不能凭单次结果下结论；五步归因聚焦行为链条，而模型参数量不是归因步骤。'},
+  {id:'q15', ch:10, text:'当 Agent 在真实业务中反复失败时，原文建议的第一反应是？', opts:['立刻换更强的模型','先检查上下文、工具、状态、执行环境与评测是否公平','无限增加工具数量和循环轮次','把全部流程硬编码'], ans:1, exp:'「很多看起来像模型问题的现象，最后都能在系统设计里找到原因。」工程不能替代模型能力，但决定了它能否稳定发挥。'},
+  {id:'q16', ch:11, text:'ALFWorld 48 条任务重放成功率从 27.1% 提升到 38.5%，但无效步骤占比从 0.5% 升到 21.1%。正确解读是？', opts:['记忆机制完全无效，应全部放弃','成功率提升并不意味着整体执行质量同步提升','无效步骤占比与执行质量无关','只需继续堆长期记忆即可'], ans:1, exp:'原文用这组数据说明记忆机制同样需要评估效率与副作用，最终必须放进真实长程端到端任务中检验综合成本与决策质量。'},
+  {id:'q17', ch:-1, text:'【本地可行性】想在本机直接使用本文所述的腾讯 WeClaw 平台，现实情况是？', opts:['pip install weclaw 即可一键运行','GitHub 上任意同名 WeClaw 仓库就是本文原项目','原项目未开源且依赖内部设施，无法直接部署；可按其架构用开源组件本地复刻核心能力','只要有一张 GPU 就能等价复现 Astra-LLM 与微信后台接入'], ans:2, exp:'文章所述 WeClaw 是腾讯内部生产平台；GitHub 同名项目（如 fastclaw-ai/weclaw、shp-ai/weclaw、MegaSuperKitty/WeClaw）是微信/QQ 桥接器或个人助理，与本文不同物。'}
+];
+
+const CHAPTERS = [
+  {num:'01',kick:'PROBLEM SHIFT · 问题变了',title:'从「让模型完成」到「让任务可靠地完成」',scene:'能力 vs 可靠性',
+   lead:'定位不是单一 Agent 应用，而是面向多用户、长任务的生产级 Agent 服务框架。',
+   points:['能力问题关注理解指令、调用工具、继续推理；生产问题还要解决<b>并发、状态持久化、故障恢复、权限隔离、资源调度、版本管理与持续运维</b>。','跑在笔记本上、状态放在进程内存里的 Agent，单次表现再好也不能直接服务大量用户。','拆成 6 个组件：<b>Astra-LLM</b>（模型网关）、<b>WeClaw-Core</b>（框架）、<b>WeClaw-Agent</b>（后端实例）、<b>Client-SDK</b>、<b>Agent-Optimize</b>、<b>Model-Optimize</b>。'],
+   insight:'<b>Framework vs Platform：</b>Agent Framework 解决开发问题，Agent Platform 还要解决运行、治理和持续优化问题。这一年大部分工程量在后者。',
+   controls:[{type:'hint',text:'动画自动循环：观察两条轨道在 68% 处崩溃后的差异'}]},
+  {num:'02',kick:'LANGUAGE CHOICE · 为什么选 Python',title:'先优化迭代速度，再优化真正的瓶颈',scene:'30 秒请求时间结构',
+   lead:'在 C++ 大本营逆势选 Python，理由不是性能更强，而是主要矛盾不在语言执行速度。',
+   points:['<b>生态接入效率：</b>模型 SDK、编排框架、评测工具、MCP 适配在 Python 有最快接入路径。','<b>双形态部署：</b>同时支持 wxmesh Docker（Svrkit 协议）与 Astra-Ray（HTTP 协议）。','<b>性能结构：</b>30s 请求中 29s 在模型/工具，框架 1s 即使优化 10× 也只省 0.9s；而每接一个新组件要几周适配会拖垮团队。','落地并不粗糙：全链路 <b>asyncio</b> 异步、高频 JSON/富文本解析下沉优化、进程无状态 + 多 Worker 水平扩容。'],
+   insight:'<b>判断依据：</b>主要不确定性在 Agent 能力与外部依赖，先跑起来再 profiling 找真实热点，比提前为尚未出现的瓶颈付复杂度更合理。',
+   controls:[{type:'range',label:'框架层耗时',min:0.1,max:2,step:0.1,key:'fw',fmt:v=>v.toFixed(1)+'s'}]},
+  {num:'03',kick:'AGENT LOOP · 核心不是 Graph',title:'可控的 Agent Loop 与 5 个核心抽象',scene:'Harness 循环动画',
+   lead:'从早期七八个概念收敛到五个反复被业务使用的抽象，服务于一个循环。',
+   points:['五个抽象：<b>AgentBase</b>（生命周期）、<b>AgentState</b>（运行状态）、<b>GraphBuilder</b>（封装 LangGraph StateGraph + 可观测）、<b>BaseCheckpointSaver</b>（持久化与恢复基础）、<b>StreamEventWriter</b>（流式事件、思考与正文分离、风控）。','循环：接收目标与状态 → 组装指令/历史/工具/上下文 → 调模型决策 → 执行工具写回状态 → 判断继续/等待/结束，并在关键边界持久化。','多 Agent 与 Sub-Agent 复用同一套抽象，不必另起炉灶；但编排、通信、并发与失败处理仍需单独设计。'],
+   insight:'<b>一句话：</b>模型并不是独立完成任务，而是在 Harness 提供的循环里不断观察、决策和行动；模型负责不确定性，程序负责确定性。',
+   controls:[{type:'button',label:'⚡ 模拟进程崩溃',cls:'warn',action:()=>{state.crashUntil=elapsed+2.0;}},{type:'hint',text:'点按钮看循环从 Checkpoint 恢复'}]},
+  {num:'04',kick:'CONTEXT ENGINEERING · 上下文不是越长越好',title:'四层治理：分层、压缩、外置、可见',scene:'上下文预算与四层治理',
+   lead:'某业务 MCP 集合约 35K token，默认上下文接近 10 万——问题还没开始，预算已被占满。',
+   points:['<b>L1 工具分层：</b>顶层只放基础原语；Skill 名字/描述入提示词、正文按需读取（DirectorySkillLoader 扫描 SKILL.md/config.json/references）；MCP 用<b>固定统一执行器</b>，不动态注入海量 Schema，保护前缀缓存；盲调报错时把错误与精简 Schema 作为 tool_result 自修正。','<b>L2 压缩：</b>tool_result 超限生成 summary + <code>recall_context</code> 回查；摘要保留结论、约束、未完成事项和来源；确定性字段用程序生成，语义概括用模型。','<b>L3 外置：</b>数万行压测日志落沙箱工作区，上下文只留路径与核心指标；免执行通道读写避免每步都调模型。','<b>L4 可见：</b>前端展示输入/输出/缓存命中率与手动压缩入口；并用 <b>SubAgentExecutor</b> 做角色分工，减少单轮信息种类。'],
+   insight:'<b>最佳智力点 / context rot：</b>上下文变大不等于利用效率同步提升。把 Prompt 里的约束转成运行时机制：未读 Skill 就调用时自动补读记录，高风险操作保留强类型校验与人工确认。',
+   controls:[{type:'button',label:'启用四层治理',key:'ctxOn',toggle:true},{type:'hint',text:'切换前后对比 100K 预算的占用与信息结构'}]},
+  {num:'05',kick:'CONFIG HOT RELOAD · 策略像代码一样管理',title:'三层配置与会话级版本锁定',scene:'热更新与版本锁时间线',
+   lead:'Agent 行为高度依赖 Prompt、工具、Skill 与路由，迭代频率远高于服务代码。',
+   points:['<b>Provider / Config / Loader</b> 三层架构，模型、Agent、Harness 配置独立管理；所有 Loader 统一 <code>get / list / has / reload</code> 接口。','<code>ConfigWatcher</code> 每 <b>30 秒</b>扫描登记配置，指纹变化触发 reload；配置收敛为 YAML 声明、少量代码扩展、框架内部逻辑三层。','为防止长任务跑到一半时 Prompt 或工具定义突变导致前后「精神分裂」，采用<b>会话级版本锁定</b>：任务创建时绑定快照，热更新只对新建会话生效。','一份最小 <code>agent.yaml</code> 声明主 Agent、Skill、Session Store 与 Agent Team；加成员只需写 <code>SUBAGENT.md</code>。'],
+   insight:'<b>Control Plane 思路：</b>把「系统应该如何运行」与「承载请求的服务进程」分开；热更新不等于没有发布治理，生产仍需配置版本、Schema 校验、原子切换、灰度与回滚。',
+   controls:[{type:'hint',text:'观察 30s 指纹扫描后：旧会话锁 v1，新会话用 v2'}]},
+  {num:'06',kick:'LONG TASKS · 状态、Checkpoint 与恢复边界',title:'一年里最重要的一条技术主线',scene:'状态机 · CAS · 恢复',
+   lead:'任务可能跑 8 小时；第 7 个小时进程退出，不能把整个任务从头再跑一遍。',
+   points:['QA 作为状态管理基本单位，建立明确状态机：<b>Question 入库 → RUNNING / IDLE / NEED_INPUT / ABORTED / STALLED</b>；心跳观察进展，CAS 处理并发写冲突。','严格区分三个概念：<b>Message Log</b>（append-only 消息记录）、<b>Checkpoint</b>（某执行边界的状态，供尝试恢复）、<b>Session Snapshot</b>（某时刻的查询视图）。','Session Store 用两张表存会话与消息，CAS 并发保护、消息 append-only、多前端按 sequence 订阅；后端可接文件系统、TTLKV、TableKV、TDSQL。','术语边界：吸收了 Event Sourcing 与 Durable Execution 的部分思想，<b>但不等同于完整实现</b>；CAS ≠ 执行锁，Checkpoint ≠ exactly-once。'],
+   insight:'<b>最难的不是恢复框架状态，而是恢复外部世界的一致性：</b>发布请求响应丢失时，新 Worker 必须先查远端集群状态确认已就绪，再推进压测。',
+   controls:[{type:'hint',text:'看两方基于 v7 同时提交：只有一个能推进到 v8'}]},
+  {num:'07',kick:'MULTI AGENT · 从 Sub-Agent 到 Agent Team',title:'并行不是目的，隔离才是关键',scene:'同步阻塞 vs 异步 Team',
+   lead:'半小时的权重下载与镜像构建，把同步 Sub-Agent 的主流程死死阻塞。',
+   points:['最初 Sub-Agent 以工具返回值收束，主要价值是<b>上下文隔离</b>：主 Agent 只保留目标与结果，不携带子任务中间过程。','Agent Team 支持<b>异步派发、暂停、纠偏</b>，子 Agent 多次汇报阶段进展，独立会话 + 消息投递通信，并用最大后台并发数控制资源。','与 Orchestrator-Worker 模式相似；但拆得过度会变成「电话游戏」——每转述一次信息就丢一部分。','适合拆分：子任务独立、可并行、输入输出边界清楚、需要不同权限/环境；高度耦合则单 Agent + 工具更简单。'],
+   insight:'<b>工程选择：</b>Agent Team 被做成独立可开关的中间件，与框架解耦，业务按需启用，而不是所有任务默认架构。',
+   controls:[{type:'hint',text:'左：主流程被 30min 子任务阻塞；右：异步汇报 + 用户可随时插话'}]},
+  {num:'08',kick:'AGENT RUNTIME · 云服务化',title:'把长流程变成可运营的云服务',scene:'Runtime 四层与 7h 故障恢复',
+   lead:'从单机进程、本地文件、个人凭据，拆成四层，才支撑多用户数小时乃至数天的后台任务。',
+   points:['<b>接入层：</b>服务发现、票据认证、请求路由，不理解 Agent 内部逻辑。','<b>控制面：</b>Agent 定义、配置加载、任务创建、状态查询与运行控制；服务无状态、水平扩容、单进程服务多用户。','<b>执行面：</b>轻量工具在进程内运行，文件/代码/登录/浏览器任务进隔离云端沙箱，生命周期、网络、密钥注入、配额统一治理。','<b>存储层：</b>用户会话、消息、授权、工作区与运行轨迹。长任务需要持久化进度、可恢复执行、任务级取消、超时、重试、幂等工具与人工介入点。'],
+   insight:'<b>协议分工：</b>AG-UI 负责 Agent Runtime ↔ 前端事件；MCP 负责 Agent ↔ 工具/数据源。微信侧用 CGI + Long Polling 复用已有接入能力，不要求客户端升级长连接。',
+   controls:[{type:'hint',text:'观察粒子穿过四层，以及 7h 故障后的 Checkpoint 接管'}]},
+  {num:'09',kick:'HARNESS EXTENSION · 不 Fork 框架',title:'配置、Middleware、Plugin 三级扩展',scene:'Harness 分层管道',
+   lead:'上一代暴露 LangGraph 原生能力；这一代以单 Agent 提供标准能力，再用扩展点做业务定制。',
+   points:['<b>Agent Middleware：</b>在模型调用、工具执行等节点插入自定义逻辑，例如自动注入用户部门隔离参数、输出风控拦截，<b>对模型完全透明</b>。','<b>Server Plugin：</b>新增服务接口或在已有链路增加身份认证。','<b>Web Plugin：</b>面向员工 Web 访问场景定制授权交互流程。','Harness 不只是 Prompt：还包括模型调用策略、工具定义、路由、上下文组装、输出校验、重试、权限控制与完成条件。'],
+   insight:'<b>优先级：</b>能配置解决不写代码；能 Middleware 解决不改框架；能 Plugin 解决不 Fork。同一模型换一组工具/上下文/执行约束，任务完成率可能完全不同。',
+   controls:[{type:'hint',text:'看请求穿过 Middleware 时被透明注入部门隔离参数'}]},
+  {num:'10',kick:'OBSERVABILITY & EVAL · 证据闭环',title:'从 Trace 到无泄漏的评测飞轮',scene:'飞轮与留出集曲线',
+   lead:'Trace 只记录发生过的事实；难的是判断一次改动是实质提升，还是模型采样波动。',
+   points:['集成 <b>Langfuse</b> 记录请求级全链路：节点耗时、模型 ID / TTFT / TPOT / Token 数、工具参数与结果、RPC 返回码；也支持自定义 TraceClient 上报内部系统。','<b>五步归因：</b>工具是否选对 → 参数是否正确 → 是否执行成功 → 结果是否被正确理解 → 最终目标是否达成。','严格切分<b>搜索集（开发集）与留出集（Holdout）</b>：红包封面客服留出集从 64/75 回落到 60/75，暴露局部修补破坏全局泛化；还出现过提示词硬编码题号与金标的数据泄漏。','离线数据飞轮：低扰动采集线上轨迹 → 语义聚类挖掘长尾 → 相似度约束防跨集泄漏；离线流水线必须无状态，入湖前置清洗必不可少。'],
+   insight:'<b>Eval-driven Development：</b>自动化优化放大的始终是既有评测资产的杠杆，无法替代团队定义「什么是好」；口径模糊只会更快放大过拟合。',
+   controls:[{type:'button',label:'模拟数据泄漏',key:'leak',toggle:true,cls:'warn'},{type:'hint',text:'看硬编码题号后搜索集虚高、留出集崩塌'}]},
+  {num:'11',kick:'ENGINEERING JUDGEMENTS · 七个判断',title:'比单个模块更值得抄走的结论',scene:'六维工程权衡雷达',
+   lead:'可靠性、上下文、Harness 边界、多 Agent、评测闭环、权限治理共同决定落地质量。',
+   points:['<b>可靠性是前提：</b>模型回答得好 ≠ 任务能完成；状态、Checkpoint、幂等工具与恢复机制决定用户敢不敢托付。','<b>Context Engineering 是核心工程能力：</b>每轮重新判断信息价值，而非无条件塞满窗口。','<b>模型 / 程序分工：</b>适合程序约束的不要只写 Prompt，适合模型判断的不要全硬编码。','<b>多 Agent 与优化：</b>按任务结构启用；Trace 记过程、Eval 定义预期、留出集减误判；MCP/CLI 要配认证、授权、审计、人工确认与配额。'],
+   insight:'<b>过程可控就是信任机制：</b>进度展示、工具调用视图、上下文用量与子 Agent 状态，都是长任务产品体验的一部分。',
+   controls:[{type:'hint',text:'点击下方维度或雷达节点，查看对应工程判断'}]},
+  {num:'12',kick:'WHAT IS NEXT · Agent 与 Memory',title:'上下文压缩通向长期记忆，但记忆也有副作用',scene:'ALFWorld 双指标',
+   lead:'三条线：Agent（Harness + 云端 Runtime）、Memory、持续在线的 Personal Agent。',
+   points:['压缩工程化：从摘要 → 确定性结构化概要 → Fast-Jev-Compaction；规则守确定性字段，通用模型做语义概括。','记忆探索：mem0 适配 TableKV、WeLM 记忆与 SIMEM、Hy-Memory 单机部署、Neural Memory 复现 Memorilla、Qwen3-4B soft token 小规模验证。','<b>关键数据：</b>ALFWorld 48 条任务重放成功率 <b>27.1% → 38.5%</b>，但无效步骤占比 <b>0.5% → 21.1%</b>——成功率提升不代表执行质量同步提升。','压缩触发时机、近期轮次保护窗与原文回查同样决定体验：压缩过勤或保护窗过窄会破坏前缀缓存命中、诱发反复重读。'],
+   insight:'<b>三条长期认知：</b>训练信号依托真实长程轨迹（行为保真 + 关键事实留存 + 防幻觉）；超长上下文依赖底层并行切分与显存治理；外层触发与回查机制必须放进真实端到端任务检验。',
+   controls:[{type:'hint',text:'两条柱同时增长：收益与副作用必须一起看'}]}
+];
+
+/* ---------- Quiz state & rendering ---------- */
+const STORE_KEY='weclaw_decoded_answers_v1';
+let answers={};
+try{ answers=JSON.parse(localStorage.getItem(STORE_KEY)||'{}'); }catch(e){ answers={}; }
+
+function saveAnswers(){ try{localStorage.setItem(STORE_KEY,JSON.stringify(answers));}catch(e){} }
+function correctCount(){ return Q.filter(q=>answers[q.id]===q.ans).length; }
+function answeredCount(){ return Q.filter(q=>answers[q.id]!==undefined).length; }
+function updateHud(){
+  document.getElementById('score-hud').textContent = '得分 '+correctCount()+' / '+Q.length;
+  document.querySelectorAll('.ch').forEach(el=>{
+    const idx=+el.dataset.idx;
+    const qs=Q.filter(q=>q.ch===idx);
+    const done=qs.filter(q=>answers[q.id]!==undefined).length;
+    el.classList.toggle('completed', qs.length>0 && done===qs.length);
+    const p=el.querySelector('.prog'); if(p) p.textContent = done+'/'+qs.length;
+  });
+}
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2200);
+}
+function renderQuestion(q){
+  const box=document.createElement('div'); box.className='qbox';
+  const t=document.createElement('div'); t.className='qtext'; t.textContent=q.text; box.appendChild(t);
+  const opts=document.createElement('div'); opts.className='opts';
+  const chosen=answers[q.id];
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button'); b.className='opt';
+    if(chosen!==undefined){
+      b.disabled=true;
+      if(i===q.ans) b.classList.add('right');
+      else if(i===chosen) b.classList.add('wrong');
+    }
+    b.innerHTML='<span class="k">'+'ABCD'[i]+'</span><span>'+o+'</span>';
+    b.onclick=()=>{
+      answers[q.id]=i; saveAnswers();
+      toast(i===q.ans?'✓ 回答正确':'✕ 再看看解析');
+      renderAllQuizzes(); updateHud();
+    };
+    opts.appendChild(b);
+  });
+  box.appendChild(opts);
+  const exp=document.createElement('div'); exp.className='exp'+(chosen!==undefined?' show':'');
+  exp.innerHTML='<b>解析 · </b>'+q.exp;
+  box.appendChild(exp);
+  return box;
+}
+function renderAllQuizzes(){
+  const qb=document.getElementById('quiz-box'); qb.innerHTML='';
+  Q.filter(q=>q.ch===current).forEach(q=>qb.appendChild(renderQuestion(q)));
+  const fq=document.getElementById('feasibility-quiz'); fq.innerHTML='';
+  Q.filter(q=>q.ch===-1).forEach(q=>fq.appendChild(renderQuestion(q)));
+}
+
+/* ---------- Chapter navigation & controls ---------- */
+let current=0, paused=false;
+const chapterList=document.getElementById('chapter-list');
+CHAPTERS.forEach((c,i)=>{
+  const b=document.createElement('button'); b.className='ch'; b.dataset.idx=i;
+  b.innerHTML='<span class="num">'+c.num+'</span><span>'+c.title.split('：')[0].slice(0,13)+'</span><span class="prog"></span><span class="done">✓</span>';
+  b.onclick=()=>selectChapter(i);
+  chapterList.appendChild(b);
+});
+function selectChapter(i){
+  current=clamp(i,0,CHAPTERS.length-1);
+  const c=CHAPTERS[current];
+  document.getElementById('ch-kick').textContent=c.kick;
+  document.getElementById('ch-title').textContent=c.title;
+  document.getElementById('ch-lead').textContent=c.lead;
+  document.getElementById('scene-name').textContent='CANVAS · '+c.scene;
+  document.getElementById('ch-prose').innerHTML='<ul>'+c.points.map(p=>'<li>'+p+'</li>').join('')+'</ul><div class="insight">'+c.insight+'</div>';
+  document.querySelectorAll('.ch').forEach((el,k)=>el.classList.toggle('on',k===current));
+  renderControls(c);
+  renderAllQuizzes();
+  document.getElementById('prev-btn').disabled = current===0;
+  document.getElementById('next-btn').disabled = current===CHAPTERS.length-1;
+  updateHud();
+}
+function renderControls(c){
+  const box=document.getElementById('canvas-controls'); box.innerHTML='';
+  (c.controls||[]).forEach(ct=>{
+    if(ct.type==='hint'){
+      const s=document.createElement('span'); s.className='hint'; s.textContent='▸ '+ct.text; box.appendChild(s); return;
+    }
+    if(ct.type==='button'){
+      const b=document.createElement('button'); b.className='ctrl-btn'+(ct.cls==='warn'?' warn':'');
+      b.textContent=ct.label;
+      b.onclick=()=>{
+        if(ct.action){ct.action();return;}
+        if(ct.toggle){
+          state[ct.key]=!state[ct.key];
+          b.classList.toggle('warn', state[ct.key] && ct.cls==='warn');
+          if(state[ct.key]) b.textContent='↺ 恢复对比'; else b.textContent=ct.label;
+        }
+      };
+      box.appendChild(b); return;
+    }
+    if(ct.type==='range'){
+      const d=document.createElement('label'); d.className='ctrl-range';
+      const span=document.createElement('span'); span.textContent=ct.label+'：'+(ct.fmt?ct.fmt(state[ct.key]):state[ct.key]);
+      const inp=document.createElement('input'); inp.type='range';
+      inp.min=ct.min; inp.max=ct.max; inp.step=ct.step; inp.value=state[ct.key];
+      inp.oninput=()=>{state[ct.key]=parseFloat(inp.value); span.textContent=ct.label+'：'+(ct.fmt?ct.fmt(state[ct.key]):state[ct.key]);};
+      d.appendChild(span); d.appendChild(inp); box.appendChild(d);
+    }
+  });
+}
+document.getElementById('prev-btn').onclick=()=>selectChapter(current-1);
+document.getElementById('next-btn').onclick=()=>selectChapter(current+1);
+document.getElementById('pause-btn').onclick=(e)=>{
+  paused=!paused; e.target.textContent=paused?'▶ 继续':'⏸ 暂停';
+};
+document.getElementById('reset-btn').onclick=()=>{
+  answers={}; saveAnswers(); renderAllQuizzes(); updateHud(); toast('答题进度已重置');
+};
+// 尊重系统的「减弱动态效果」：默认停在第一帧，由读者手动继续
+if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  paused = true;
+  document.getElementById('pause-btn').textContent = '▶ 继续';
+}
+// Scene 11 radar click
+cv.addEventListener('click', e=>{
+  if(current!==11) return;
+  const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  const rx=W*0.52;
+  if(x>=rx && y>=56 && y<=56+6*42){
+    const i=Math.floor((y-56)/42);
+    if(i>=0&&i<6){state.dimSel=i;return;}
+  }
+  const cx=W*0.28, cy=H*0.54;
+  let a=Math.atan2(y-cy,x-cx)+Math.PI/2; if(a<0)a+=Math.PI*2;
+  state.dimSel=Math.round(a/(Math.PI/3))%6;
+});
+
+/* ---------- MVP mapping canvas ---------- */
+function drawMvp(t){
+  const c=mvpCtx;
+  c.fillStyle=C.bg; c.fillRect(0,0,MW,MH);
+  c.strokeStyle=C.grid;c.lineWidth=1;
+  for(let x=36;x<MW;x+=36){c.beginPath();c.moveTo(x,0);c.lineTo(x,MH);c.stroke();}
+  const mid=MW*0.5;
+  c.font='11px "PingFang SC",sans-serif';
+  c.fillStyle=C.red; c.textAlign='center'; c.fillText('内部设施 · 无法直接获取', MW*0.25, 24);
+  c.fillStyle=C.green; c.fillText('本地开源替代 · 可落地', MW*0.75, 24);
+  c.setLineDash([5,6]);c.strokeStyle=C.redA45;c.lineWidth=1.5;
+  c.beginPath();c.moveTo(mid,36);c.lineTo(mid,MH-16);c.stroke();c.setLineDash([]);
+  const rows=[
+    ['Astra-LLM / WeLM','OpenAI 兼容 API / Ollama / vLLM',C.cyan],
+    ['WeClaw-Core / LangGraph','LangGraph + Pydantic State',C.blue],
+    ['MCP Harness + Skill 目录','FastMCP + SKILL.md 渐进披露',C.purple],
+    ['TTLKV / TableKV / TDSQL','SQLite → PostgreSQL（CAS 版本列）',C.amber],
+    ['微信 CGI / Long Polling','FastAPI + SSE / AG-UI 事件',C.green],
+    ['云端隔离沙箱 / Langfuse','Docker 沙箱 + Langfuse 自部署',C.cyan]
+  ];
+  const lh=(MH-56)/rows.length;
+  rows.forEach((r,i)=>{
+    const y=38+i*lh;
+    function box(x,w,text,color,right){
+      c.fillStyle=C.panel;c.strokeStyle=color;c.lineWidth=1;
+      c.beginPath();
+      // rounded rect manual
+      const rr2=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();};
+      rr2(x,y,w,lh-8,7);c.fill();c.stroke();
+      c.fillStyle=C.text;c.textAlign=right?'left':'right';c.font='11.5px "PingFang SC",sans-serif';
+      c.fillText(text, right?x+12:x+w-12, y+(lh-8)/2);
+    }
+    box(24,mid-44,r[0],C.red,false);
+    box(mid+20,MW-mid-44,r[1],r[2],true);
+    // mapped arrow
+    c.strokeStyle=r[2]+'88';c.lineWidth=1.2;c.setLineDash([3,3]);
+    c.beginPath();c.moveTo(mid-18,y+(lh-8)/2);c.lineTo(mid+18,y+(lh-8)/2);c.stroke();c.setLineDash([]);
+    const p=((t*0.6+i*0.17)%1);
+    c.fillStyle=r[2];
+    c.beginPath();c.arc(lerp(mid-18,mid+18,p), y+(lh-8)/2, 2.8, 0, Math.PI*2);c.fill();
+  });
+}
+
+/* ---------- Animation loop ---------- */
+let last=performance.now(), elapsed=0;
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(!paused) elapsed+=dt;
+  if(SCENES[current]) SCENES[current](elapsed, state);
+  drawMvp(elapsed);
+  requestAnimationFrame(frame);
+}
+/* ---------- 主题 ---------- */
+const THEME_LABELS = { dark:'夜', macaron:'糖', classic:'纸' };
+const THEME_COLORS = { dark:'#090e1a', macaron:'#fdf4ef', classic:'#ece0c6' };
+function applyTheme(name){
+  const theme = THEME_LABELS[name] ? name : 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeColor').setAttribute('content', THEME_COLORS[theme]);
+  document.getElementById('themeToggle').textContent = THEME_LABELS[theme];
+  applyPalette(theme);
+  try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+}
+document.getElementById('themeToggle').addEventListener('click', ()=>{
+  const order = ['dark','macaron','classic'];
+  const current = document.documentElement.getAttribute('data-theme');
+  applyTheme(order[(order.indexOf(current)+1)%order.length]);
+});
+
+applyTheme(document.documentElement.getAttribute('data-theme'));
+resizeAll();
+selectChapter(0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

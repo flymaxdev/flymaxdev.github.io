@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>从 Prompt 到 Agent Runtime：WeClaw 复盘的导览与依据 · flymaxdev</title>
+  <meta name="description" content="新做的互动演示页把腾讯 WeClaw 一年工程复盘拆成 12 章 Canvas 动画 + 17 道选择题；这篇只做导览，说明页面里有什么、怎么用、结论依据在哪。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/weclaw-agent-runtime-guide.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="从 Prompt 到 Agent Runtime：WeClaw 复盘的导览与依据">
+  <meta property="og:description" content="新做的互动演示页把腾讯 WeClaw 一年工程复盘拆成 12 章 Canvas 动画 + 17 道选择题；这篇只做导览，说明页面里有什么、怎么用、结论依据在哪。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/weclaw-agent-runtime-guide.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "从 Prompt 到 Agent Runtime：WeClaw 复盘的导览与依据",
+    "description": "新做的互动演示页把腾讯 WeClaw 一年工程复盘拆成 12 章 Canvas 动画 + 17 道选择题；这篇只做导览，说明页面里有什么、怎么用、结论依据在哪。",
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "inLanguage": "zh-CN",
+    "keywords": "Agent, Agent Runtime, WeClaw, 科普, 互动演示",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/weclaw-agent-runtime-guide.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-12-23">2026-12-23</time> · AI 工程 · 约 5 分钟</p>
+    <h1>从 Prompt 到 Agent Runtime：WeClaw 复盘的导览与依据</h1>
+    <p class="lede">腾讯技术工程发了一篇万字复盘，讲 WeClaw 这一年怎么从「会调工具的聊天机器人」长成生产级 Agent 平台。我把它拆成了可运行的互动演示页：12 章 Canvas 动画 + 17 道选择题。这篇只做导览——页面里有什么、怎么用、结论依据在哪。</p>
+    <ul class="tags"><li>Agent</li><li>Agent Runtime</li><li>科普</li><li>互动演示</li></ul>
+
+    <article>
+      <h2>页面里有什么</h2>
+      <p>入口是 <a href="../lab/weclaw-agent-runtime/">lab/weclaw-agent-runtime/</a>，结构和其他科普页一致：演示 → 结论 → 答题 → 来源。</p>
+      <ul>
+        <li><strong>12 章 Canvas 演示</strong>：每章一张自动循环的动画，配一段核心解读和一条「insight」。左侧章节列表可切换，画布右上角能暂停。</li>
+        <li><strong>可交互的控件</strong>：第 2 章拖动「框架层耗时」看 30s → 29.1s 的真实收益；第 3 章可以模拟进程崩溃看 Checkpoint 恢复；第 4 章切换「四层治理」对比 100K 预算的占用；第 10 章模拟数据泄漏看留出集崩塌；第 11 章点雷达节点看六条工程判断。</li>
+        <li><strong>17 道选择题</strong>：每章 1–2 题，另加 1 道本地可行性题。选完立刻判分并展开解析，顶栏显示总分，章节列表显示各章进度。</li>
+        <li><strong>本地可行性对照表</strong>：12 行能力映射，给出腾讯内部实现、本地开源替代和可行性评级，另配三阶段最小可行路径与四个风险提示。</li>
+        <li><strong>来源清单</strong>：原文 + 8 条延伸阅读 + 3 个同名项目，页面底部列全。</li>
+      </ul>
+
+      <h2>三件事最值得看</h2>
+
+      <h3>模型不行，先查工程</h3>
+      <p>原文最重要的一句判断是「模型负责处理不确定性，程序负责提供边界、状态和执行保障」。演示页把这句话放在第 3 章的循环动画里：六个环节转一圈，模型只出现在「③ 模型决策」，其余五个都是程序在提供边界和状态。第 11 章的六维雷达把这条判断展开成可靠性、上下文、Harness 边界、多 Agent、评测闭环、权限治理六个维度。</p>
+
+      <h3>恢复框架状态容易，恢复外部世界难</h3>
+      <p>第 6 章用一张状态机加 CAS 演示讲清了三个概念的区别：Message Log、Checkpoint、Session Snapshot。原文特意强调 CAS 只解决并发写的版本冲突，不等于任务执行锁；Checkpoint 也不等于 exactly-once。最难的场景是：Agent 调起 GPU 申请或服务发布后进程退出，新 Worker 不能盲目重发——必须先查远端集群状态。演示页把这条画在底部的那条提示里。</p>
+
+      <h3>留出集是防过拟合的闸门</h3>
+      <p>第 10 章的折线图是全页信息量最大的一处：红包封面客服 6–8 轮迭代，搜索集从 38 分涨到 71 分，留出集却从 64 掉到 60。点「模拟数据泄漏」按钮，还能看到硬编码题号后搜索集冲到满分、留出集崩到 18 分的样子。原文说此后严格隔离留出集，只在候选版本确定后用于最终验收。</p>
+
+      <h2>本地能不能跑</h2>
+      <p>这一节是我加的，不是原文内容。结论分三层：</p>
+      <ul>
+        <li><strong>直接部署原项目：不可行。</strong>原文里的 6 个组件依赖 wxmesh / Svrkit、Astra-Ray、WeLM、TTLKV、TableKV、TDSQL 与微信后台 CGI，没有公开仓库或镜像。</li>
+        <li><strong>按蓝图本地复刻核心架构：可行。</strong>Agent Loop、工具分层与 MCP 统一执行、Skill 渐进披露、配置热更新、Langfuse + 留出集评测，思路都能直接照搬；会话状态与沙箱隔离需要自己投入。</li>
+        <li><strong>借用同名开源项目做手机入口：可行但要看清是什么。</strong>GitHub 上三个同名 WeClaw 都是微信 / QQ ↔ 本地 Agent 的桥接器或个人助理，与原文的云端 Agent Runtime 同名不同物。</li>
+      </ul>
+
+      <h2>为什么正文不写在这里</h2>
+      <p>仓库规范是：讲原理、讲演进、讲「怎么判断」的科普向文章统一用「动画演示 + 答题」，资料型说明写进答题解读并配可点开的来源。所以 12 章正文都在演示页里，这篇只做导览；页面上的每个数字和每句原话都能在来源清单里找到出处。</p>
+
+      <h2>本篇核对过的来源</h2>
+      <p>以下链接在 2026-12-23 逐个打开核对过（标题与页面给出的日期）。</p>
+      <ul>
+        <li>sarlmolchen，《从 Prompt 到 Agent Runtime：WeClaw 从零开始做Agent》，腾讯技术工程（微信公众号），<a href="https://mp.weixin.qq.com/s/rSJepGBkJR1Pj8udg6CydA" target="_blank" rel="noopener">原文</a>，2026-12-22 17:46。</li>
+        <li>Anthropic，<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering for AI agents</a>，2025-09-29。</li>
+        <li>Anthropic，<a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a>，2024-12-19。</li>
+        <li><a href="https://temporal.io/" target="_blank" rel="noopener">Temporal 官网</a>（Durable Execution Solutions）。</li>
+        <li><a href="https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro" target="_blank" rel="noopener">What is the Model Context Protocol (MCP)?</a>，2026-07-28 版规范入门。</li>
+        <li><a href="https://github.com/ag-ui-protocol/ag-ui" target="_blank" rel="noopener">ag-ui-protocol/ag-ui</a>，README 标注 1.0 规范已冻结。</li>
+        <li>OpenAI Cookbook，<a href="https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop" target="_blank" rel="noopener">Build an Agent Improvement Loop with Traces, Evals, and Codex</a>，2026-05-12。</li>
+        <li>OpenAI，<a href="https://developers.openai.com/blog/eval-skills" target="_blank" rel="noopener">Testing Agent Skills Systematically with Evals</a>，2026-01-22。</li>
+        <li>LangGraph，<a href="https://github.com/langchain-ai/docs/blob/main/src/oss/langgraph/functional-api.mdx" target="_blank" rel="noopener">Functional API overview</a>：resume 从 checkpoint 边界 replay，副作用要放进 task 并保证幂等。</li>
+        <li>同名项目：<a href="https://github.com/fastclaw-ai/weclaw" target="_blank" rel="noopener">fastclaw-ai/weclaw</a>、<a href="https://github.com/shp-ai/weclaw" target="_blank" rel="noopener">shp-ai/weclaw</a>、<a href="https://github.com/MegaSuperKitty/WeClaw" target="_blank" rel="noopener">MegaSuperKitty/WeClaw</a>。</li>
+      </ul>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./frontend-frameworks-guide.html"><span>上一篇</span>前端框架的来时路：互动演示页的导览与依据</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>
