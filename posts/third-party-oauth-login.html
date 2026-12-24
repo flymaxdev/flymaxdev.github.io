@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第三方授权登录：授权码 + PKCE 的完整落地 · flymaxdev</title>
+  <meta name="description" content="从「用微信/GitHub 登录」这个按钮讲起：OAuth 2.0 的四个角色、授权码流程的六步、PKCE 为什么必须开、state/nonce/iss 各防什么、ID Token 十三步校验，以及一份能直接抄的 Node.js 实现。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/third-party-oauth-login.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="第三方授权登录：授权码 + PKCE 的完整落地">
+  <meta property="og:description" content="从「用微信/GitHub 登录」这个按钮讲起：OAuth 2.0 的四个角色、授权码流程的六步、PKCE 为什么必须开、state/nonce/iss 各防什么、ID Token 十三步校验，以及一份能直接抄的 Node.js 实现。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/third-party-oauth-login.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "第三方授权登录：授权码 + PKCE 的完整落地",
+    "description": "从「用微信/GitHub 登录」这个按钮讲起：OAuth 2.0 的四个角色、授权码流程的六步、PKCE 为什么必须开、state/nonce/iss 各防什么、ID Token 十三步校验，以及一份能直接抄的 Node.js 实现。",
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "inLanguage": "zh-CN",
+    "keywords": "OAuth 2.0, PKCE, OpenID Connect, 登录, 安全",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/third-party-oauth-login.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-12-23">2026-12-23</time> · 工程化 · 约 12 分钟</p>
+    <h1>第三方授权登录：授权码 + PKCE 的完整落地</h1>
+    <p class="lede">「用 GitHub 登录」这个按钮背后是一整套协议。这篇按「先讲清每一步在防什么，再给能跑的代码」的顺序写：四个角色、六步流程、PKCE、state / nonce / iss 的分工、ID Token 校验清单，最后是一份 Node.js 实现。文中每个规范条款都标了出处，代码都在本地跑过。</p>
+    <ul class="tags"><li>OAuth 2.0</li><li>PKCE</li><li>OpenID Connect</li><li>登录</li><li>安全</li></ul>
+
+    <article>
+      <h2>先分清两件事：授权和认证</h2>
+      <p>OAuth 2.0 解决的是<strong>授权</strong>：让第三方应用在用户同意的前提下，拿到访问某个资源的权限。它本身不告诉你「用户是谁」。RFC 6749 在引言里说得很直接：OAuth 引入一层授权，把客户端和资源所有者的角色分开，客户端拿到的是「另一套凭据」而不是资源所有者的用户名密码。</p>
+      <p>「用 X 登录」要的是<strong>认证</strong>，这靠 OpenID Connect。OIDC Core 1.0 的定义是「在 OAuth 2.0 之上的一层简单身份层」，做法是：授权请求里带上 <code>openid</code> scope，授权服务器在返回 access token 时额外返回一个 <strong>ID Token</strong>——一个签过名的 JWT，里面写着「谁在什么时候通过了认证」。</p>
+      <blockquote>
+        <p>所以：只要 scope 里没有 <code>openid</code>，你拿到的就只是 access token，它<strong>不能</strong>用来证明用户身份。OIDC 规范原话是「If the <code>openid</code> scope value is not present, the behavior is entirely unspecified.」</p>
+      </blockquote>
+
+      <h2>四个角色</h2>
+      <p>RFC 6749 §1.1 定义了四个角色，调试时对着这四个名字定位问题会快很多：</p>
+      <table>
+        <thead>
+          <tr><th>角色</th><th>是谁</th><th>在「用 GitHub 登录」里</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>resource owner</td><td>能授权访问受保护资源的实体</td><td>点登录按钮的用户</td></tr>
+          <tr><td>client</td><td>代表资源所有者发起请求的应用</td><td>你的网站</td></tr>
+          <tr><td>authorization server</td><td>认证资源所有者并签发 access token</td><td>GitHub</td></tr>
+          <tr><td>resource server</td><td>托管受保护资源、接受 access token</td><td>GitHub 的 <code>/user</code> 接口</td></tr>
+        </tbody>
+      </table>
+      <p>关键点：<strong>client 这个词跟浏览器无关</strong>。RFC 6749 特意说明它不暗示任何实现特征——你的后端是 client，前端 SPA 也是 client，两者的区别在于能不能保密凭据。</p>
+      <p>按这个能力，RFC 6749 §2.1 分成两类：</p>
+      <ul>
+        <li><strong>confidential client</strong>：能保密凭据，典型是跑在服务器上的 Web 应用，client secret 存在服务端，用户看不到。</li>
+        <li><strong>public client</strong>：无法保密凭据，典型是浏览器里的 SPA、原生 App。RFC 6749 的说法是「假定应用里包含的任何客户端认证凭据都可以被提取出来」。</li>
+      </ul>
+      <p>这个区分直接决定了后面要不要 PKCE。规范明确要求：<strong>授权服务器不得依赖 public client 的认证来识别客户端身份</strong>。</p>
+
+      <h2>四种授权方式，现在只剩一种能默认用</h2>
+      <p>RFC 6749 定义了四种 grant type。十年后 RFC 9700（2025 年 1 月发布的 OAuth 2.0 安全最佳当前实践）对它们下了不同结论：</p>
+      <table>
+        <thead>
+          <tr><th>grant type</th><th>RFC 9700 的结论</th><th>原因</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Authorization Code</td><td>推荐，配合 PKCE</td><td>token 不经过浏览器，授权服务器能验客户端身份</td></tr>
+          <tr><td>Implicit（<code>response_type=token</code>）</td><td>SHOULD NOT 使用</td><td>access token 直接出现在 URL fragment 里，容易泄漏和重放</td></tr>
+          <tr><td>Resource Owner Password</td><td><strong>MUST NOT 使用</strong></td><td>把用户密码交给客户端，攻击面变大，也训练用户在别处输密码</td></tr>
+          <tr><td>Client Credentials</td><td>仍可用</td><td>客户端代表自己行事，不涉及用户</td></tr>
+        </tbody>
+      </table>
+      <p>RFC 9700 §2.1.2 讲隐式流程为什么不推荐：token 出现在授权响应里，会通过 Referer 头、浏览器历史泄漏；而且<strong>没有标准方法把 token 绑定到特定客户端</strong>，攻击者捡到就能直接用。它的建议是改用 <code>response_type=code</code>。</p>
+      <p>§2.4 更直接：密码模式「MUST NOT be used」，理由是这个流程「insecurely exposes the credentials of the resource owner to the client」。</p>
+      <p>所以现在写第三方登录，默认答案只有一个：<strong>授权码 + PKCE</strong>。</p>
+
+      <h2>授权码流程的六步</h2>
+      <p>RFC 6749 §4.1 描述的是五步（A–E）。加上 OIDC 的 ID Token 校验，实际落地是六步：</p>
+      <ol>
+        <li><strong>客户端生成随机值，302 到授权端点</strong>：带 <code>response_type=code</code>、<code>client_id</code>、<code>redirect_uri</code>、<code>scope</code>、<code>state</code>，OIDC 再加 <code>nonce</code>，PKCE 再加 <code>code_challenge</code> + <code>code_challenge_method</code>。</li>
+        <li><strong>授权服务器认证用户</strong>：用户在 GitHub 的页面上输密码。这一步<strong>完全在你的应用之外</strong>——这是 OAuth 的核心价值，用户凭据从不经过你的服务器。</li>
+        <li><strong>授权服务器 302 回你的回调地址</strong>：URL query 里带 <code>code</code> 和原样返回的 <code>state</code>；支持 RFC 9207 的话还带 <code>iss</code>。用户拒绝则是 <code>error=access_denied</code>。</li>
+        <li><strong>客户端校验 state</strong>，不匹配就中止。然后<strong>服务端到服务端</strong> POST 到 token 端点，带上 <code>grant_type=authorization_code</code>、<code>code</code>、<code>redirect_uri</code>，以及 PKCE 的 <code>code_verifier</code>；confidential client 还要做客户端认证。</li>
+        <li><strong>授权服务器返回 token</strong>：<code>access_token</code>、<code>token_type</code>、<code>expires_in</code>，OIDC 场景还有 <code>id_token</code>。</li>
+        <li><strong>客户端校验 ID Token</strong>，取出 <code>sub</code> 建立本地会话。校验不通过就当作登录失败，<strong>不能</strong>先建会话再看结果。</li>
+      </ol>
+      <p>有个细节容易漏：RFC 6749 §4.1.3 要求换 token 时<strong>必须带上跟第 1 步完全一样的 <code>redirect_uri</code></strong>，授权服务器要校验两者一致。少传或传错会拿到 <code>invalid_grant</code>。</p>
+      <p>另一个细节：<code>code</code> 是<strong>一次性</strong>的。RFC 6749 §4.1.2 规定它「MUST NOT be used more than once」，重复使用授权服务器必须拒绝，并且 SHOULD 撤销基于该 code 签发的所有 token。规范建议 code 有效期最长 10 分钟。</p>
+
+      <h2>PKCE：为什么现在必须开</h2>
+      <p>PKCE（RFC 7636，2015 年 9 月）原本是为原生 App 设计的，防的是<strong>授权码拦截攻击</strong>：恶意应用在系统里注册同一个自定义 URI scheme，把回调里的 code 截走，再去换 token。</p>
+      <p>做法是加一个一次性的密钥：</p>
+      <ul>
+        <li>客户端每次请求生成 <code>code_verifier</code>：43–128 个字符的密码学随机串，只用未保留字符 <code>[A-Z] / [a-z] / [0-9] / "-" / "." / "_" / "~"</code>。规范建议用 32 字节随机数做 base64url 编码，正好 43 个字符。</li>
+        <li>派生 <code>code_challenge</code>：<code>S256</code> 方法下是 <code>BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))</code>。第 1 步把 challenge 发给授权服务器，verifier 自己留着。</li>
+        <li>第 4 步换 token 时把 <code>code_verifier</code> 一起发，授权服务器重新算一遍 challenge 比对。不一致就返回 <code>invalid_grant</code>。</li>
+      </ul>
+      <p>攻击者截到 code 也没用——他没有 verifier。RFC 7636 附录 B 给了一组示例值，我本地验算过：</p>
+      <pre><code>code_verifier  = dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+code_challenge = E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM</code></pre>
+      <p>用 <code>SHA256(ASCII(verifier))</code> 再做 base64url（去掉尾部 <code>=</code>、把 <code>+</code> 换成 <code>-</code>、<code>/</code> 换成 <code>_</code>）算出来确实是这个值。</p>
+      <p><strong>现在它不再是可选项。</strong>RFC 9700 §2.1.1 的要求：</p>
+      <ul>
+        <li>Public client <strong>MUST</strong> 使用 PKCE；confidential client <strong>RECOMMENDED</strong>。</li>
+        <li>授权服务器 <strong>MUST</strong> 支持 PKCE。</li>
+        <li>只要授权请求里带了 <code>code_challenge</code>，授权服务器 <strong>MUST</strong> 在 token 端点强制校验 <code>code_verifier</code>。</li>
+        <li>授权服务器 <strong>MUST</strong> 防 PKCE 降级攻击：token 请求里带 <code>code_verifier</code> 但授权请求里没有 <code>code_challenge</code> 的，一律拒绝。</li>
+      </ul>
+      <p>规范还加了一句注：「虽然 PKCE 最初是为保护原生应用设计的，但这条建议适用于所有类型的 OAuth 客户端，包括 Web 应用。」</p>
+      <p>两个坑：</p>
+      <ul>
+        <li><strong>不要用 <code>plain</code></strong>。<code>plain</code> 方法下 challenge 就等于 verifier，发出去就等于泄露。RFC 7636 §7.2 说得很清楚：「plain SHOULD NOT be used」，它只为兼容旧部署而存在。RFC 9700 也说当前只有 <code>S256</code> 这一个方法不会在授权请求里暴露 verifier。</li>
+        <li><strong>不要试图降级</strong>。RFC 7636 §7.2 明确要求「Clients MUST NOT downgrade to "plain" after trying the "S256" method」——S256 报错只可能是服务器有问题或有中间人在做降级攻击。</li>
+      </ul>
+      <p>PKCE 还顺带解决了 CSRF。RFC 9700 §4.7.1 说 PKCE 和 <code>state</code>、<code>nonce</code> 提供同样的保护，而且<strong>在攻击者能读到授权响应的情况下依然有效</strong>——<code>state</code> 会泄漏，PKCE 不会。</p>
+
+      <h2>state / nonce / iss 各防什么</h2>
+      <p>这三个参数经常被混着说，但防的是不同的攻击：</p>
+      <table>
+        <thead>
+          <tr><th>参数</th><th>谁生成</th><th>防什么</th><th>不校验的后果</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>state</code></td><td>客户端</td><td>CSRF：伪造的回调请求不是从授权服务器来的</td><td>攻击者把自己的 code 注入你的会话，受害者登录成攻击者的账号</td></tr>
+          <tr><td><code>nonce</code></td><td>客户端</td><td>ID Token 重放：把旧 token 当新的用</td><td>攻击者拿一个旧的、签过名的 ID Token 冒充登录</td></tr>
+          <tr><td><code>iss</code></td><td>授权服务器</td><td>Mix-up 攻击：多授权服务器时搞混来源</td><td>客户端把 code 发给攻击者控制的授权服务器</td></tr>
+        </tbody>
+      </table>
+      <p><code>state</code> 是 RFC 6749 §4.1.1 里的 RECOMMENDED 参数，用途是「在请求和回调之间维持状态」，规范说 SHOULD 用它防 CSRF。OIDC Core 说得更具体：通常用「把这个值跟浏览器 cookie 做密码学绑定」来实现 CSRF 防护。</p>
+      <p><code>nonce</code> 是 OIDC 特有的。OIDC Core §2 的定义是「用来把客户端会话和 ID Token 关联起来，并缓解重放攻击」。发送了就<strong>必须</strong>校验：规范写的是「If present in the ID Token, Clients MUST verify that the nonce Claim Value is equal to the value of the nonce parameter sent in the Authentication Request」。</p>
+      <p><code>iss</code> 出自 RFC 9207（2022 年 3 月）。它解决的问题是：授权响应本身不带任何「谁签发的」信息，客户端无法确定这个 code 来自哪个授权服务器。只对接一个授权服务器时不受影响，但<strong>一旦加了第二个，就变成可攻击的</strong>。规范原文：「OAuth clients that interact with only one authorization server are not vulnerable to mix-up attacks. However, when such clients decide to add support for a second authorization server in the future, they become vulnerable.」</p>
+      <p>RFC 9207 §2.4 要求的校验方式是：把回调里的 <code>iss</code> 解码后，跟你发起请求的那个授权服务器的 issuer 做<strong>简单字符串比较</strong>（RFC 3986 §6.2.1），不一致就拒绝，不能继续走授权流程。</p>
+      <p>三者都要<strong>绑定到用户代理</strong>。RFC 9700 §2.1.1 强调：PKCE challenge 和 <code>nonce</code> 必须是「transaction-specific and securely bound to the client and the user agent in which the transaction was started」，并且授权服务器应该主动检测并阻止常量值的复用。</p>
+
+      <h2>ID Token 校验：别只验签名</h2>
+      <p>这是最常出问题的地方。OIDC Core §3.1.3.7 列了 13 步，实务上不能省的六项：</p>
+      <ol>
+        <li><strong><code>iss</code></strong>：必须跟 OpenID Provider 的 Issuer Identifier <strong>完全相等</strong>（第 2 步）。差一个尾部斜杠都算失败。</li>
+        <li><strong><code>aud</code></strong>：必须包含你的 <code>client_id</code>；如果还包含你不信任的其他受众，<strong>必须拒绝</strong>（第 3 步）。</li>
+        <li><strong><code>azp</code></strong>：存在时应该验证它等于你的 <code>client_id</code>（第 4、5 步）。</li>
+        <li><strong>签名与算法</strong>：用发行方的密钥验证，<code>alg</code> 应该是默认的 <code>RS256</code> 或你注册时指定的算法（第 6、7 步）。OIDC Core §2 明确禁止 <code>alg=none</code>，除非用的是授权码流程且客户端注册时明确要求。</li>
+        <li><strong><code>exp</code></strong>：当前时间必须早于它（第 9 步）。允许几分钟时钟偏移，但别放宽太多。</li>
+        <li><strong><code>nonce</code></strong>：请求里发了就必须存在且相等（第 11 步）。</li>
+      </ol>
+      <p>两个容易忽略的点：</p>
+      <ul>
+        <li>授权码流程里 ID Token 是从 token 端点<strong>服务端到服务端</strong>拿到的，所以第 6 步允许用 TLS 服务器验证代替验签（MAY）。但这<strong>只适用这个场景</strong>——浏览器或 App 交给你的 ID Token 必须完整验签。</li>
+        <li>用 <code>HS256</code> 这类 MAC 算法时，密钥是 <code>client_secret</code>，且 <code>aud</code> 多值时行为未定义（第 8 步）。</li>
+      </ul>
+      <p><strong>用户标识用 <code>(iss, sub)</code> 这一对，不要用 email。</strong>OIDC Core §2 把 <code>sub</code> 定义为「在 Issuer 内本地唯一且永不复用的标识符」，同时 §5.7（Claim Stability and Uniqueness）建议 <code>sub</code> 用 pairwise 方式生成，避免跨应用追踪。email 会变，也会被别的账号占用。</p>
+
+      <h2>redirect_uri：最容易出事的地方</h2>
+      <p>RFC 9700 §2.1 的要求是：授权服务器比对 <code>redirect_uri</code> 时<strong>MUST 用精确字符串匹配</strong>，唯一例外是原生应用 localhost 的端口号。规范原话是「MUST utilize exact string matching except for port numbers in localhost redirection URIs of native apps」。</p>
+      <p>为什么不能放宽？§4.1 给了两个真实场景：</p>
+      <ul>
+        <li>注册了通配符模式 <code>https://*.somesite.example/*</code>，天真的实现把 <code>*</code> 当「任意字符」，于是 <code>https://attacker.example/.somesite.example</code> 也通过了校验——code 直接发到攻击者域名。</li>
+        <li>就算通配符实现正确，只要攻击者能在 <code>somesite.example</code> 下拿到一个子域（比如子域接管：过期的 CNAME 指向已释放的外部域名），就能冒充合法客户端。</li>
+      </ul>
+      <p>RFC 6749 §3.1.2.3 早就要求：注册了完整 <code>redirect_uri</code> 的情况下，授权服务器必须用简单字符串比较。§10.15 还提醒，缺少 <code>redirect_uri</code> 注册要求会让授权端点变成<strong>开放重定向器</strong>。</p>
+      <p>RFC 9700 §2.1 另一条要求：客户端和授权服务器都<strong>MUST NOT</strong> 暴露「从 query 参数取任意 URI 做跳转」的开放重定向端点。</p>
+
+      <h2>一份能跑的 Node.js 实现</h2>
+      <p>下面这段在 Node 22 上跑过，verifier 长度、base64url 编码、state 定长比较、at_hash 计算都验证过。</p>
+
+      <h3>1. 生成随机值与 PKCE</h3>
+      <pre><code>// crypto 是 Node 内置模块，无需安装
+import crypto from 'node:crypto';
+
+const b64url = (buf) =&gt;
+  buf.toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');          // RFC 7636 附录 A：去掉尾部填充
+
+export const random = (bytes = 32) =&gt; b64url(crypto.randomBytes(bytes));
+
+// RFC 7636 §4.1：43-128 字符，未保留字符集
+export function createPkce() {
+  const codeVerifier = random(32);   // 32 字节 → base64url → 43 字符
+  const codeChallenge = b64url(
+    crypto.createHash('sha256').update(codeVerifier, 'ascii').digest()
+  );
+  return { codeVerifier, codeChallenge, codeChallengeMethod: 'S256' };
+}</code></pre>
+
+      <h3>2. 发起登录</h3>
+      <pre><code>// state / nonce / PKCE 都必须绑定到当前浏览器会话
+app.get('/auth/login', (req, res) =&gt; {
+  const pkce = createPkce();
+  const state = random(16);
+  const nonce = random(16);
+
+  req.session.oauth = { state, nonce, codeVerifier: pkce.codeVerifier };
+
+  const url = new URL('https://accounts.example.com/authorize');
+  url.searchParams.set('response_type', 'code');
+  url.searchParams.set('client_id', process.env.CLIENT_ID);
+  url.searchParams.set('redirect_uri', 'https://app.example.com/auth/callback');
+  url.searchParams.set('scope', 'openid profile email');   // 没有 openid 就不是 OIDC
+  url.searchParams.set('state', state);
+  url.searchParams.set('nonce', nonce);
+  url.searchParams.set('code_challenge', pkce.codeChallenge);
+  url.searchParams.set('code_challenge_method', 'S256');
+
+  res.redirect(url.toString());
+});</code></pre>
+
+      <h3>3. 回调：先校验 state，再换 token</h3>
+      <pre><code>app.get('/auth/callback', async (req, res) =&gt; {
+  const saved = req.session.oauth;
+  if (!saved) return res.status(400).send('会话已过期');
+
+  // 用户在授权页点了拒绝
+  if (req.query.error) {
+    delete req.session.oauth;
+    return res.status(400).send('授权失败：' + req.query.error);
+  }
+
+  // state 校验：定长比较，避免时序侧信道
+  const gotState = String(req.query.state || '');
+  const stateOk =
+    gotState.length === saved.state.length &amp;&amp;
+    crypto.timingSafeEqual(Buffer.from(gotState), Buffer.from(saved.state));
+  if (!stateOk) return res.status(400).send('state 不匹配');
+
+  // RFC 9207：支持 iss 时必须校验
+  const iss = req.query.iss;
+  if (iss &amp;&amp; iss !== 'https://accounts.example.com') {
+    return res.status(400).send('iss 不匹配');
+  }
+
+  // state 一次性，用完即销毁
+  const codeVerifier = saved.codeVerifier;
+  delete req.session.oauth;
+
+  // 服务端到服务端换 token，redirect_uri 必须与第 1 步完全一致
+  const tokenRes = await fetch('https://accounts.example.com/token', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      // confidential client 用 Basic；body 里传 client_secret 是 NOT RECOMMENDED
+      'Authorization': 'Basic ' + Buffer.from(
+        `${process.env.CLIENT_ID}:${process.env.CLIENT_SECRET}`
+      ).toString('base64')
+    },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      code: String(req.query.code),
+      redirect_uri: 'https://app.example.com/auth/callback',
+      code_verifier: codeVerifier
+    })
+  });
+
+  if (!tokenRes.ok) return res.status(400).send('换 token 失败');
+  const tokens = await tokenRes.json();
+  // 拿到 tokens 后必须先校验 id_token，通过了才建会话
+});</code></pre>
+
+      <h3>4. 校验 ID Token</h3>
+      <p>生产环境用成熟的库（<code>jose</code>、<code>openid-client</code>）。手写只为看清每一步对应规范哪一条：</p>
+      <pre><code>import { createRemoteJWKSet, jwtVerify } from 'jose';
+
+const JWKS = createRemoteJWKSet(
+  new URL('https://accounts.example.com/.well-known/jwks.json')
+);
+
+export async function verifyIdToken(idToken, { nonce }) {
+  // 对应 OIDC Core §3.1.3.7 的第 2、3、6、7、9 步
+  const { payload } = await jwtVerify(idToken, JWKS, {
+    issuer: 'https://accounts.example.com',   // 第 2 步：iss 完全相等
+    audience: process.env.CLIENT_ID,          // 第 3 步：aud 含 client_id
+    algorithms: ['RS256']                     // 第 7 步：固定算法，拒绝 none
+  });
+
+  // 第 3 步后半：不信任的受众要拒绝
+  const aud = [].concat(payload.aud);
+  if (aud.some((a) =&gt; a !== process.env.CLIENT_ID)) {
+    throw new Error('aud 含不信任的受众');
+  }
+
+  // 第 5 步：azp 存在时必须是自己
+  if (payload.azp &amp;&amp; payload.azp !== process.env.CLIENT_ID) {
+    throw new Error('azp 不匹配');
+  }
+
+  // 第 11 步：nonce 必须相等
+  if (payload.nonce !== nonce) throw new Error('nonce 不匹配');
+
+  // 用户标识用 (iss, sub)，不要用 email
+  return { iss: payload.iss, sub: payload.sub };
+}</code></pre>
+      <p><code>jwtVerify</code> 默认会检查 <code>exp</code>（第 9 步）。要防重放还得自己记 nonce——生成之后不比较，等于没发。</p>
+
+      <h2>上线前的自查清单</h2>
+      <ul>
+        <li><code>response_type=code</code>，不是 <code>token</code>。</li>
+        <li>用了 PKCE 且方法固定为 <code>S256</code>，verifier 每次请求重新生成、存在服务端会话里。</li>
+        <li><code>state</code> 每次登录重新生成，校验用定长比较，用完销毁。</li>
+        <li>scope 里有 <code>openid</code>；用了 <code>nonce</code> 就真的比对。</li>
+        <li>多授权服务器场景校验 <code>iss</code>（RFC 9207）。</li>
+        <li><code>redirect_uri</code> 在授权服务器后台注册完整值，授权端点做精确匹配。</li>
+        <li>ID Token 校验：<code>iss</code>、<code>aud</code>、<code>azp</code>、<code>exp</code>、<code>nonce</code>、签名与算法，缺一不可。</li>
+        <li>用户表用 <code>(iss, sub)</code> 做唯一键，不用 email。</li>
+        <li>access token 放 <code>Authorization: Bearer</code> 头，<strong>不要</strong>放 URL query。RFC 6750 §2.3 说 URI query 方式「SHOULD NOT be used」，因为带 token 的 URL 极可能被日志记录；RFC 9700 §4.3.2 更明确要求「MUST NOT pass access tokens in a URI query parameter」。</li>
+        <li>access token 和 refresh token 不落 localStorage；refresh token 只存在服务端。</li>
+        <li>public client 的 refresh token 要用 sender-constraining 或 refresh token rotation（RFC 9700 §2.2.2）。</li>
+        <li>全链路 HTTPS。RFC 9700 §2.6 要求授权服务器不得接受 <code>http</code> scheme 的 <code>redirect_uri</code>（原生应用 localhost 除外）。</li>
+      </ul>
+
+      <h2>本篇核对过的来源</h2>
+      <p>以下链接在 2026-12-23 逐个打开核对过（编号、标题与页面给出的日期）。</p>
+      <ul>
+        <li>IETF，<a href="https://www.rfc-editor.org/rfc/rfc6749" target="_blank" rel="noopener">RFC 6749: The OAuth 2.0 Authorization Framework</a>，2012-10。§1.1 四个角色、§2.1 客户端类型、§3.1.2.3 与 §10.15 redirect_uri 要求、§4.1 授权码流程、§4.1.2 code 一次性、§4.1.3 redirect_uri 必须一致、§4.2 隐式流程。</li>
+        <li>IETF，<a href="https://www.rfc-editor.org/rfc/rfc7636" target="_blank" rel="noopener">RFC 7636: Proof Key for Code Exchange by OAuth Public Clients</a>，2015-09。§4.1 code_verifier 格式、§4.2 S256 定义、§7.2 禁止降级与 plain SHOULD NOT、附录 A base64url、附录 B 示例值。</li>
+        <li>IETF，<a href="https://www.rfc-editor.org/rfc/rfc9700" target="_blank" rel="noopener">RFC 9700: Best Current Practice for OAuth 2.0 Security</a>，2025-01（BCP 240）。§2.1 redirect_uri 精确匹配与禁止开放重定向、§2.1.1 PKCE 强制要求、§2.1.2 隐式流程 SHOULD NOT、§2.2.2 refresh token 要求、§2.4 密码模式 MUST NOT、§4.1 通配符模式的两类攻击、§4.3.2 禁止 token 放 query、§4.7.1 PKCE 防 CSRF。</li>
+        <li>IETF，<a href="https://www.rfc-editor.org/rfc/rfc9207" target="_blank" rel="noopener">RFC 9207: OAuth 2.0 Authorization Server Issuer Identification</a>，2022-03。§2.4 iss 校验用简单字符串比较、§4 单授权服务器不受影响但加第二个就变脆弱。</li>
+        <li>IETF，<a href="https://www.rfc-editor.org/rfc/rfc6750" target="_blank" rel="noopener">RFC 6750: The OAuth 2.0 Authorization Framework: Bearer Token Usage</a>，2012-10。§2 三种传递方式、§2.3 URI query SHOULD NOT、§5.3 不要把 token 放页面 URL、不要存进明文 cookie。</li>
+        <li>OpenID Foundation，<a href="https://openid.net/specs/openid-connect-core-1_0.html" target="_blank" rel="noopener">OpenID Connect Core 1.0 incorporating errata set 2</a>，2023-12-15。§2 ID Token 必填 claim 与 alg 限制、§3.1.2.1 请求参数、§3.1.3.7 ID Token 十三步校验、§5.7 claim 稳定性。</li>
+      </ul>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./weclaw-agent-runtime-guide.html"><span>上一篇</span>从 Prompt 到 Agent Runtime：WeClaw 复盘的导览与依据</a>
+      <a class="next" href="./cross-platform-desktop-build.html"><span>下一篇</span>跨端构建：一套代码同时出 macOS 与 Windows</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

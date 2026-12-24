@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跨端构建：一套代码同时出 macOS 与 Windows · flymaxdev</title>
+  <meta name="description" content="桌面跨端的三条技术路线怎么选、mac 与 Windows 一致性到底难在哪、跨平台构建为什么绕不开 CI，以及 iOS / Android 上对应的方案有哪些。附 CI 矩阵配置与决策清单。">
+  <meta name="theme-color" content="#0b0d0c" id="themeColor">
+  <link rel="canonical" href="https://flymaxdev.github.io/posts/cross-platform-desktop-build.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="飞翔的麦克斯">
+  <meta property="og:title" content="跨端构建：一套代码同时出 macOS 与 Windows">
+  <meta property="og:description" content="桌面跨端的三条技术路线怎么选、mac 与 Windows 一致性到底难在哪、跨平台构建为什么绕不开 CI，以及 iOS / Android 上对应的方案有哪些。">
+  <meta property="og:url" content="https://flymaxdev.github.io/posts/cross-platform-desktop-build.html">
+  <meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "跨端构建：一套代码同时出 macOS 与 Windows",
+    "description": "桌面跨端的三条技术路线怎么选、mac 与 Windows 一致性到底难在哪、跨平台构建为什么绕不开 CI，以及 iOS / Android 上对应的方案有哪些。附 CI 矩阵配置与决策清单。",
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "inLanguage": "zh-CN",
+    "keywords": "跨端, Electron, Tauri, Flutter, React Native, Kotlin Multiplatform, CI",
+    "author": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "publisher": { "@type": "Person", "name": "飞翔的麦克斯", "url": "https://flymaxdev.github.io/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://flymaxdev.github.io/posts/cross-platform-desktop-build.html" }
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('homeTheme');
+        if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/post.css">
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <a class="back" href="../blog.html">← 博客树</a>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+    </div>
+  </header>
+
+  <main class="post">
+    <p class="meta"><time datetime="2026-12-23">2026-12-23</time> · 工程化 · 约 14 分钟</p>
+    <h1>跨端构建：一套代码同时出 macOS 与 Windows</h1>
+    <p class="lede">「一套代码，两端一致」听起来像一个技术选型问题，实际是三个问题叠在一起：渲染层怎么统一、构建产物怎么分别产出、两端差异怎么收敛。这篇按这个顺序拆：桌面三条路线的一致性代价、跨平台构建为什么绕不开 CI、mac 与 Windows 的差异清单，最后是 iOS / Android 上对应的方案。版本与结论都核对过官方文档。</p>
+    <ul class="tags"><li>跨端</li><li>Electron</li><li>Tauri</li><li>Flutter</li><li>CI</li></ul>
+
+    <article>
+      <h2>先分清三个问题</h2>
+      <p>「一套代码开发，mac 和 win 一致」这句话里其实混了三件事：</p>
+      <ol>
+        <li><strong>代码共享</strong>：业务逻辑和界面写一份，不写两遍。</li>
+        <li><strong>渲染一致</strong>：同一份界面代码在两个系统上看起来、动起来一样。</li>
+        <li><strong>产物构建</strong>：能在 CI 里分别产出 <code>.dmg</code> / <code>.exe</code>，并且都能签名。</li>
+      </ol>
+      <p>三条技术路线在第 1 点上差别不大（都能做到大部分共享），真正的分野在第 2 点——<strong>你愿意为渲染一致付多少代价</strong>。第 3 点则几乎所有方案都一样：<strong>必须有一台 Mac</strong>。</p>
+
+      <h2>三条桌面路线的一致性代价</h2>
+
+      <h3>Electron：自带 Chromium，一致性最好</h3>
+      <p>Electron 把 Chromium 和 Node.js 一起打进安装包，所以两个系统上是<strong>同一个渲染引擎的同一个版本</strong>。你在 Windows 上调好的 CSS 和 Canvas，在 macOS 上表现一致。这是它最大的优势，也是它体积大的原因。</p>
+      <p>版本节奏很快：Electron 官方文档写明「major 版本之间间隔 8 周」，「支持最新的 3 个 stable 版本」。Electron 45 用 Chromium 156、Node v24.22.0、V8 15.6。</p>
+      <p>后果是<strong>升级压力持续存在</strong>。Electron 官方安全文档第 16 条直接写「You should strive for always using the latest available version of Electron」，理由是旧版 Chromium 和 Node.js 的漏洞利用更容易拿到。三个 stable 版本意味着你最多落后约 24 周。</p>
+
+      <h3>Tauri：复用系统 WebView，一致性靠约束</h3>
+      <p>Tauri 不打包浏览器内核，前端跑在系统自带的 WebView 里。Tauri 官方文档的说明是：Windows 上用 WebView2（基于 Edge，因此是 Chromium 内核），macOS 上用 WKWebView（WebKit 内核），Linux 上用 webkit2gtk。</p>
+      <p><strong>这意味着同一份前端代码在两个系统上跑的是两套不同的引擎</strong>。Tauri 文档自己给了版本对照表：macOS Sonoma 14.0 对应 WebKit 616.1.14.11.11（Safari 17.0），Ventura 13.4.1 对应 615.2.9.11.7（Safari 16.5.1）。而且文档明确写「unsupported macOS versions <strong>do not</strong> receive WebKit updates」——用户不升级系统，WebKit 就永远停在那一版。</p>
+      <p>Windows 侧好一些，文档说 WebView2「can update itself, you are guaranteed a relatively recent chromium build on all Windows targets」，Windows 11 预装，旧版本由 Tauri 生成的安装器负责装上。</p>
+      <p>换来的是体积和内存。Tauri 官方文档的说法是「by default provides very small binaries」，并给了一组 Cargo 优化项（<code>lto</code>、<code>opt-level = "s"</code>、<code>strip</code>、<code>panic = "abort"</code>）。</p>
+      <blockquote>
+        <p>结论：<strong>选 Tauri 就要接受「两端引擎不同」这个前提，并把差异收敛写进开发规范</strong>。选 Electron 则是把一致性风险换成升级与体积成本。</p>
+      </blockquote>
+
+      <h3>Flutter：自绘引擎，像素级一致</h3>
+      <p>Flutter 用 Dart 写界面，渲染交给自己的引擎（Impeller），<strong>不依赖平台原生控件</strong>。所以 Android、iOS、桌面、Web 的外观按像素统一——这是三条路线里一致性最强的。</p>
+      <p>代价是它跟平台原生控件完全脱钩：系统级的侧滑返回、导航转场、原生文本选择手柄，都得自己模拟或走嵌入层。另外 Flutter 的 iOS 与 macOS 构建<strong>必须</strong>在装有 Xcode 的 Mac 上完成。</p>
+
+      <h2>为什么跨平台构建绕不开 CI</h2>
+      <p>这是最容易被低估的一环。三条路线在这一点上结论一致：<strong>没有有意义的交叉编译</strong>。</p>
+      <p>Tauri 的跨平台编译文档写得很直接：「Tauri 严重依赖于本机库和工具链，因此目前<strong>无法</strong>进行有意义的交叉编译」，官方推荐用 GitHub Actions / Azure Pipelines / GitLab 这类 CI 管道，让每个平台各跑一次编译。</p>
+      <p>Electron 的签名要求也是平台绑定的：官方打包文档写「On macOS, code signing is done at the app packaging level. On Windows, distributable installers are signed instead」，macOS 侧还要走 <code>notarytool</code> 公证。</p>
+      <p>Tauri 文档同样写明：「Most platforms requires code signing」，macOS 的 App Store 与 DMG 两种分发方式都要签名，App Store 之外还要公证。</p>
+      <p>所以「一套代码」是成立的，但<strong>「一台机器出两个包」不成立</strong>。工程上要提前准备的是：</p>
+      <ul>
+        <li>一个 macOS 构建机（或 macOS CI runner），负责 macOS 与 iOS 产物。</li>
+        <li>Windows 与 Linux runner 各自负责自己的产物。</li>
+        <li>各平台的签名凭据：Apple Developer ID 与公证凭据、Windows 代码签名证书。</li>
+      </ul>
+
+      <h3>一份可用的 CI 矩阵</h3>
+      <p>下面是 GitHub Actions 的骨架，思路是：前端只构建一次，各平台各自打包，产物汇总到一个 release。</p>
+      <pre><code>name: release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build          # 前端产物只构建一次
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist }
+
+  package:
+    needs: build-web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: macos
+          - os: windows-latest
+            target: windows
+          - os: ubuntu-latest
+            target: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      # macOS 侧在这里注入签名与公证凭据
+      # 各平台产物各自上传，失败不互相阻塞
+      - run: npm run package -- --target ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with: { name: out-${{ matrix.target }} }</code></pre>
+      <p>两个细节值得固定下来：<code>fail-fast: false</code>（Windows 挂了不要取消 macOS 的构建，否则你拿不到能对比的产物），以及前端产物单独一个 job（避免在三个 runner 上重复跑同一份构建）。</p>
+
+      <h2>mac 与 Windows 一致性到底难在哪</h2>
+      <p>即使选了 Electron，<strong>渲染一致也不等于体验一致</strong>。下面这些差异是跨端开发里真实会踩的：</p>
+      <table>
+        <thead>
+          <tr><th>维度</th><th>macOS</th><th>Windows</th><th>收敛做法</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>窗口装饰</td><td>红绿灯按钮在左上</td><td>最小化/最大化/关闭在右上</td><td>自绘标题栏，或保留原生并把布局留出安全区</td></tr>
+          <tr><td>菜单栏</td><td>应用级菜单在屏幕顶部</td><td>菜单在窗口内</td><td>菜单项走同一份数据，位置交给平台适配层</td></tr>
+          <tr><td>快捷键修饰键</td><td><code>Cmd</code></td><td><code>Ctrl</code></td><td>用 <code>CmdOrCtrl</code> 这类抽象，别硬编码</td></tr>
+          <tr><td>字体渲染</td><td>默认更细，字重观感不同</td><td>ClearType 亚像素抗锯齿</td><td>显式指定字体与字重，截图回归对比</td></tr>
+          <tr><td>滚动条</td><td>默认隐藏，滚动时浮现</td><td>常驻</td><td>用 <code>::-webkit-scrollbar</code> 统一或明确接受差异</td></tr>
+          <tr><td>文件路径分隔符</td><td><code>/</code></td><td><code>\</code></td><td>用 <code>path.join</code>，禁止字符串拼接</td></tr>
+          <tr><td>路径大小写</td><td>默认大小写不敏感</td><td>大小写不敏感</td><td>Linux 上是敏感的，CI 里加一个 Linux 任务能提前暴露问题</td></tr>
+          <tr><td>换行符</td><td>LF</td><td>CRLF</td><td><code>.gitattributes</code> 统一，prettier 设 <code>endOfLine: 'lf'</code></td></tr>
+          <tr><td>可执行文件扩展名</td><td>无</td><td><code>.exe</code></td><td>拼路径时用平台变量，不写死</td></tr>
+          <tr><td>系统托盘 / 菜单栏</td><td>菜单栏图标（Menu Bar）</td><td>系统托盘（System Tray）</td><td>抽象成同一个「常驻入口」接口</td></tr>
+          <tr><td>安装包</td><td><code>.dmg</code> / <code>.app</code></td><td><code>.exe</code> / <code>.msi</code></td><td>各自 maker，产物命名统一带上平台与架构</td></tr>
+          <tr><td>签名与分发</td><td>Developer ID + 公证</td><td>代码签名证书</td><td>凭据走 CI secrets，不进仓库</td></tr>
+        </tbody>
+      </table>
+      <p>其中<strong>快捷键修饰键</strong>和<strong>窗口装饰</strong>是最影响用户感知的两项。做跨端时把它们抽到一层平台适配里，比在业务代码里到处 <code>if (isMac)</code> 要好维护得多。</p>
+
+      <h2>安全基线：别把一致性问题变成安全问题</h2>
+      <p>跨端框架把 Web 内容和系统能力接在了一起，安全边界必须显式划出来。Electron 官方给了一份 20 条的安全清单，最关键的几条：</p>
+      <ul>
+        <li><strong>不要为远程内容开启 Node.js 集成</strong>（第 2 条）。这是自 Electron 5.0.0 起的默认行为。官方措辞是「Under no circumstances should you load and execute remote code with Node.js integration enabled」。</li>
+        <li><strong>所有渲染进程开启上下文隔离</strong>（第 3 条，Electron 12.0.0 起的默认）。文档强调：即使 <code>nodeIntegration: false</code>，要真正强制隔离也<strong>必须</strong>用 <code>contextIsolation</code>。而且关闭上下文隔离会<strong>连带关闭进程沙箱</strong>。</li>
+        <li><strong>开启进程沙箱</strong>（第 4 条，Electron 20.0.0 起的默认）。</li>
+        <li><strong>不要关 <code>webSecurity</code></strong>（第 6 条）。关掉它等于同时关掉同源策略并把 <code>allowRunningInsecureContent</code> 设为 true。</li>
+        <li><strong>定义 CSP</strong>（第 7 条），推荐 <code>script-src 'self'</code> 这种收敛写法。</li>
+        <li><strong>校验所有 IPC 消息的 <code>sender</code></strong>（第 17 条）。文档特别提醒用 <code>frame.origin</code> 而不是 URL——<code>about:blank</code>、<code>blob:</code> 和沙箱文档的 URL 不能标识控制方。</li>
+        <li><strong>别用 <code>file://</code>，改用自定义协议</strong>（第 18 条）。文档说 <code>file://</code> 页面「have unilateral access to every file on your machine」，XSS 能被用来读任意本地文件。</li>
+        <li><strong>不要把 Electron API 直接暴露给不可信内容</strong>（第 20 条）。<code>contextBridge</code> 里别直接传 <code>ipcRenderer.on</code>，也别直接透传回调。</li>
+      </ul>
+      <p>Tauri 的模型不一样：默认走基于能力的权限（capability），前端不能直接接触系统 API，每个命令和插件调用都要显式授权。<code>removeUnusedCommands</code> 选项（需要 tauri 2.4+）还能把 ACL 里没允许的命令从产物里剔掉。</p>
+
+      <h2>iOS / Android 上对应的方案</h2>
+      <p>移动端和桌面端的技术选择<strong>不一定要一样</strong>，但共享代码的思路可以复用。下面是当前主流的几条路线：</p>
+      <table>
+        <thead>
+          <tr><th>方案</th><th>语言</th><th>渲染方式</th><th>桌面端能否复用</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Flutter</td><td>Dart</td><td>自绘（Impeller）</td><td>可以，同一套代码</td></tr>
+          <tr><td>React Native</td><td>JS / TS</td><td>映射到平台原生 View</td><td>不直接，需 react-native-windows / macos</td></tr>
+          <tr><td>Kotlin Multiplatform（只共享逻辑）</td><td>Kotlin</td><td>各端原生 UI</td><td>可以，逻辑层共享</td></tr>
+          <tr><td>Compose Multiplatform</td><td>Kotlin</td><td>Android 原生；iOS / 桌面走 Skia</td><td>可以，同一套代码</td></tr>
+          <tr><td>Tauri 2</td><td>JS / Rust</td><td>系统 WebView</td><td>可以，同一套代码</td></tr>
+          <tr><td>uni-app / Taro</td><td>Vue / React</td><td>编译到小程序与 App</td><td>不适用</td></tr>
+        </tbody>
+      </table>
+
+      <h3>React Native</h3>
+      <p>RN 的定位是「JS 描述 UI 树，映射到平台原生控件」，所以<strong>观感天然贴近原生</strong>，代价是跨端一致性不如自绘方案。旧 Bridge 时代跨 Bridge 通信是性能瓶颈，新架构（Fabric + JSI + TurboModules）已经解决。</p>
+      <p>官方博客的版本演进：0.82（2025-10-08）是「the first React Native that runs entirely on the New Architecture」，0.84（2026-02-11）把 Hermes V1 设为默认引擎并继续移除 Legacy Architecture 组件，0.89（2026-12-09）把 Swift Package Manager 设为新项目默认。</p>
+      <p>RN 的桌面端不是官方一等公民：Windows 和 macOS 走 <code>react-native-windows</code> / <code>react-native-macos</code>，与移动端共享逻辑但不是同一套产物。</p>
+
+      <h3>Kotlin Multiplatform + Compose Multiplatform</h3>
+      <p>KMP 提供两个选项，<strong>不逼你做全有全无的选择</strong>：</p>
+      <ul>
+        <li><strong>只共享逻辑</strong>：网络层、数据模型、业务规则、状态机共用一份 Kotlin；Android 用 Jetpack Compose，iOS 用 SwiftUI。这是目前最稳的路线，两端体验都是真原生。</li>
+        <li><strong>连 UI 一起共享</strong>：用 Compose Multiplatform。JetBrains 官网写明「Android, iOS, and desktop are Stable and ready for production」，「Web support is in Beta – ready to try and build with, but still evolving」。</li>
+      </ul>
+      <p>Compose Multiplatform 的官方数据：Top 10K 应用里使用 KMP 的数量比一年前翻了一倍，81% 的 KMP 开发者使用 Compose Multiplatform，93% 的开发者报告 iOS 上体验接近原生。案例里有 Wrike、Sony、Booking.com、B 站、腾讯视频、支付宝。</p>
+      <p>它的差异化优势是<strong>对 Kotlin / Android 团队几乎零学习成本</strong>——官方的说法是「On Android, Compose Multiplatform runs on Jetpack Compose directly」，你在 Android 上学的 Compose 知识直接能用。渐进采用也做得很好：一个 Compose 页面可以嵌进 UIKit、SwiftUI、Android Views 或 Swing 里，不必重写现有代码。</p>
+      <p>要注意的点：iOS 端走 Skia 渲染，<strong>不是 UIKit / SwiftUI 控件</strong>，系统级手势和导航转场要自己模拟或走互操作；iOS 与 macOS 构建仍然必须用 Mac。</p>
+
+      <h3>Flutter</h3>
+      <p>Flutter 是「共享一切」：逻辑、UI、渲染全共享，一套 Dart 代码编译到 Android、iOS、Web、Windows、macOS、Linux。Impeller 在构建期预编译着色器，避免运行时编译造成的掉帧。</p>
+      <p>当前稳定版 3.50.4（2026-12-21 发布，Dart 3.14.4）。SDK 与引擎按 BSD-3-Clause 发布，闭源商用不收授权费。</p>
+      <p>限制很明确：iOS 与 macOS 出包必须 macOS 主机 + Xcode；Web 端仍用 Skia 渲染，首屏要加载引擎与运行时；国内需要自设镜像环境变量。</p>
+
+      <h3>如果已经有 Web 前端</h3>
+      <p>团队已经有 Vue / React 前端、想加桌面与移动端的情况下，Tauri 2 是路径最短的：官方文档写「Tauri supports any frontend framework so you don't need to change your stack」，并且同一套 Rust + Web 代码覆盖 Linux、macOS、Windows、Android、iOS 五个平台。</p>
+      <p>但要清楚代价：Tauri 的移动端是<strong>能力子集</strong>，插件与签名流程不如原生方案成熟；而且移动端跑的是系统 WebView（Android WebView / WKWebView），跟桌面端是同一个一致性问题。</p>
+
+      <h2>怎么选：一份决策清单</h2>
+      <p>按顺序回答这五个问题，答案基本就唯一了：</p>
+      <ol>
+        <li><strong>界面是不是已有 Web 前端？</strong>是 → 优先 Tauri（要体积）或 Electron（要一致）。否 → 看第 2 题。</li>
+        <li><strong>团队主力语言是什么？</strong>Kotlin / Android → KMP + Compose Multiplatform；JS / TS → React Native 或 Tauri；Dart 或愿意学 → Flutter。</li>
+        <li><strong>两端外观必须像素级一致吗？</strong>必须 → Flutter（自绘）或 Electron（自带 Chromium）。可以接受差异 → Tauri / RN / KMP 原生 UI。</li>
+        <li><strong>要不要覆盖移动端？</strong>要 → Flutter / KMP / RN / Tauri 2；只要桌面 → Electron / Tauri 都行。</li>
+        <li><strong>安装包体积和内存敏感吗？</strong>敏感 → Tauri（几 MB 到十几 MB）明显优于 Electron（几十到上百 MB）。</li>
+      </ol>
+      <p>三个不管选哪条都要做的事：</p>
+      <ul>
+        <li><strong>准备 macOS 构建机</strong>。macOS 与 iOS 产物只能在 Mac 上出，这是硬约束，不是框架缺陷。</li>
+        <li><strong>把平台差异收进适配层</strong>。快捷键修饰键、窗口装饰、路径分隔符、菜单位置，这四样抽出来，别散在业务代码里。</li>
+        <li><strong>CI 里跑三端</strong>。至少 macOS + Windows + Linux 各一个任务。Linux 那一个最容易提前暴露路径大小写和分隔符问题。</li>
+      </ul>
+
+      <h2>本篇核对过的来源</h2>
+      <p>以下链接在 2026-12-23 逐个打开核对过（标题与页面给出的日期）。</p>
+      <ul>
+        <li>Electron，<a href="https://www.electronjs.org/docs/latest/tutorial/electron-timelines" target="_blank" rel="noopener">Electron Releases</a>：8 周发布节奏、支持最新 3 个 stable 版本、Chromium 偶数版本策略。</li>
+        <li>Electron，<a href="https://www.electronjs.org/docs/latest/tutorial/security" target="_blank" rel="noopener">Security</a>：20 条安全清单，含 Node 集成、上下文隔离、进程沙箱、<code>webSecurity</code>、CSP、IPC sender 校验、避免 <code>file://</code>。</li>
+        <li>Electron，<a href="https://www.electronjs.org/docs/latest/tutorial/tutorial-packaging" target="_blank" rel="noopener">Packaging Your Application</a>：macOS 在 app 打包层签名，Windows 签安装器，macOS 走 <code>notarytool</code> 公证。</li>
+        <li>Electron 博客，<a href="https://electronjs.cc/blog/electron-45-0" target="_blank" rel="noopener">Electron 45</a>，2026-10-21：Chromium 156.0.8078.48、V8 15.6、Node v24.22.0。</li>
+        <li>Tauri，<a href="https://v2.tauri.app/reference/webview-versions/" target="_blank" rel="noopener">Webview Versions</a>：WebView2 / WKWebView / webkit2gtk 各平台版本对照表，含 macOS 与 WebKit 版本映射。</li>
+        <li>Tauri，<a href="https://v2.tauri.app/concept/size/" target="_blank" rel="noopener">App Size</a>：小体积说明与 Cargo 优化项、<code>removeUnusedCommands</code>（tauri 2.4+）。</li>
+        <li>Tauri，<a href="https://v2.tauri.app/distribute/" target="_blank" rel="noopener">Distribute</a>：五平台分发格式、签名要求、macOS 需公证。</li>
+        <li>Tauri，<a href="https://v2.tauri.app/" target="_blank" rel="noopener">Tauri 2.0 首页</a>：单代码库覆盖 Linux、macOS、Windows、Android、iOS。</li>
+        <li>Flutter，<a href="https://docs.flutter.dev/install/archive" target="_blank" rel="noopener">Flutter SDK archive</a>：3.50.4 于 2026-12-21 发布，Dart 3.14.4。</li>
+        <li>React Native，<a href="https://reactnative.dev/blog" target="_blank" rel="noopener">Blog</a>：0.82（2025-10-08）全面转向新架构、0.84（2026-02-11）Hermes V1 默认、0.89（2026-12-09）SwiftPM 默认。</li>
+        <li>JetBrains，<a href="https://www.jetbrains.com/compose-multiplatform/" target="_blank" rel="noopener">Compose Multiplatform</a>：Android / iOS / 桌面 Stable、Web Beta，81% KMP 开发者使用、93% 报告 iOS 接近原生。</li>
+      </ul>
+    </article>
+
+    <nav class="pager">
+      <a class="prev" href="./third-party-oauth-login.html"><span>上一篇</span>第三方授权登录：授权码 + PKCE 的完整落地</a>
+      <a class="next" href="./url-to-rendered-pixels.html"><span>下一篇</span>从输入 URL 到看见画面：浏览器渲染全流程</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <span>© 2026 飞翔的麦克斯</span>
+      <a href="https://github.com/flymaxdev" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var labels = { dark: '夜', macaron: '糖', classic: '纸' };
+      var colors = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+      var btn = document.getElementById('themeToggle');
+      function apply(name) {
+        var theme = labels[name] ? name : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeColor').setAttribute('content', colors[theme]);
+        btn.textContent = labels[theme];
+        try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+      }
+      apply(document.documentElement.getAttribute('data-theme'));
+      btn.addEventListener('click', function () {
+        var order = ['dark', 'macaron', 'classic'];
+        var current = document.documentElement.getAttribute('data-theme');
+        apply(order[(order.indexOf(current) + 1) % order.length]);
+      });
+    })();
+  </script>
+</body>
+</html>

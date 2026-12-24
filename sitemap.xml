@@ -97,6 +97,24 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://flymaxdev.github.io/posts/url-to-rendered-pixels.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://flymaxdev.github.io/posts/cross-platform-desktop-build.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://flymaxdev.github.io/posts/third-party-oauth-login.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://flymaxdev.github.io/posts/weclaw-agent-runtime-guide.html</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>

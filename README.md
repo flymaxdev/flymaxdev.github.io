@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 首页 | [index.html](https://flymaxdev.github.io/) | 简介与栏目入口 |
 | 前端原型 | [prototypes.html](https://flymaxdev.github.io/prototypes.html) | 12 个可运行的前端原型，详情抽屉看问题 / 做法 / 结果 |
-| 博客 | [blog.html](https://flymaxdev.github.io/blog.html) + `posts/` | 15 篇笔记：列表页按时间树 / 目录树组织，每篇有独立文章页 |
+| 博客 | [blog.html](https://flymaxdev.github.io/blog.html) + `posts/` | 18 篇笔记：列表页按时间树 / 目录树组织，每篇有独立文章页 |
 | 3D 展廊 | [three.html](https://flymaxdev.github.io/three.html) | 5 个 Three.js 作品，预览可暂停 |
 | 百科入门 | [wiki.html](https://flymaxdev.github.io/wiki.html) | 47 条原创词条覆盖全栈（前端 / 后端 / 数据库 / 部署）+ Hello World 最小示例（7 条可在线运行）+ 12 步新手路线（进度存本地）+ 互动工坊（正则匹配器、二分查找演示）+ 大白话搜索 + 中英双语（工具栏「中文 / English」切换，摘要、正文、入门路径与关键词都有英文版，可直接搜英文）+ 配套实战（练手任务、站内成品链接、可复制的问 AI 提示词）+ 11 张内联 SVG 示意图，每条附官方出处 |
 | 学习导航 | [links.html](https://flymaxdev.github.io/links.html) | 常回来的学习站点清单：分类筛选、搜索（名称 / 说明 / 标签 / 域名）、星标置顶、已访问记录、「随机一个」，星标与已访问存本地 |
@@ -32,12 +32,12 @@
 ├── three.html                    3D 展廊（数据：页面内 WORKS 数组）
 ├── wiki.html                     百科入门（数据：页面内 ENTRIES 数组）
 ├── links.html                    学习导航（数据：页面内 SITES 数组）
-├── posts/                        15 篇文章页
+├── posts/                        18 篇文章页
 ├── lab/                          17 个 Demo、CRM 源码、本地化 three.js r187
 ├── assets/                       og-image.png、post.css
 ├── 404.html                      自定义 404 页
 ├── robots.txt                    爬虫规则
-├── sitemap.xml                   站点地图（38 个地址）
+├── sitemap.xml                   站点地图（41 个地址）
 ├── baidu_verify_9BEVbomJkO.html  百度搜索资源平台验证文件
 └── .nojekyll                     关闭 Jekyll 处理，按原样发布静态文件
 ```
