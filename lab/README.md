@@ -21,6 +21,9 @@
 | `llm-evolution/` | 大模型与 Agent 演进互动时间线：10 站 Canvas 动画 + 四把尺子 + 12 道选择题 | `llm-evolution/index.html` |
 | `genai-modalities/` | 六种生成互动演示：7 站 Canvas 动画 + 六类对照表 + 12 道选择题（解读附来源） | `genai-modalities/index.html` |
 | `frontend-frameworks/` | 前端框架的来时路互动演示：8 站 Canvas 动画 + 三问三答 + 判断清单 + 12 道选择题（解读附来源） | `frontend-frameworks/index.html` |
+| `url-to-rendered-pixels/` | 从输入 URL 到看见画面互动演示：12 站 Canvas 动画（导航抓取 6 步 + 字节到像素 6 步）+ 12 道即时答题 | `url-to-rendered-pixels/index.html` |
+| `third-party-oauth-login/` | 第三方授权登录互动演示：6 站 Canvas 动画（授权码流程）+ PKCE 校验器 + 8 道即时答题 | `third-party-oauth-login/index.html` |
+| `cross-platform-desktop-build/` | 跨端构建互动演示：6 站 Canvas 动画（渲染层 / CI 矩阵 / 平台差异 / 安全 / 移动端）+ 五问选型自测 + 8 道即时答题 | `cross-platform-desktop-build/index.html` |
 | `weclaw-agent-runtime/` | 腾讯 WeClaw 工程复盘互动解构：12 章 Canvas 动画 + 本地可行性对照表 + 17 道选择题（单文件，自带深色配色，不随站内主题切换） | `weclaw-agent-runtime/index.html` |
 | `assets/` | 实验页共用样式 `lab.css` | — |
 | `vendor/three/` | 本地化的 three.js r187（`three.module.js`、`three.core.js` 与 `addons/`） | — |

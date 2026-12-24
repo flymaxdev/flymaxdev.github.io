@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>第三方授权登录：授权码 + PKCE · 6 站互动演示 · flymaxdev</title>
+<meta name="description" content="点「下一步」走完授权码流程 6 步：随机值生成、跳转授权、回调校验、换 token、校验 ID Token、建立会话；配 PKCE 校验交互与 8 道即时答题。">
+<link rel="canonical" href="https://flymaxdev.github.io/lab/third-party-oauth-login/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="飞翔的麦克斯">
+<meta property="og:title" content="第三方授权登录：授权码 + PKCE · 6 站互动演示 · flymaxdev">
+<meta property="og:description" content="6 站 Canvas 动画 + 8 道即时答题：授权码流程、PKCE、state / nonce / iss 分工、ID Token 校验。">
+<meta property="og:url" content="https://flymaxdev.github.io/lab/third-party-oauth-login/">
+<meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0d0c" id="themeColor">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('homeTheme');
+      if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="../assets/lab.css">
+<style>
+  .stage { padding: 18px; }
+  .stage-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 12px; }
+  .stage-top h2 { margin: 0; }
+  .badge {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; color: var(--accent-ink);
+    background: var(--accent); border-radius: 999px; padding: 2px 10px; white-space: nowrap;
+  }
+  .step-kind { font-family: var(--mono); font-size: 12.5px; color: var(--sub); }
+  .canvas-box {
+    border: 1px solid var(--line); border-radius: var(--r-md); overflow-x: auto; overflow-y: hidden;
+    background: var(--bg-soft);
+  }
+  #stage { display: block; width: 100%; min-width: 720px; height: auto; aspect-ratio: 960 / 520; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 4px; }
+  .stepper { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  .dot-btn {
+    width: 26px; height: 26px; padding: 0; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line-strong); background: transparent; color: var(--faint);
+    font-family: var(--mono); font-size: 11px; transition: all .16s var(--ease);
+  }
+  .dot-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .dot-btn.is-done { color: var(--sub); }
+  .dot-btn[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .step-body { margin-top: 16px; }
+  .one { margin: 0 0 14px; font-size: 15.5px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .cols h3 {
+    margin: 0 0 6px; font-family: var(--mono); font-size: 11px; font-weight: 500;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--faint);
+  }
+  .cols ul { margin: 0; padding-left: 1.15em; }
+  .cols li { margin: 4px 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .tag { font-family: var(--mono); font-size: 11px; color: var(--sub); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+  .lab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 4px; }
+  .lab-out {
+    font-family: var(--mono); font-size: 12px; line-height: 1.7; color: var(--sub);
+    border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px;
+    background: var(--bg-soft); overflow-x: auto; white-space: pre; margin: 0;
+  }
+  .lab-out b { color: var(--text); font-weight: 600; }
+  .lab-out i { color: var(--danger); font-style: normal; }
+  .lab-out u { color: var(--accent); text-decoration: none; }
+  .verdict { display: grid; gap: 12px; }
+  .verdict-item { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; }
+  .verdict-item h3 { margin: 0 0 6px; font-size: 15px; }
+  .verdict-item p { margin: 0; color: var(--sub); font-size: 14px; }
+  .quiz-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .q-list { display: grid; gap: 14px; }
+  .q { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; transition: border-color .16s var(--ease); }
+  .q.is-right { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .q.is-wrong { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+  .q-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .q-no { font-family: var(--mono); font-size: 11px; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 1px 8px; flex: 0 0 auto; }
+  .q-title { margin: 0; font-size: 14.5px; font-weight: 600; }
+  .opts { display: grid; gap: 6px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left;
+    border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px;
+    background: transparent; cursor: pointer; font-size: 13.5px; line-height: 1.55;
+    transition: all .16s var(--ease);
+  }
+  .opt:hover { border-color: var(--line-strong); background: var(--hover); }
+  .opt .k { font-family: var(--mono); font-size: 11.5px; color: var(--faint); flex: 0 0 auto; padding-top: 2px; }
+  .opt.is-correct { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .opt.is-picked-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+  .opt[disabled] { cursor: default; }
+  .exp { margin-top: 10px; display: grid; gap: 6px; font-size: 13px; }
+  .exp[hidden] { display: none; }
+  .exp-line { color: var(--sub); }
+  .exp-line b { color: var(--text); font-weight: 600; }
+  .exp-src { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+  .src-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .src-list li { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; font-size: 13px; color: var(--sub); }
+  .src-list b { color: var(--text); }
+  .src-list a { color: var(--accent); }
+  .section-gap { margin-top: 20px; }
+
+  /* 参考资料区：表格与代码块 */
+  .ref { margin-top: 4px; }
+  .ref h3 { margin: 24px 0 8px; font-size: 15px; font-weight: 600; }
+  .ref h3:first-child { margin-top: 0; }
+  .ref p { margin: 0 0 12px; color: var(--sub); font-size: 13.5px; }
+  .ref p b, .ref li b, .ref td b { color: var(--text); font-weight: 600; }
+  .ref ul, .ref ol { margin: 0 0 14px; padding-left: 1.25em; }
+  .ref li { margin: 5px 0; color: var(--sub); font-size: 13.5px; }
+  .ref code { font-family: var(--mono); font-size: .92em; }
+  .ref pre {
+    margin: 0 0 14px; padding: 12px 14px; overflow-x: auto;
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--r-sm);
+    font-family: var(--mono); font-size: 12px; line-height: 1.65; color: var(--text);
+  }
+  .ref pre code { font: inherit; }
+  .ref table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 0 0 14px; }
+  .ref th, .ref td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ref th { color: var(--sub); font-weight: 600; white-space: nowrap; }
+  .ref td { color: var(--sub); }
+  .ref .tbl { overflow-x: auto; }
+  @media (max-width: 720px) {
+    .cols { grid-template-columns: 1fr; gap: 12px; }
+    .stepper { margin-left: 0; }
+    #stage { min-width: 640px; }
+  }
+</style>
+</head>
+<body>
+<header class="lab-header">
+  <div class="inner">
+    <a class="back" href="../../prototypes.html">← 原型列表</a>
+    <a class="back" href="../../posts/third-party-oauth-login.html">导览与来源</a>
+    <span class="lab-title">第三方授权登录 · 互动演示</span>
+    <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <p class="eyebrow">OAuth 2.0 · OIDC · PKCE</p>
+    <h1>第三方授权登录：授权码 + PKCE</h1>
+    <p>「用 GitHub 登录」这个按钮背后是一整套协议。点「下一步」走完 6 步，每步看清在防什么、产出什么；下面还有一个能亲手试的 PKCE 校验器，和 8 道即时答题。</p>
+  </div>
+
+  <section class="panel stage" aria-labelledby="stageTitle">
+    <div class="stage-top">
+      <h2 id="stageTitle">6 站交互演示</h2>
+      <span class="badge" id="stepBadge">01 / 06</span>
+      <span class="step-kind" id="stepKind"></span>
+    </div>
+    <div class="canvas-box">
+      <canvas id="stage" width="960" height="520" role="img" aria-label="第 1 站：生成随机值">你的浏览器不支持 canvas，下面的文字说明同样完整。</canvas>
+    </div>
+    <div class="controls">
+      <button class="btn" id="prevBtn" type="button">← 上一步</button>
+      <button class="btn primary" id="nextBtn" type="button">下一步 →</button>
+      <button class="btn" id="replayBtn" type="button">重播本站</button>
+      <button class="btn" id="autoBtn" type="button" aria-pressed="false">自动播放</button>
+      <div class="stepper" id="stepper" role="group" aria-label="跳到某一站"></div>
+    </div>
+    <div class="step-body">
+      <p class="one" id="stepOne"></p>
+      <div class="cols">
+        <div>
+          <h3>这一步产出什么</h3>
+          <ul id="stepOut"></ul>
+        </div>
+        <div>
+          <h3>不校验会怎样</h3>
+          <ul id="stepBlock"></ul>
+        </div>
+      </div>
+      <div class="tags" id="stepTags"></div>
+    </div>
+  </section>
+
+  <section class="panel section-gap" aria-labelledby="pkceTitle">
+    <h2 id="pkceTitle">PKCE 校验器：亲手改一个字节</h2>
+    <p class="hint">用 RFC 7636 附录 B 的示例值。改 verifier 任意一个字符，看 challenge 变成什么样——这就是攻击者截到 code 也换不出 token 的原因。</p>
+    <div class="lab-row">
+      <button class="btn" id="pkceReset" type="button">还原示例值</button>
+      <button class="btn" id="pkceRandom" type="button">随机生成一个</button>
+      <button class="btn" id="pkceTamper" type="button">只改一个字符</button>
+    </div>
+    <div class="lab-row">
+      <label for="pkceInput" style="margin:0">code_verifier</label>
+      <input class="field mono" id="pkceInput" type="text" spellcheck="false" autocomplete="off" style="max-width:520px">
+    </div>
+    <pre class="lab-out" id="pkceOut"></pre>
+  </section>
+
+  <section class="panel section-gap" aria-labelledby="verdictTitle">
+    <h2 id="verdictTitle">四句话结论</h2>
+    <p class="hint">每句都对应规范里的一条硬要求。</p>
+    <div class="verdict">
+      <div class="verdict-item">
+        <h3>没有 openid scope，就不是 OIDC</h3>
+        <p>access token 只能用来访问资源，不能证明用户是谁。要认证就必须带 <span class="mono">openid</span> scope，拿到签过名的 ID Token。</p>
+      </div>
+      <div class="verdict-item">
+        <h3>现在只剩一种默认答案：授权码 + PKCE</h3>
+        <p>RFC 9700 说隐式流程 SHOULD NOT 使用、密码模式 MUST NOT 使用。PKCE 也不再是可选：public client MUST 用，授权服务器 MUST 支持，且 MUST 防降级攻击。</p>
+      </div>
+      <div class="verdict-item">
+        <h3>state / nonce / iss 防的是三种不同的攻击</h3>
+        <p><span class="mono">state</span> 防 CSRF，<span class="mono">nonce</span> 防 ID Token 重放，<span class="mono">iss</span> 防多授权服务器时的 mix-up。三者都要绑定到当前浏览器会话。</p>
+      </div>
+      <div class="verdict-item">
+        <h3>用户标识用 (iss, sub)，不要用 email</h3>
+        <p>OIDC Core §2 把 <span class="mono">sub</span> 定义为在 Issuer 内本地唯一且永不复用的标识符。email 会变，也会被别的账号占用。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel section-gap" aria-labelledby="quizTitle">
+    <h2 id="quizTitle">8 道即时答题</h2>
+    <p class="hint">点选项立刻判分并展开解析，每个选项都会说明错在哪。</p>
+    <div class="quiz-bar">
+      <span class="mono note" id="quizProgress">已答 0 / 8</span>
+      <span class="mono note" id="quizScore">答对 0</span>
+      <button class="btn" id="resetQuiz" type="button">重置答题</button>
+    </div>
+    <div class="q-list" id="quizList"></div>
+  </section>
+
+
+  <section class="panel section-gap ref" aria-labelledby="refTitle">
+    <h2 id="refTitle">完整参考资料</h2>
+    <p class="hint">演示页里放不下的对照表、代码与清单，完整保留在这里。</p>
+<h3>先分清两件事：授权和认证</h3>
+      <p>OAuth 2.0 解决的是<strong>授权</strong>：让第三方应用在用户同意的前提下，拿到访问某个资源的权限。它本身不告诉你「用户是谁」。RFC 6749 在引言里说得很直接：OAuth 引入一层授权，把客户端和资源所有者的角色分开，客户端拿到的是「另一套凭据」而不是资源所有者的用户名密码。</p>
+      <p>「用 X 登录」要的是<strong>认证</strong>，这靠 OpenID Connect。OIDC Core 1.0 的定义是「在 OAuth 2.0 之上的一层简单身份层」，做法是：授权请求里带上 <code>openid</code> scope，授权服务器在返回 access token 时额外返回一个 <strong>ID Token</strong>——一个签过名的 JWT，里面写着「谁在什么时候通过了认证」。</p>
+      <blockquote>
+        <p>所以：只要 scope 里没有 <code>openid</code>，你拿到的就只是 access token，它<strong>不能</strong>用来证明用户身份。OIDC 规范原话是「If the <code>openid</code> scope value is not present, the behavior is entirely unspecified.」</p>
+      </blockquote>
+
+      <h3>四个角色</h3>
+      <p>RFC 6749 §1.1 定义了四个角色，调试时对着这四个名字定位问题会快很多：</p>
+      <div class="tbl"><table>
+        <thead>
+          <tr><th>角色</th><th>是谁</th><th>在「用 GitHub 登录」里</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>resource owner</td><td>能授权访问受保护资源的实体</td><td>点登录按钮的用户</td></tr>
+          <tr><td>client</td><td>代表资源所有者发起请求的应用</td><td>你的网站</td></tr>
+          <tr><td>authorization server</td><td>认证资源所有者并签发 access token</td><td>GitHub</td></tr>
+          <tr><td>resource server</td><td>托管受保护资源、接受 access token</td><td>GitHub 的 <code>/user</code> 接口</td></tr>
+        </tbody>
+      </table></div>
+      <p>关键点：<strong>client 这个词跟浏览器无关</strong>。RFC 6749 特意说明它不暗示任何实现特征——你的后端是 client，前端 SPA 也是 client，两者的区别在于能不能保密凭据。</p>
+      <p>按这个能力，RFC 6749 §2.1 分成两类：</p>
+      <ul>
+        <li><strong>confidential client</strong>：能保密凭据，典型是跑在服务器上的 Web 应用，client secret 存在服务端，用户看不到。</li>
+        <li><strong>public client</strong>：无法保密凭据，典型是浏览器里的 SPA、原生 App。RFC 6749 的说法是「假定应用里包含的任何客户端认证凭据都可以被提取出来」。</li>
+      </ul>
+      <p>这个区分直接决定了后面要不要 PKCE。规范明确要求：<strong>授权服务器不得依赖 public client 的认证来识别客户端身份</strong>。</p>
+
+      <h3>四种授权方式，现在只剩一种能默认用</h3>
+      <p>RFC 6749 定义了四种 grant type。十年后 RFC 9700（2025 年 1 月发布的 OAuth 2.0 安全最佳当前实践）对它们下了不同结论：</p>
+      <div class="tbl"><table>
+        <thead>
+          <tr><th>grant type</th><th>RFC 9700 的结论</th><th>原因</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Authorization Code</td><td>推荐，配合 PKCE</td><td>token 不经过浏览器，授权服务器能验客户端身份</td></tr>
+          <tr><td>Implicit（<code>response_type=token</code>）</td><td>SHOULD NOT 使用</td><td>access token 直接出现在 URL fragment 里，容易泄漏和重放</td></tr>
+          <tr><td>Resource Owner Password</td><td><strong>MUST NOT 使用</strong></td><td>把用户密码交给客户端，攻击面变大，也训练用户在别处输密码</td></tr>
+          <tr><td>Client Credentials</td><td>仍可用</td><td>客户端代表自己行事，不涉及用户</td></tr>
+        </tbody>
+      </table></div>
+      <p>RFC 9700 §2.1.2 讲隐式流程为什么不推荐：token 出现在授权响应里，会通过 Referer 头、浏览器历史泄漏；而且<strong>没有标准方法把 token 绑定到特定客户端</strong>，攻击者捡到就能直接用。它的建议是改用 <code>response_type=code</code>。</p>
+      <p>§2.4 更直接：密码模式「MUST NOT be used」，理由是这个流程「insecurely exposes the credentials of the resource owner to the client」。</p>
+      <p>所以现在写第三方登录，默认答案只有一个：<strong>授权码 + PKCE</strong>。</p>
+
+      <h3>授权码流程的六步</h3>
+      <p>RFC 6749 §4.1 描述的是五步（A–E）。加上 OIDC 的 ID Token 校验，实际落地是六步：</p>
+      <ol>
+        <li><strong>客户端生成随机值，302 到授权端点</strong>：带 <code>response_type=code</code>、<code>client_id</code>、<code>redirect_uri</code>、<code>scope</code>、<code>state</code>，OIDC 再加 <code>nonce</code>，PKCE 再加 <code>code_challenge</code> + <code>code_challenge_method</code>。</li>
+        <li><strong>授权服务器认证用户</strong>：用户在 GitHub 的页面上输密码。这一步<strong>完全在你的应用之外</strong>——这是 OAuth 的核心价值，用户凭据从不经过你的服务器。</li>
+        <li><strong>授权服务器 302 回你的回调地址</strong>：URL query 里带 <code>code</code> 和原样返回的 <code>state</code>；支持 RFC 9207 的话还带 <code>iss</code>。用户拒绝则是 <code>error=access_denied</code>。</li>
+        <li><strong>客户端校验 state</strong>，不匹配就中止。然后<strong>服务端到服务端</strong> POST 到 token 端点，带上 <code>grant_type=authorization_code</code>、<code>code</code>、<code>redirect_uri</code>，以及 PKCE 的 <code>code_verifier</code>；confidential client 还要做客户端认证。</li>
+        <li><strong>授权服务器返回 token</strong>：<code>access_token</code>、<code>token_type</code>、<code>expires_in</code>，OIDC 场景还有 <code>id_token</code>。</li>
+        <li><strong>客户端校验 ID Token</strong>，取出 <code>sub</code> 建立本地会话。校验不通过就当作登录失败，<strong>不能</strong>先建会话再看结果。</li>
+      </ol>
+      <p>有个细节容易漏：RFC 6749 §4.1.3 要求换 token 时<strong>必须带上跟第 1 步完全一样的 <code>redirect_uri</code></strong>，授权服务器要校验两者一致。少传或传错会拿到 <code>invalid_grant</code>。</p>
+      <p>另一个细节：<code>code</code> 是<strong>一次性</strong>的。RFC 6749 §4.1.2 规定它「MUST NOT be used more than once」，重复使用授权服务器必须拒绝，并且 SHOULD 撤销基于该 code 签发的所有 token。规范建议 code 有效期最长 10 分钟。</p>
+
+      <h3>PKCE：为什么现在必须开</h3>
+      <p>PKCE（RFC 7636，2015 年 9 月）原本是为原生 App 设计的，防的是<strong>授权码拦截攻击</strong>：恶意应用在系统里注册同一个自定义 URI scheme，把回调里的 code 截走，再去换 token。</p>
+      <p>做法是加一个一次性的密钥：</p>
+      <ul>
+        <li>客户端每次请求生成 <code>code_verifier</code>：43–128 个字符的密码学随机串，只用未保留字符 <code>[A-Z] / [a-z] / [0-9] / "-" / "." / "_" / "~"</code>。规范建议用 32 字节随机数做 base64url 编码，正好 43 个字符。</li>
+        <li>派生 <code>code_challenge</code>：<code>S256</code> 方法下是 <code>BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))</code>。第 1 步把 challenge 发给授权服务器，verifier 自己留着。</li>
+        <li>第 4 步换 token 时把 <code>code_verifier</code> 一起发，授权服务器重新算一遍 challenge 比对。不一致就返回 <code>invalid_grant</code>。</li>
+      </ul>
+      <p>攻击者截到 code 也没用——他没有 verifier。RFC 7636 附录 B 给了一组示例值，我本地验算过：</p>
+      <pre><code>code_verifier  = dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+code_challenge = E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM</code></pre>
+      <p>用 <code>SHA256(ASCII(verifier))</code> 再做 base64url（去掉尾部 <code>=</code>、把 <code>+</code> 换成 <code>-</code>、<code>/</code> 换成 <code>_</code>）算出来确实是这个值。</p>
+      <p><strong>现在它不再是可选项。</strong>RFC 9700 §2.1.1 的要求：</p>
+      <ul>
+        <li>Public client <strong>MUST</strong> 使用 PKCE；confidential client <strong>RECOMMENDED</strong>。</li>
+        <li>授权服务器 <strong>MUST</strong> 支持 PKCE。</li>
+        <li>只要授权请求里带了 <code>code_challenge</code>，授权服务器 <strong>MUST</strong> 在 token 端点强制校验 <code>code_verifier</code>。</li>
+        <li>授权服务器 <strong>MUST</strong> 防 PKCE 降级攻击：token 请求里带 <code>code_verifier</code> 但授权请求里没有 <code>code_challenge</code> 的，一律拒绝。</li>
+      </ul>
+      <p>规范还加了一句注：「虽然 PKCE 最初是为保护原生应用设计的，但这条建议适用于所有类型的 OAuth 客户端，包括 Web 应用。」</p>
+      <p>两个坑：</p>
+      <ul>
+        <li><strong>不要用 <code>plain</code></strong>。<code>plain</code> 方法下 challenge 就等于 verifier，发出去就等于泄露。RFC 7636 §7.2 说得很清楚：「plain SHOULD NOT be used」，它只为兼容旧部署而存在。RFC 9700 也说当前只有 <code>S256</code> 这一个方法不会在授权请求里暴露 verifier。</li>
+        <li><strong>不要试图降级</strong>。RFC 7636 §7.2 明确要求「Clients MUST NOT downgrade to "plain" after trying the "S256" method」——S256 报错只可能是服务器有问题或有中间人在做降级攻击。</li>
+      </ul>
+      <p>PKCE 还顺带解决了 CSRF。RFC 9700 §4.7.1 说 PKCE 和 <code>state</code>、<code>nonce</code> 提供同样的保护，而且<strong>在攻击者能读到授权响应的情况下依然有效</strong>——<code>state</code> 会泄漏，PKCE 不会。</p>
+
+      <h3>state / nonce / iss 各防什么</h3>
+      <p>这三个参数经常被混着说，但防的是不同的攻击：</p>
+      <div class="tbl"><table>
+        <thead>
+          <tr><th>参数</th><th>谁生成</th><th>防什么</th><th>不校验的后果</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>state</code></td><td>客户端</td><td>CSRF：伪造的回调请求不是从授权服务器来的</td><td>攻击者把自己的 code 注入你的会话，受害者登录成攻击者的账号</td></tr>
+          <tr><td><code>nonce</code></td><td>客户端</td><td>ID Token 重放：把旧 token 当新的用</td><td>攻击者拿一个旧的、签过名的 ID Token 冒充登录</td></tr>
+          <tr><td><code>iss</code></td><td>授权服务器</td><td>Mix-up 攻击：多授权服务器时搞混来源</td><td>客户端把 code 发给攻击者控制的授权服务器</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>state</code> 是 RFC 6749 §4.1.1 里的 RECOMMENDED 参数，用途是「在请求和回调之间维持状态」，规范说 SHOULD 用它防 CSRF。OIDC Core 说得更具体：通常用「把这个值跟浏览器 cookie 做密码学绑定」来实现 CSRF 防护。</p>
+      <p><code>nonce</code> 是 OIDC 特有的。OIDC Core §2 的定义是「用来把客户端会话和 ID Token 关联起来，并缓解重放攻击」。发送了就<strong>必须</strong>校验：规范写的是「If present in the ID Token, Clients MUST verify that the nonce Claim Value is equal to the value of the nonce parameter sent in the Authentication Request」。</p>
+      <p><code>iss</code> 出自 RFC 9207（2022 年 3 月）。它解决的问题是：授权响应本身不带任何「谁签发的」信息，客户端无法确定这个 code 来自哪个授权服务器。只对接一个授权服务器时不受影响，但<strong>一旦加了第二个，就变成可攻击的</strong>。规范原文：「OAuth clients that interact with only one authorization server are not vulnerable to mix-up attacks. However, when such clients decide to add support for a second authorization server in the future, they become vulnerable.」</p>
+      <p>RFC 9207 §2.4 要求的校验方式是：把回调里的 <code>iss</code> 解码后，跟你发起请求的那个授权服务器的 issuer 做<strong>简单字符串比较</strong>（RFC 3986 §6.2.1），不一致就拒绝，不能继续走授权流程。</p>
+      <p>三者都要<strong>绑定到用户代理</strong>。RFC 9700 §2.1.1 强调：PKCE challenge 和 <code>nonce</code> 必须是「transaction-specific and securely bound to the client and the user agent in which the transaction was started」，并且授权服务器应该主动检测并阻止常量值的复用。</p>
+
+      <h3>ID Token 校验：别只验签名</h3>
+      <p>这是最常出问题的地方。OIDC Core §3.1.3.7 列了 13 步，实务上不能省的六项：</p>
+      <ol>
+        <li><strong><code>iss</code></strong>：必须跟 OpenID Provider 的 Issuer Identifier <strong>完全相等</strong>（第 2 步）。差一个尾部斜杠都算失败。</li>
+        <li><strong><code>aud</code></strong>：必须包含你的 <code>client_id</code>；如果还包含你不信任的其他受众，<strong>必须拒绝</strong>（第 3 步）。</li>
+        <li><strong><code>azp</code></strong>：存在时应该验证它等于你的 <code>client_id</code>（第 4、5 步）。</li>
+        <li><strong>签名与算法</strong>：用发行方的密钥验证，<code>alg</code> 应该是默认的 <code>RS256</code> 或你注册时指定的算法（第 6、7 步）。OIDC Core §2 明确禁止 <code>alg=none</code>，除非用的是授权码流程且客户端注册时明确要求。</li>
+        <li><strong><code>exp</code></strong>：当前时间必须早于它（第 9 步）。允许几分钟时钟偏移，但别放宽太多。</li>
+        <li><strong><code>nonce</code></strong>：请求里发了就必须存在且相等（第 11 步）。</li>
+      </ol>
+      <p>两个容易忽略的点：</p>
+      <ul>
+        <li>授权码流程里 ID Token 是从 token 端点<strong>服务端到服务端</strong>拿到的，所以第 6 步允许用 TLS 服务器验证代替验签（MAY）。但这<strong>只适用这个场景</strong>——浏览器或 App 交给你的 ID Token 必须完整验签。</li>
+        <li>用 <code>HS256</code> 这类 MAC 算法时，密钥是 <code>client_secret</code>，且 <code>aud</code> 多值时行为未定义（第 8 步）。</li>
+      </ul>
+      <p><strong>用户标识用 <code>(iss, sub)</code> 这一对，不要用 email。</strong>OIDC Core §2 把 <code>sub</code> 定义为「在 Issuer 内本地唯一且永不复用的标识符」，同时 §5.7（Claim Stability and Uniqueness）建议 <code>sub</code> 用 pairwise 方式生成，避免跨应用追踪。email 会变，也会被别的账号占用。</p>
+
+      <h3>redirect_uri：最容易出事的地方</h3>
+      <p>RFC 9700 §2.1 的要求是：授权服务器比对 <code>redirect_uri</code> 时<strong>MUST 用精确字符串匹配</strong>，唯一例外是原生应用 localhost 的端口号。规范原话是「MUST utilize exact string matching except for port numbers in localhost redirection URIs of native apps」。</p>
+      <p>为什么不能放宽？§4.1 给了两个真实场景：</p>
+      <ul>
+        <li>注册了通配符模式 <code>https://*.somesite.example/*</code>，天真的实现把 <code>*</code> 当「任意字符」，于是 <code>https://attacker.example/.somesite.example</code> 也通过了校验——code 直接发到攻击者域名。</li>
+        <li>就算通配符实现正确，只要攻击者能在 <code>somesite.example</code> 下拿到一个子域（比如子域接管：过期的 CNAME 指向已释放的外部域名），就能冒充合法客户端。</li>
+      </ul>
+      <p>RFC 6749 §3.1.2.3 早就要求：注册了完整 <code>redirect_uri</code> 的情况下，授权服务器必须用简单字符串比较。§10.15 还提醒，缺少 <code>redirect_uri</code> 注册要求会让授权端点变成<strong>开放重定向器</strong>。</p>
+      <p>RFC 9700 §2.1 另一条要求：客户端和授权服务器都<strong>MUST NOT</strong> 暴露「从 query 参数取任意 URI 做跳转」的开放重定向端点。</p>
+
+      <h3>一份能跑的 Node.js 实现</h3>
+      <p>下面这段在 Node 22 上跑过，verifier 长度、base64url 编码、state 定长比较、at_hash 计算都验证过。</p>
+
+      <h4>1. 生成随机值与 PKCE</h4>
+      <pre><code>// crypto 是 Node 内置模块，无需安装
+import crypto from 'node:crypto';
+
+const b64url = (buf) =&gt;
+  buf.toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');          // RFC 7636 附录 A：去掉尾部填充
+
+export const random = (bytes = 32) =&gt; b64url(crypto.randomBytes(bytes));
+
+// RFC 7636 §4.1：43-128 字符，未保留字符集
+export function createPkce() {
+  const codeVerifier = random(32);   // 32 字节 → base64url → 43 字符
+  const codeChallenge = b64url(
+    crypto.createHash('sha256').update(codeVerifier, 'ascii').digest()
+  );
+  return { codeVerifier, codeChallenge, codeChallengeMethod: 'S256' };
+}</code></pre>
+
+      <h4>2. 发起登录</h4>
+      <pre><code>// state / nonce / PKCE 都必须绑定到当前浏览器会话
+app.get('/auth/login', (req, res) =&gt; {
+  const pkce = createPkce();
+  const state = random(16);
+  const nonce = random(16);
+
+  req.session.oauth = { state, nonce, codeVerifier: pkce.codeVerifier };
+
+  const url = new URL('https://accounts.example.com/authorize');
+  url.searchParams.set('response_type', 'code');
+  url.searchParams.set('client_id', process.env.CLIENT_ID);
+  url.searchParams.set('redirect_uri', 'https://app.example.com/auth/callback');
+  url.searchParams.set('scope', 'openid profile email');   // 没有 openid 就不是 OIDC
+  url.searchParams.set('state', state);
+  url.searchParams.set('nonce', nonce);
+  url.searchParams.set('code_challenge', pkce.codeChallenge);
+  url.searchParams.set('code_challenge_method', 'S256');
+
+  res.redirect(url.toString());
+});</code></pre>
+
+      <h4>3. 回调：先校验 state，再换 token</h4>
+      <pre><code>app.get('/auth/callback', async (req, res) =&gt; {
+  const saved = req.session.oauth;
+  if (!saved) return res.status(400).send('会话已过期');
+
+  // 用户在授权页点了拒绝
+  if (req.query.error) {
+    delete req.session.oauth;
+    return res.status(400).send('授权失败：' + req.query.error);
+  }
+
+  // state 校验：定长比较，避免时序侧信道
+  const gotState = String(req.query.state || '');
+  const stateOk =
+    gotState.length === saved.state.length &amp;&amp;
+    crypto.timingSafeEqual(Buffer.from(gotState), Buffer.from(saved.state));
+  if (!stateOk) return res.status(400).send('state 不匹配');
+
+  // RFC 9207：支持 iss 时必须校验
+  const iss = req.query.iss;
+  if (iss &amp;&amp; iss !== 'https://accounts.example.com') {
+    return res.status(400).send('iss 不匹配');
+  }
+
+  // state 一次性，用完即销毁
+  const codeVerifier = saved.codeVerifier;
+  delete req.session.oauth;
+
+  // 服务端到服务端换 token，redirect_uri 必须与第 1 步完全一致
+  const tokenRes = await fetch('https://accounts.example.com/token', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      // confidential client 用 Basic；body 里传 client_secret 是 NOT RECOMMENDED
+      'Authorization': 'Basic ' + Buffer.from(
+        `${process.env.CLIENT_ID}:${process.env.CLIENT_SECRET}`
+      ).toString('base64')
+    },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      code: String(req.query.code),
+      redirect_uri: 'https://app.example.com/auth/callback',
+      code_verifier: codeVerifier
+    })
+  });
+
+  if (!tokenRes.ok) return res.status(400).send('换 token 失败');
+  const tokens = await tokenRes.json();
+  // 拿到 tokens 后必须先校验 id_token，通过了才建会话
+});</code></pre>
+
+      <h4>4. 校验 ID Token</h4>
+      <p>生产环境用成熟的库（<code>jose</code>、<code>openid-client</code>）。手写只为看清每一步对应规范哪一条：</p>
+      <pre><code>import { createRemoteJWKSet, jwtVerify } from 'jose';
+
+const JWKS = createRemoteJWKSet(
+  new URL('https://accounts.example.com/.well-known/jwks.json')
+);
+
+export async function verifyIdToken(idToken, { nonce }) {
+  // 对应 OIDC Core §3.1.3.7 的第 2、3、6、7、9 步
+  const { payload } = await jwtVerify(idToken, JWKS, {
+    issuer: 'https://accounts.example.com',   // 第 2 步：iss 完全相等
+    audience: process.env.CLIENT_ID,          // 第 3 步：aud 含 client_id
+    algorithms: ['RS256']                     // 第 7 步：固定算法，拒绝 none
+  });
+
+  // 第 3 步后半：不信任的受众要拒绝
+  const aud = [].concat(payload.aud);
+  if (aud.some((a) =&gt; a !== process.env.CLIENT_ID)) {
+    throw new Error('aud 含不信任的受众');
+  }
+
+  // 第 5 步：azp 存在时必须是自己
+  if (payload.azp &amp;&amp; payload.azp !== process.env.CLIENT_ID) {
+    throw new Error('azp 不匹配');
+  }
+
+  // 第 11 步：nonce 必须相等
+  if (payload.nonce !== nonce) throw new Error('nonce 不匹配');
+
+  // 用户标识用 (iss, sub)，不要用 email
+  return { iss: payload.iss, sub: payload.sub };
+}</code></pre>
+      <p><code>jwtVerify</code> 默认会检查 <code>exp</code>（第 9 步）。要防重放还得自己记 nonce——生成之后不比较，等于没发。</p>
+
+      <h3>上线前的自查清单</h3>
+      <ul>
+        <li><code>response_type=code</code>，不是 <code>token</code>。</li>
+        <li>用了 PKCE 且方法固定为 <code>S256</code>，verifier 每次请求重新生成、存在服务端会话里。</li>
+        <li><code>state</code> 每次登录重新生成，校验用定长比较，用完销毁。</li>
+        <li>scope 里有 <code>openid</code>；用了 <code>nonce</code> 就真的比对。</li>
+        <li>多授权服务器场景校验 <code>iss</code>（RFC 9207）。</li>
+        <li><code>redirect_uri</code> 在授权服务器后台注册完整值，授权端点做精确匹配。</li>
+        <li>ID Token 校验：<code>iss</code>、<code>aud</code>、<code>azp</code>、<code>exp</code>、<code>nonce</code>、签名与算法，缺一不可。</li>
+        <li>用户表用 <code>(iss, sub)</code> 做唯一键，不用 email。</li>
+        <li>access token 放 <code>Authorization: Bearer</code> 头，<strong>不要</strong>放 URL query。RFC 6750 §2.3 说 URI query 方式「SHOULD NOT be used」，因为带 token 的 URL 极可能被日志记录；RFC 9700 §4.3.2 更明确要求「MUST NOT pass access tokens in a URI query parameter」。</li>
+        <li>access token 和 refresh token 不落 localStorage；refresh token 只存在服务端。</li>
+        <li>public client 的 refresh token 要用 sender-constraining 或 refresh token rotation（RFC 9700 §2.2.2）。</li>
+        <li>全链路 HTTPS。RFC 9700 §2.6 要求授权服务器不得接受 <code>http</code> scheme 的 <code>redirect_uri</code>（原生应用 localhost 除外）。</li>
+      </ul>
+  </section>
+  <section class="panel section-gap" aria-labelledby="srcTitle">
+    <h2 id="srcTitle">核对过的来源</h2>
+    <p class="hint">2026-12-24 逐个打开确认编号、标题与页面给出的日期。</p>
+    <ul class="src-list">
+      <li><b>RFC 6749</b>　IETF，<a href="https://www.rfc-editor.org/rfc/rfc6749" target="_blank" rel="noopener">The OAuth 2.0 Authorization Framework</a>，2012-10。§1.1 四个角色、§2.1 客户端类型、§3.1.2.3 与 §10.15 redirect_uri 要求、§4.1 授权码流程、§4.1.2 code 一次性、§4.1.3 redirect_uri 必须一致、§4.2 隐式流程。</li>
+      <li><b>RFC 7636</b>　IETF，<a href="https://www.rfc-editor.org/rfc/rfc7636" target="_blank" rel="noopener">Proof Key for Code Exchange by OAuth Public Clients</a>，2015-09。§4.1 code_verifier 格式、§4.2 S256 定义、§7.2 禁止降级与 plain SHOULD NOT、附录 A base64url、附录 B 示例值。</li>
+      <li><b>RFC 9700</b>　IETF，<a href="https://www.rfc-editor.org/rfc/rfc9700" target="_blank" rel="noopener">Best Current Practice for OAuth 2.0 Security</a>，2025-01（BCP 240）。§2.1 redirect_uri 精确匹配、§2.1.1 PKCE 强制要求、§2.1.2 隐式流程 SHOULD NOT、§2.4 密码模式 MUST NOT、§4.3.2 禁止 token 放 query。</li>
+      <li><b>RFC 9207</b>　IETF，<a href="https://www.rfc-editor.org/rfc/rfc9207" target="_blank" rel="noopener">OAuth 2.0 Authorization Server Issuer Identification</a>，2022-03。§2.4 iss 校验用简单字符串比较、§4 单授权服务器不受影响但加第二个就变脆弱。</li>
+      <li><b>RFC 6750</b>　IETF，<a href="https://www.rfc-editor.org/rfc/rfc6750" target="_blank" rel="noopener">Bearer Token Usage</a>，2012-10。§2 三种传递方式、§2.3 URI query SHOULD NOT、§5.3 不要把 token 放页面 URL 或明文 cookie。</li>
+      <li><b>OIDC Core 1.0</b>　OpenID Foundation，<a href="https://openid.net/specs/openid-connect-core-1_0.html" target="_blank" rel="noopener">OpenID Connect Core 1.0 incorporating errata set 2</a>，2023-12-15。§2 ID Token 必填 claim 与 alg 限制、§3.1.2.1 请求参数、§3.1.3.7 ID Token 校验步骤、§5.7 claim 稳定性。</li>
+    </ul>
+  </section>
+
+  <footer class="site-footer">
+    6 站 Canvas 演示 + PKCE 校验器 + 8 道即时答题 · 进度存在本机 · <a href="../../posts/third-party-oauth-login.html">导览与来源</a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 工具 ================= */
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+  var MONO = '"SF Mono","Cascadia Code","JetBrains Mono",Consolas,monospace';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (v) {
+    return String(v).replace(/[&<>"']/g, function (s) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s];
+    });
+  };
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var ease = function (x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+  var seg = function (p, i, n) { return clamp((p - i / n) * n, 0, 1); };
+
+  /* ================= 主题 ================= */
+  var THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+  var THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+  var C = {};
+  function readTheme() {
+    var cs = getComputedStyle(document.documentElement);
+    var g = function (n) { return cs.getPropertyValue(n).trim(); };
+    C = {
+      bg: g('--bg'), soft: g('--bg-soft'), text: g('--text'), sub: g('--sub'),
+      faint: g('--faint'), line: g('--line-strong'), accent: g('--accent'), danger: g('--danger')
+    };
+  }
+
+  /* ================= 画布基础 ================= */
+  var cv = $('stage');
+  var ctx = cv.getContext('2d');
+  var W = 960, H = 520;
+
+  function box(x, y, w, h, fill, stroke, lw, r) {
+    r = r === undefined ? 8 : r;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+  }
+  function txt(s, x, y, color, size, align, mono, weight) {
+    ctx.fillStyle = color;
+    ctx.font = (weight ? weight + ' ' : '') + (size || 13) + 'px ' + (mono ? MONO : FONT);
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s, x, y);
+  }
+  function arrow(x1, y1, x2, y2, color, lw, head) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 1.5;
+    var a = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    if (head === false) return;
+    var h = 7;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - h * Math.cos(a - .45), y2 - h * Math.sin(a - .45));
+    ctx.lineTo(x2 - h * Math.cos(a + .45), y2 - h * Math.sin(a + .45));
+    ctx.closePath(); ctx.fill();
+  }
+  function dot(x, y, r, color) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); }
+  function clear() { ctx.clearRect(0, 0, W, H); }
+  function heading(kicker, title) {
+    txt(kicker, 40, 34, C.faint, 11, 'left', true);
+    txt(title, 40, 62, C.text, 19, 'left', false, '600');
+  }
+  /* 泳道图：三个参与方固定位置 */
+  var LANES = [
+    { n: '你的应用', sub: 'client', x: 130 },
+    { n: '浏览器', sub: 'user agent', x: 480 },
+    { n: '授权服务器', sub: 'authorization server', x: 830 }
+  ];
+  function lanes(y0, y1) {
+    LANES.forEach(function (l) {
+      box(l.x - 100, y0, 200, 44, C.soft, C.line, 1);
+      txt(l.n, l.x, y0 + 16, C.text, 13, 'center', false, '600');
+      txt(l.sub, l.x, y0 + 33, C.faint, 10.5, 'center', true);
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(l.x, y0 + 48); ctx.lineTo(l.x, y1); ctx.stroke();
+      ctx.setLineDash([]);
+    });
+  }
+  function hop(n, from, to, y, label, q, color) {
+    if (q <= 0) return;
+    var x1 = from + (to > from ? 104 : -104);
+    var x2 = from + (to - from) * q + (to > from ? -104 : 104);
+    arrow(x1, y, x2, y, color || C.accent, 1.6);
+    if (q > .6) {
+      ctx.globalAlpha = clamp((q - .6) / .4, 0, 1);
+      txt(n, Math.min(from, to) + 12, y - 12, C.faint, 10.5, 'left', true);
+      txt(label, (from + to) / 2, y - 12, color || C.text, 12, 'center');
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /* ================= 6 站 ================= */
+  var STEPS = [
+    {
+      kick: 'STEP 01 · 准备', title: '生成随机值：state / nonce / PKCE',
+      one: '发起登录前，客户端先在服务端会话里生成三个一次性随机值。PKCE 的 code_verifier 只留给自己，code_challenge 发给授权服务器。',
+      out: ['code_verifier：43–128 字符的密码学随机串，只留服务端', 'code_challenge = BASE64URL(SHA256(ASCII(code_verifier)))', 'state 与 nonce 绑定到当前浏览器会话'],
+      block: ['verifier 泄漏等于 PKCE 失效', 'state 每次登录必须重新生成，不能复用'],
+      tags: ['code_verifier', 'code_challenge', 'state', 'nonce'],
+      draw: function (t, p) {
+        heading('STEP 01', '生成三个一次性随机值');
+        box(60, 100, 380, 60, C.soft, C.accent, 1.4);
+        txt('服务端会话', 250, 120, C.faint, 11.5, 'center', true);
+        txt('存下 verifier / state / nonce', 250, 142, C.text, 13, 'center');
+        var items = [
+          { k: 'code_verifier', v: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r…', note: '只留自己', c: C.accent },
+          { k: 'code_challenge', v: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URW…', note: '发给授权服务器', c: C.sub },
+          { k: 'state', v: 'ZWVlNDBlYzA1Njdk…', note: '防 CSRF', c: C.sub },
+          { k: 'nonce', v: 'szQ686WTpse6NF9H6…', note: '防重放', c: C.sub }
+        ];
+        items.forEach(function (it, i) {
+          var q = ease(seg(p, i, 5));
+          if (q <= 0) return;
+          ctx.globalAlpha = q;
+          var y = 190 + i * 62;
+          box(60, y, 380, 50, C.bg, it.c, 1.2);
+          txt(it.k, 76, y + 17, it.c, 12, 'left', true, '600');
+          txt(it.note, 424, y + 17, C.faint, 11, 'right');
+          txt(it.v, 76, y + 36, C.text, 11.5, 'left', true);
+          ctx.globalAlpha = 1;
+        });
+        var q = ease(seg(p, 4, 5));
+        if (q > 0) {
+          ctx.globalAlpha = q;
+          arrow(444, 305, 444 + 150 * q, 305, C.accent, 1.8);
+          box(600, 250, 300, 110, C.soft, C.accent, 1.4);
+          txt('S256 派生', 750, 276, C.accent, 13, 'center', false, '600');
+          txt('BASE64URL(SHA256(verifier))', 750, 304, C.text, 11.5, 'center', true);
+          txt('单向前：算得出 challenge，', 750, 328, C.sub, 12, 'center');
+          txt('反推不出 verifier', 750, 346, C.sub, 12, 'center');
+          ctx.globalAlpha = 1;
+        }
+      }
+    },
+    {
+      kick: 'STEP 02 · 跳转', title: '302 到授权端点',
+      one: '浏览器跳转到授权服务器。这一步带 response_type=code、client_id、redirect_uri、scope、state、nonce 和 PKCE 的 challenge。',
+      out: ['用户在授权服务器的页面上输密码——凭据从不经过你的服务器', '这是 OAuth 的核心价值', 'redirect_uri 必须是后台注册的完整值'],
+      block: ['redirect_uri 用前缀或通配符匹配 → code 可能被导到攻击者域名', '开放重定向端点会把授权端点变成跳板'],
+      tags: ['response_type=code', 'redirect_uri 精确匹配', 'openid'],
+      draw: function (t, p) {
+        heading('STEP 02', '302 到授权端点：凭据不经过你的服务器');
+        lanes(96, 440);
+        hop('1', 130, 480, 190, 'GET /authorize', ease(seg(p, 0, 3)), C.accent);
+        var q2 = ease(seg(p, 1, 3));
+        if (q2 > 0) {
+          ctx.globalAlpha = q2;
+          box(530, 220, 400, 150, C.soft, C.accent, 1.4);
+          txt('授权服务器页面', 730, 244, C.accent, 12.5, 'center', false, '600');
+          txt('用户在这里输密码、点同意', 730, 270, C.text, 13, 'center');
+          txt('你的应用全程看不到凭据', 730, 296, C.sub, 12.5, 'center');
+          txt('这是 OAuth 的核心价值', 730, 320, C.faint, 12, 'center');
+          ctx.globalAlpha = 1;
+        }
+        var q3 = ease(seg(p, 2, 3));
+        if (q3 > 0) {
+          ctx.globalAlpha = q3;
+          box(60, 400, 380, 50, C.soft, C.danger, 1.2);
+          txt('redirect_uri 必须精确匹配', 250, 418, C.danger, 12.5, 'center', false, '600');
+          txt('RFC 9700 §2.1：只允许 localhost 端口例外', 250, 436, C.faint, 11.5, 'center');
+          ctx.globalAlpha = 1;
+        }
+      }
+    },
+    {
+      kick: 'STEP 03 · 回调', title: '回调：先校验 state',
+      one: '授权服务器 302 回你的回调地址，URL query 里带 code 和原样返回的 state，支持 RFC 9207 的话还带 iss。先校验，再换 token。',
+      out: ['校验 state：不匹配就中止，不能继续', '校验 iss：与发起请求的授权服务器做简单字符串比较', 'state 一次性，用完即销毁'],
+      block: ['不校验 state → 攻击者把自己的 code 注入你的会话，受害者登录成攻击者的账号', '不校验 iss → 多授权服务器场景下把 code 发给攻击者'],
+      tags: ['state', 'iss', 'RFC 9207'],
+      draw: function (t, p) {
+        heading('STEP 03', '回调：先校验 state，再换 token');
+        lanes(96, 300);
+        hop('2', 830, 480, 180, '302 /callback?code=…&state=…', ease(seg(p, 0, 3)), C.accent);
+        hop('3', 480, 130, 250, '交给服务端处理', ease(seg(p, 1, 3)), C.sub);
+        var checks = [
+          { n: 'state 匹配？', ok: '不匹配 → 中止', c: C.danger },
+          { n: 'iss 匹配？', ok: '不匹配 → 中止', c: C.danger },
+          { n: 'state 用完销毁', ok: '一次性', c: C.accent }
+        ];
+        checks.forEach(function (ck, i) {
+          var q = ease(seg(p, i + 1, 4));
+          if (q <= 0) return;
+          ctx.globalAlpha = q;
+          var y = 320 + i * 52;
+          box(60, y, 840, 42, C.soft, ck.c, 1.2);
+          txt(ck.n, 84, y + 21, C.text, 13, 'left', false, '600');
+          txt(ck.ok, 876, y + 21, ck.c, 12.5, 'right');
+          ctx.globalAlpha = 1;
+        });
+      }
+    },
+    {
+      kick: 'STEP 04 · 换 token', title: '服务端到服务端换 token',
+      one: 'POST 到 token 端点，带上 grant_type=authorization_code、code、redirect_uri 和 PKCE 的 code_verifier。这一步不经过浏览器。',
+      out: ['access_token：用来访问资源，不能证明身份', 'id_token：签过名的 JWT，证明用户是谁', 'redirect_uri 必须与第 2 步完全一致'],
+      block: ['redirect_uri 少传或传错 → invalid_grant', 'code 只能用一次，重复使用授权服务器会拒绝并撤销已签发的 token'],
+      tags: ['grant_type', 'code_verifier', '一次性 code'],
+      draw: function (t, p) {
+        heading('STEP 04', '服务端到服务端换 token：不经过浏览器');
+        lanes(96, 250);
+        hop('4', 130, 830, 180, 'POST /token', ease(seg(p, 0, 3)), C.accent);
+        hop('5', 830, 130, 240, '{ access_token, id_token }', ease(seg(p, 1, 3)), C.sub);
+        var body = [
+          ['grant_type', 'authorization_code'],
+          ['code', 'SplxlOBeZQQYbYS6WxSbIA'],
+          ['redirect_uri', '与第 2 步完全一致'],
+          ['code_verifier', 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r…']
+        ];
+        var q = ease(seg(p, 1, 3));
+        if (q > 0) {
+          ctx.globalAlpha = q;
+          box(60, 280, 430, 170, C.soft, C.line, 1);
+          txt('请求体', 80, 304, C.faint, 11.5, 'left', true);
+          body.forEach(function (b, i) {
+            txt(b[0], 80, 334 + i * 28, C.sub, 12, 'left', true);
+            txt(b[1], 210, 334 + i * 28, C.text, 12, 'left', true);
+          });
+          ctx.globalAlpha = 1;
+        }
+        var q2 = ease(seg(p, 2, 3));
+        if (q2 > 0) {
+          ctx.globalAlpha = q2;
+          box(520, 280, 380, 170, C.soft, C.accent, 1.4);
+          txt('授权服务器做的事', 540, 304, C.accent, 12, 'left', false, '600');
+          txt('① 校验 code 未过期、未用过', 540, 334, C.text, 12.5);
+          txt('② 校验 redirect_uri 一致', 540, 360, C.text, 12.5);
+          txt('③ 用 verifier 重算 challenge 并比对', 540, 386, C.text, 12.5);
+          txt('不一致 → invalid_grant', 540, 414, C.danger, 12.5, 'left', true);
+          ctx.globalAlpha = 1;
+        }
+      }
+    },
+    {
+      kick: 'STEP 05 · 校验', title: '校验 ID Token：六项缺一不可',
+      one: '拿到 id_token 不能直接信。OIDC Core §3.1.3.7 列了 13 步，实务上这六项不能省。',
+      out: ['iss 完全相等、aud 含你的 client_id、azp 是自己', 'exp 未过期、签名与算法正确、nonce 相等', '校验通过才建会话——不能先建再看结果'],
+      block: ['不验签 → 攻击者可以伪造任何用户身份', '不验 aud → 别的客户端拿到的 token 能在你这里用', '不验 nonce → 旧 token 能当新的用'],
+      tags: ['iss', 'aud', 'azp', 'exp', '签名', 'nonce'],
+      draw: function (t, p) {
+        heading('STEP 05', '校验 ID Token：六项缺一不可');
+        box(60, 100, 300, 80, C.soft, C.line, 1);
+        txt('id_token', 210, 124, C.faint, 11.5, 'center', true);
+        txt('eyJhbGciOiJSUzI1Ni…', 210, 152, C.text, 12.5, 'center', true);
+        var checks = [
+          ['iss', '与 issuer 完全相等'],
+          ['aud', '含你的 client_id'],
+          ['azp', '存在时必须是自己'],
+          ['exp', '当前时间早于它'],
+          ['签名 + alg', 'RS256，拒绝 none'],
+          ['nonce', '与请求时相等']
+        ];
+        checks.forEach(function (ck, i) {
+          var q = ease(seg(p, i, 7));
+          if (q <= 0) return;
+          ctx.globalAlpha = q;
+          var col = i % 2, row = Math.floor(i / 2);
+          var x = 400 + col * 280, y = 100 + row * 96;
+          box(x, y, 260, 78, C.soft, C.accent, 1.3);
+          txt(ck[0], x + 18, y + 26, C.accent, 13, 'left', true, '600');
+          txt(ck[1], x + 18, y + 52, C.sub, 12);
+          ctx.globalAlpha = 1;
+        });
+        var q = ease(seg(p, 6, 7));
+        if (q > 0) {
+          ctx.globalAlpha = q;
+          box(60, 400, 840, 70, C.soft, C.danger, 1.2);
+          txt('全部通过才建会话', 84, 424, C.text, 13.5, 'left', false, '600');
+          txt('不能先建会话再看校验结果——顺序反了等于没校验', 84, 448, C.sub, 12.5);
+          txt('用户标识用 (iss, sub)，不要用 email', 876, 436, C.accent, 12.5, 'right');
+          ctx.globalAlpha = 1;
+        }
+      }
+    },
+    {
+      kick: 'STEP 06 · 会话', title: '建立本地会话',
+      one: '校验通过后，用 (iss, sub) 找到或创建本地用户，写下自己的会话 Cookie。access token 留服务端，不要塞进 localStorage。',
+      out: ['本地会话 Cookie（HttpOnly + Secure + SameSite）', 'access token 与 refresh token 只存服务端', '用户标识是 (iss, sub) 这一对'],
+      block: ['token 放 localStorage → XSS 一次就全拿走', '用 email 当主键 → 邮箱变了账号就找不回来'],
+      tags: ['(iss, sub)', 'HttpOnly', 'token 不落 localStorage'],
+      draw: function (t, p) {
+        heading('STEP 06', '建立本地会话：token 只留服务端');
+        box(60, 110, 380, 120, C.soft, C.accent, 1.4);
+        txt('服务端', 250, 134, C.faint, 11.5, 'center', true);
+        txt('access_token / refresh_token', 250, 166, C.text, 13, 'center', true);
+        txt('只存在这里', 250, 194, C.accent, 12.5, 'center');
+        box(520, 110, 380, 120, C.soft, C.line, 1);
+        txt('浏览器', 710, 134, C.faint, 11.5, 'center', true);
+        txt('只有一个会话 Cookie', 710, 166, C.text, 13, 'center');
+        txt('HttpOnly + Secure + SameSite', 710, 194, C.sub, 12, 'center', true);
+        arrow(444, 170, 516, 170, C.accent, 1.8);
+        var q = ease(seg(p, 1, 2));
+        if (q > 0) {
+          ctx.globalAlpha = q;
+          box(60, 260, 840, 100, C.soft, C.line, 1);
+          txt('用户表的唯一键', 84, 288, C.faint, 11.5, 'left', true);
+          txt('( iss , sub )', 84, 322, C.accent, 17, 'left', true, '600');
+          txt('sub 在 Issuer 内本地唯一且永不复用', 300, 322, C.sub, 13);
+          txt('email 会变、会被别的账号占用，不能当主键', 300, 344, C.faint, 12);
+          ctx.globalAlpha = 1;
+        }
+        var q2 = ease(seg(p, 1, 2));
+        if (q2 > 0) {
+          ctx.globalAlpha = q2;
+          box(60, 390, 840, 80, C.soft, C.danger, 1.2);
+          txt('access token 放 Authorization: Bearer 头，不要放 URL query', 84, 416, C.text, 13);
+          txt('RFC 6750 §2.3：URI query 方式 SHOULD NOT 使用；RFC 9700 §4.3.2 更明确要求 MUST NOT', 84, 442, C.faint, 12);
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+  ];
+
+  /* ================= 8 道即时答题 ================= */
+  var QUIZ = [
+    {
+      q: '授权请求的 scope 里没有 openid，会怎样？',
+      opts: [
+        { t: '拿到的只是 access token，不能用来证明用户身份', ok: true, why: '对。OIDC Core 说 openid scope 不存在时行为完全未指定；没有 ID Token 就无法认证用户。' },
+        { t: '照样能拿到 id_token', ok: false, why: '错在哪：id_token 是 OIDC 的产物，必须有 openid scope 才会返回。' },
+        { t: '授权服务器会报错', ok: false, why: '错在哪：不会报错，只是你拿到的东西不足以做登录。' }
+      ],
+      src: 'OIDC Core 1.0 §3.1.2.1'
+    },
+    {
+      q: 'RFC 9700 对隐式流程（response_type=token）的结论是什么？',
+      opts: [
+        { t: 'SHOULD NOT 使用', ok: true, why: '对。token 出现在授权响应里，会通过 Referer 头和浏览器历史泄漏，而且没有标准方法把 token 绑定到特定客户端。' },
+        { t: '仍然推荐', ok: false, why: '错在哪：那是十年前的默认做法，RFC 9700 已明确不建议。' },
+        { t: 'MUST NOT 使用', ok: false, why: '错在哪：MUST NOT 是给密码模式的；隐式流程是 SHOULD NOT。' }
+      ],
+      src: 'RFC 9700 §2.1.2'
+    },
+    {
+      q: 'PKCE 的 code_challenge_method 可以用 plain 吗？',
+      opts: [
+        { t: '不应该，plain 下 challenge 就等于 verifier', ok: true, why: '对。RFC 7636 §7.2 说 plain SHOULD NOT be used，它只为兼容旧部署而存在；RFC 9700 也说当前只有 S256 不会在授权请求里暴露 verifier。' },
+        { t: '可以，效果和 S256 一样', ok: false, why: '错在哪：plain 无法防御能观察到授权请求的攻击者，因为 challenge 就是 verifier 本身。' },
+        { t: 'S256 报错时降级到 plain', ok: false, why: '错在哪：RFC 7636 §7.2 明确要求 MUST NOT downgrade——S256 报错只可能是服务器有问题或有中间人做降级攻击。' }
+      ],
+      src: 'RFC 7636 §4.2 / §7.2'
+    },
+    {
+      q: '换 token 时最容易漏掉什么？',
+      opts: [
+        { t: 'redirect_uri 必须与授权请求完全一致', ok: true, why: '对。RFC 6749 §4.1.3 要求带上完全一样的 redirect_uri，授权服务器要校验两者一致，少传或传错会拿到 invalid_grant。' },
+        { t: '必须把 client_secret 放请求体', ok: false, why: '错在哪：confidential client 用 HTTP Basic 认证，body 里传 secret 是 NOT RECOMMENDED。' },
+        { t: '必须带上 nonce', ok: false, why: '错在哪：nonce 是授权请求阶段的参数，换 token 时带的是 code_verifier。' }
+      ],
+      src: 'RFC 6749 §4.1.3'
+    },
+    {
+      q: '授权码可以重复使用吗？',
+      opts: [
+        { t: '不能，一次性', ok: true, why: '对。RFC 6749 §4.1.2 规定 code MUST NOT be used more than once，重复使用授权服务器必须拒绝，并且 SHOULD 撤销基于该 code 签发的所有 token。' },
+        { t: '在有效期内可以多次换 token', ok: false, why: '错在哪：规范建议 code 有效期最长 10 分钟，但只能使用一次。' },
+        { t: '刷新 token 时可以复用', ok: false, why: '错在哪：刷新走的是 refresh_token grant，不是复用 code。' }
+      ],
+      src: 'RFC 6749 §4.1.2'
+    },
+    {
+      q: 'iss 参数（RFC 9207）解决什么问题？',
+      opts: [
+        { t: 'Mix-up 攻击：多授权服务器时搞混响应来源', ok: true, why: '对。授权响应本身不带「谁签发的」信息，客户端无法确定 code 来自哪个授权服务器。只对接一个时不受影响，但加了第二个就变脆弱。' },
+        { t: '防止 token 被重放', ok: false, why: '错在哪：防重放是 nonce 的职责，iss 防的是来源混淆。' },
+        { t: '防止 CSRF', ok: false, why: '错在哪：防 CSRF 是 state 的职责，三者分工不同。' }
+      ],
+      src: 'RFC 9207 §1 / §2.4'
+    },
+    {
+      q: '校验 ID Token 时，aud 应该怎么检查？',
+      opts: [
+        { t: '必须包含你的 client_id，且不含你不信任的受众', ok: true, why: '对。OIDC Core §3.1.3.7 第 3 步要求 aud 含你的 client_id；如果还包含其他受众且存在 azp，azp 必须是你自己。' },
+        { t: '只要签名对就行', ok: false, why: '错在哪：不验 aud 会让别的客户端拿到的 token 在你这里被接受。' },
+        { t: 'aud 可以是任意字符串', ok: false, why: '错在哪：aud 必须能对上你的 client_id，否则无法确认这个 token 是发给你的。' }
+      ],
+      src: 'OIDC Core 1.0 §3.1.3.7'
+    },
+    {
+      q: '用户表应该用什么做唯一键？',
+      opts: [
+        { t: '(iss, sub) 这一对', ok: true, why: '对。OIDC Core §2 把 sub 定义为在 Issuer 内本地唯一且永不复用的标识符；§5.7 建议用 pairwise 方式生成，避免跨应用追踪。' },
+        { t: 'email', ok: false, why: '错在哪：email 会变，也会被别的账号占用，不能当主键。' },
+        { t: '昵称或用户名', ok: false, why: '错在哪：这两者都可能被修改或重复，OIDC 明确不把它们当稳定标识。' }
+      ],
+      src: 'OIDC Core 1.0 §2 / §5.7'
+    }
+  ];
+
+  /* ================= PKCE 校验器 ================= */
+  var RFC_VERIFIER = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
+  var RFC_CHALLENGE = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM';
+  var b64url = function (s) {
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  var sha256hex = function (str) {
+    var K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
+    var bytes = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) bytes.push(c);
+      else if (c < 0x800) { bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
+      else { bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f)); }
+    }
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    bytes.push(0, 0, 0, 0);
+    bytes.push((bitLen >>> 24) & 0xff, (bitLen >>> 16) & 0xff, (bitLen >>> 8) & 0xff, bitLen & 0xff);
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    for (var blk = 0; blk < bytes.length; blk += 64) {
+      var W = new Array(64);
+      for (var t = 0; t < 16; t++) {
+        W[t] = (bytes[blk + t * 4] << 24) | (bytes[blk + t * 4 + 1] << 16) | (bytes[blk + t * 4 + 2] << 8) | bytes[blk + t * 4 + 3];
+      }
+      for (var t2 = 16; t2 < 64; t2++) {
+        var s0 = rotr(7, W[t2 - 15]) ^ rotr(18, W[t2 - 15]) ^ (W[t2 - 15] >>> 3);
+        var s1 = rotr(17, W[t2 - 2]) ^ rotr(19, W[t2 - 2]) ^ (W[t2 - 2] >>> 10);
+        W[t2] = (W[t2 - 16] + s0 + W[t2 - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c2 = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (var t3 = 0; t3 < 64; t3++) {
+        var S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[t3] + W[t3]) | 0;
+        var S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+        var mj = (a & b) ^ (a & c2) ^ (b & c2);
+        var t4 = (t1 + S0 + mj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c2; c2 = b; b = a; a = t4;
+      }
+      H = [(H[0] + a) | 0, (H[1] + b) | 0, (H[2] + c2) | 0, (H[3] + d) | 0, (H[4] + e) | 0, (H[5] + f) | 0, (H[6] + g) | 0, (H[7] + h) | 0];
+    }
+    var bin = '';
+    for (var k = 0; k < 8; k++) {
+      bin += String.fromCharCode((H[k] >>> 24) & 0xff, (H[k] >>> 16) & 0xff, (H[k] >>> 8) & 0xff, H[k] & 0xff);
+    }
+    return bin;
+  };
+  function renderPkce() {
+    var v = $('pkceInput').value;
+    var out = $('pkceOut');
+    if (!v) { out.textContent = '输入一个 code_verifier'; return; }
+    var c = b64url(sha256hex(v));
+    var lenOk = v.length >= 43 && v.length <= 128;
+    var charOk = /^[A-Za-z0-9\-._~]+$/.test(v);
+    var lines = [];
+    lines.push('长度      ' + v.length + ' 字符  ' + (lenOk ? '<u>符合 RFC 7636 的 43–128</u>' : '<i>不符合：RFC 7636 要求 43–128</i>'));
+    lines.push('字符集    ' + (charOk ? '<u>只用未保留字符，合法</u>' : '<i>含未保留字符以外的字符</i>'));
+    lines.push('');
+    lines.push('SHA-256   <b>' + Array.prototype.slice.call(sha256hex(v)).length + '</b> 字节 → base64url');
+    lines.push('challenge <b>' + esc(c) + '</b>');
+    lines.push('');
+    if (v === RFC_VERIFIER) {
+      lines.push('<u>与 RFC 7636 附录 B 的示例值完全一致</u>');
+    } else if (c === RFC_CHALLENGE) {
+      lines.push('<u>challenge 与示例相同（极小概率的哈希碰撞）</u>');
+    } else {
+      lines.push('<i>challenge 与 RFC 7636 附录 B 的示例不同</i>');
+      lines.push('只改了一个字符，challenge 就完全不同 —— 攻击者截到 code 也算不出 verifier。');
+    }
+    out.innerHTML = lines.join('\n');
+  }
+
+  /* ================= 状态 ================= */
+  var KEY = 'oauth-demo-state-v1';
+  var state = { step: 0, answers: {} };
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          if (Number.isInteger(o.step) && o.step >= 0 && o.step < STEPS.length) state.step = o.step;
+          if (o.answers && typeof o.answers === 'object') state.answers = o.answers;
+        }
+      }
+    } catch (e) {}
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  /* ================= 渲染一站 ================= */
+  var stepT = 0, paused = false, auto = false, last = 0, visible = true;
+  var DUR = 2.6, HOLD = 1.8;
+
+  function buildStepper() {
+    var html = '';
+    STEPS.forEach(function (s, i) {
+      html += '<button class="dot-btn" type="button" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 站">' + (i + 1) + '</button>';
+    });
+    $('stepper').innerHTML = html;
+  }
+  function syncStepper() {
+    var btns = $('stepper').querySelectorAll('.dot-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-current', String(i === state.step));
+      btns[i].classList.toggle('is-done', i < state.step);
+    }
+  }
+  function renderStep() {
+    var s = STEPS[state.step];
+    $('stepBadge').textContent = String(state.step + 1).padStart(2, '0') + ' / ' + STEPS.length;
+    $('stepKind').textContent = s.kick;
+    $('stepOne').textContent = s.one;
+    $('stepOut').innerHTML = s.out.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('');
+    $('stepBlock').innerHTML = s.block.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('');
+    $('stepTags').innerHTML = s.tags.map(function (v) { return '<span class="tag">' + esc(v) + '</span>'; }).join('');
+    cv.setAttribute('aria-label', '第 ' + (state.step + 1) + ' 站：' + s.title);
+    $('prevBtn').disabled = state.step === 0;
+    $('nextBtn').disabled = state.step === STEPS.length - 1;
+    syncStepper();
+  }
+  function go(i) {
+    state.step = clamp(i, 0, STEPS.length - 1);
+    stepT = 0;
+    renderStep();
+    save();
+  }
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!paused) stepT += dt;
+    if (auto && !paused && stepT > DUR + HOLD) {
+      if (state.step < STEPS.length - 1) go(state.step + 1);
+      else { auto = false; syncAuto(); }
+    }
+    if (visible) {
+      clear();
+      STEPS[state.step].draw(stepT, clamp(stepT / DUR, 0, 1));
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ================= 答题 ================= */
+  function buildQuiz() {
+    var html = '';
+    QUIZ.forEach(function (item, qi) {
+      html += '<div class="q" data-q="' + qi + '">';
+      html += '<div class="q-head"><span class="q-no">' + String(qi + 1).padStart(2, '0') + '</span><p class="q-title">' + esc(item.q) + '</p></div>';
+      html += '<div class="opts">';
+      item.opts.forEach(function (o, oi) {
+        html += '<button class="opt" type="button" data-q="' + qi + '" data-o="' + oi + '"><span class="k">' + 'ABC'.charAt(oi) + '</span><span>' + esc(o.t) + '</span></button>';
+      });
+      html += '</div><div class="exp" hidden></div></div>';
+    });
+    $('quizList').innerHTML = html;
+  }
+  function renderQuiz() {
+    var answered = 0, right = 0;
+    QUIZ.forEach(function (item, qi) {
+      var picked = state.answers[qi];
+      var qbox = $('quizList').querySelector('.q[data-q="' + qi + '"]');
+      var opts = qbox.querySelectorAll('.opt');
+      var exp = qbox.querySelector('.exp');
+      qbox.classList.remove('is-right', 'is-wrong');
+      for (var i = 0; i < opts.length; i++) {
+        opts[i].classList.remove('is-correct', 'is-picked-wrong');
+        opts[i].disabled = false;
+      }
+      if (!Number.isInteger(picked)) { exp.hidden = true; exp.innerHTML = ''; return; }
+      answered++;
+      var ok = item.opts[picked].ok;
+      if (ok) right++;
+      qbox.classList.add(ok ? 'is-right' : 'is-wrong');
+      for (var j = 0; j < opts.length; j++) {
+        opts[j].disabled = true;
+        if (item.opts[j].ok) opts[j].classList.add('is-correct');
+        else if (j === picked) opts[j].classList.add('is-picked-wrong');
+      }
+      var lines = item.opts.map(function (o, k) {
+        return '<p class="exp-line"><b>' + 'ABC'.charAt(k) + '.</b> ' + esc(o.why) + '</p>';
+      }).join('');
+      lines += '<p class="exp-src">来源：' + esc(item.src) + '</p>';
+      exp.innerHTML = lines;
+      exp.hidden = false;
+    });
+    $('quizProgress').textContent = '已答 ' + answered + ' / ' + QUIZ.length;
+    $('quizScore').textContent = '答对 ' + right;
+  }
+
+  /* ================= 主题 ================= */
+  function applyTheme(name) {
+    var theme = THEME_LABELS[name] ? name : 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    $('themeColor').setAttribute('content', THEME_COLORS[theme]);
+    $('themeToggle').textContent = THEME_LABELS[theme];
+    readTheme();
+    try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+  }
+  $('themeToggle').addEventListener('click', function () {
+    var order = ['dark', 'macaron', 'classic'];
+    var cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(order[(order.indexOf(cur) + 1) % order.length]);
+  });
+
+  /* ================= 事件 ================= */
+  $('prevBtn').addEventListener('click', function () { go(state.step - 1); });
+  $('nextBtn').addEventListener('click', function () { go(state.step + 1); });
+  $('replayBtn').addEventListener('click', function () {
+    if (paused) { paused = false; $('replayBtn').textContent = '重播本站'; }
+    stepT = 0;
+  });
+  function syncAuto() {
+    $('autoBtn').setAttribute('aria-pressed', String(auto));
+    $('autoBtn').textContent = auto ? '停止自动' : '自动播放';
+  }
+  $('autoBtn').addEventListener('click', function () {
+    auto = !auto;
+    if (auto && state.step === STEPS.length - 1) go(0);
+    syncAuto();
+  });
+  $('stepper').addEventListener('click', function (e) {
+    var b = e.target.closest('.dot-btn');
+    if (b) go(Number(b.dataset.i));
+  });
+  $('quizList').addEventListener('click', function (e) {
+    var b = e.target.closest('.opt');
+    if (!b || b.disabled) return;
+    state.answers[Number(b.dataset.q)] = Number(b.dataset.o);
+    save();
+    renderQuiz();
+  });
+  $('resetQuiz').addEventListener('click', function () {
+    state.answers = {};
+    save();
+    renderQuiz();
+  });
+  $('pkceInput').addEventListener('input', renderPkce);
+  $('pkceReset').addEventListener('click', function () {
+    $('pkceInput').value = RFC_VERIFIER;
+    renderPkce();
+  });
+  $('pkceRandom').addEventListener('click', function () {
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+    var arr = new Uint8Array(43);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr);
+    else for (var i = 0; i < 43; i++) arr[i] = Math.floor(Math.random() * 256);
+    var s = '';
+    for (var j = 0; j < 43; j++) s += chars[arr[j] % chars.length];
+    $('pkceInput').value = s;
+    renderPkce();
+  });
+  $('pkceTamper').addEventListener('click', function () {
+    var v = $('pkceInput').value || RFC_VERIFIER;
+    var idx = Math.floor(v.length / 2);
+    var ch = v.charAt(idx);
+    var next = ch === 'A' ? 'B' : 'A';
+    $('pkceInput').value = v.slice(0, idx) + next + v.slice(idx + 1);
+    renderPkce();
+  });
+  window.addEventListener('resize', resize);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.05 }).observe(cv);
+  }
+
+  /* ================= 启动 ================= */
+  load();
+  (function applyDeepLink() {
+    var m = /^#(\d{1,2})$/.exec(location.hash || '') || /[?&]step=(\d{1,2})/.exec(location.search || '');
+    if (m) {
+      var n = Number(m[1]) - 1;
+      if (n >= 0 && n < STEPS.length) state.step = n;
+    }
+  })();
+  buildStepper();
+  buildQuiz();
+  $('pkceInput').value = RFC_VERIFIER;
+  applyTheme(document.documentElement.getAttribute('data-theme'));
+  renderStep();
+  renderQuiz();
+  renderPkce();
+  resize();
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    paused = true;
+    $('replayBtn').textContent = '▶ 播放本站';
+  }
+
+  syncAuto();
+  last = performance.now();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

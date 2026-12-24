@@ -13,12 +13,12 @@
 | 栏目 | 页面 | 内容 |
 | --- | --- | --- |
 | 首页 | [index.html](https://flymaxdev.github.io/) | 简介与栏目入口 |
-| 前端原型 | [prototypes.html](https://flymaxdev.github.io/prototypes.html) | 12 个可运行的前端原型，详情抽屉看问题 / 做法 / 结果 |
+| 前端原型 | [prototypes.html](https://flymaxdev.github.io/prototypes.html) | 15 个可运行的前端原型，详情抽屉看问题 / 做法 / 结果 |
 | 博客 | [blog.html](https://flymaxdev.github.io/blog.html) + `posts/` | 18 篇笔记：列表页按时间树 / 目录树组织，每篇有独立文章页 |
 | 3D 展廊 | [three.html](https://flymaxdev.github.io/three.html) | 5 个 Three.js 作品，预览可暂停 |
 | 百科入门 | [wiki.html](https://flymaxdev.github.io/wiki.html) | 47 条原创词条覆盖全栈（前端 / 后端 / 数据库 / 部署）+ Hello World 最小示例（7 条可在线运行）+ 12 步新手路线（进度存本地）+ 互动工坊（正则匹配器、二分查找演示）+ 大白话搜索 + 中英双语（工具栏「中文 / English」切换，摘要、正文、入门路径与关键词都有英文版，可直接搜英文）+ 配套实战（练手任务、站内成品链接、可复制的问 AI 提示词）+ 11 张内联 SVG 示意图，每条附官方出处 |
 | 学习导航 | [links.html](https://flymaxdev.github.io/links.html) | 常回来的学习站点清单：分类筛选、搜索（名称 / 说明 / 标签 / 域名）、星标置顶、已访问记录、「随机一个」，星标与已访问存本地 |
-| Demo | [lab/](lab/) | 17 个可交互 Demo 的页面与源码，说明见 [lab/README.md](lab/README.md) |
+| Demo | [lab/](lab/) | 20 个可交互 Demo 的页面与源码，说明见 [lab/README.md](lab/README.md) |
 
 技术上两条线：六个主页面是手写的 HTML + CSS + 原生 JavaScript，样式和脚本全部内联；`lab/` 里的 Demo 多数也是静态页面，只有 CRM 是 Vue 3 + Vite 工程，源码在 `lab/crm-src/`，构建产物在 `lab/crm/`。
 
@@ -33,11 +33,11 @@
 ├── wiki.html                     百科入门（数据：页面内 ENTRIES 数组）
 ├── links.html                    学习导航（数据：页面内 SITES 数组）
 ├── posts/                        18 篇文章页
-├── lab/                          17 个 Demo、CRM 源码、本地化 three.js r187
+├── lab/                          20 个 Demo、CRM 源码、本地化 three.js r187
 ├── assets/                       og-image.png、post.css
 ├── 404.html                      自定义 404 页
 ├── robots.txt                    爬虫规则
-├── sitemap.xml                   站点地图（41 个地址）
+├── sitemap.xml                   站点地图（44 个地址）
 ├── baidu_verify_9BEVbomJkO.html  百度搜索资源平台验证文件
 └── .nojekyll                     关闭 Jekyll 处理，按原样发布静态文件
 ```
@@ -110,6 +110,30 @@ git push origin master
 2. 改 `<title>`、`description`、canonical、`og:title` / `og:description` / `og:url`、JSON-LD 里的 `headline` / `datePublished` / `keywords`，以及正文和底部 `.pager` 的上下篇链接。
 3. 在 `blog.html` 的 `POSTS` 里加一条：`date`（`YYYY-MM-DD`）、`category`、`title`、`desc`、`tags`、`read`（分钟）、`url`（指向文章页）。`url` 留空会显示「未发布」，不会生成死链。
 4. 把地址加进 `sitemap.xml`。
+5. **配一个 Canvas 动画演示页**：在 `lab/` 下新建 `<slug>/index.html`，正文按下面的「博客必须配演示页」一节写；`posts/<slug>.html` 只做导览与来源，正文不放文章页。
+6. 在 `prototypes.html` 的 `PROJECTS` 里加一条，`demo` 指向演示页；在 `lab/README.md` 的目录表加一行。
+
+### 博客必须配演示页
+
+**这是本项目的硬性约定**：每篇博客都要有一个可运行的互动演示页，读者能看动画、能答题。正文写在演示页里，`posts/` 下的文章页只做导览——说明演示页里有什么、怎么用、结论依据在哪。
+
+固定结构是「演示 → 结论 → 答题 → 来源」四段：
+
+1. **演示**：Canvas 2D 分步动画，读者点「下一步」推进。一站一个画面、一句话结论。画面上只放短标签，说明文字放正文，窄屏才不会挤成一团。
+2. **结论**：自己的判断，论据都附可点开的来源。
+3. **答题**：每站 1–3 道单选，**选完立刻判分并展开解析**（即时答题，不设「全部作答后提交」的门槛）。每个选项都要写「错在哪」，资料型说明补在解析里。
+4. **来源**：页面底部列出全部来源，注明核对日期。
+
+技术要求：
+
+- 引用 `../assets/lab.css`，读 `localStorage.homeTheme`，支持 `dark` / `macaron` / `classic` 三主题；Canvas 里的颜色从主题变量取，不写死色值。
+- 不引入外部 CSS / JS，不依赖 CDN。
+- 答题进度与演示进度存本地（`localStorage`），刷新不丢。
+- 动效遵守 `prefers-reduced-motion`：开启时默认暂停在第一帧，由读者手动继续。
+- 画面上出现的数字必须能追溯到来源；示意性的画面要标「示意」，别让读者当成实测数据。
+- 演示能一步步走完，窄屏不溢出；WebGL 不可用或模块加载失败时给文字提示，不留空白。
+
+结构范例是 `lab/llm-evolution/`（10 站演示 + 四把尺子 + 12 道题）、`lab/genai-modalities/`、`lab/frontend-frameworks/`。
 
 ### 加一个原型或 3D 作品
 
@@ -156,3 +180,6 @@ npm run build    # 产物在 dist/
 - 链接宁可不渲染，也不要指向不存在的页面。
 - 3D 页面在 WebGL 不可用或模块加载失败时给出文字提示，不留空白。
 - 动效遵守 `prefers-reduced-motion`。
+- **博客必须配 Canvas 动画演示 + 即时答题**：每篇博客都要在 `lab/` 下有一个可运行的演示页，结构是「演示 → 结论 → 答题 → 来源」，正文写在演示页里，`posts/` 下只做导览。详见上面「博客必须配演示页」一节。
+- **即时答题**：选完立刻判分并展开解析，每个选项写清「错在哪」，不设「全部作答后提交」的门槛。
+- 事实性数字、日期、版本号、引用、链接逐个打开核对，核对不到就写「未核实」或删掉，不靠语气把不确定说成确定。

@@ -442,9 +442,9 @@
   <script>
     // 数据入口：date 用 YYYY-MM-DD；url 为空显示「未发布」，不生成死链。
     const POSTS = [
-      { date: '2026-12-23', category: '前端工程', title: '从输入 URL 到看见画面：浏览器渲染全流程', desc: '导航与抓取、DOM、CSSOM、渲染树、布局、绘制、合成，以及事件循环怎么驱动这些步骤；附 Navigation Timing 字段对照与阻塞关系速查。', tags: ['浏览器', '渲染', 'DOM', 'CSSOM', '事件循环'], read: 13, url: './posts/url-to-rendered-pixels.html' },
-      { date: '2026-12-23', category: '工程化', title: '跨端构建：一套代码同时出 macOS 与 Windows', desc: '桌面三条路线的一致性代价、跨平台构建为什么绕不开 CI、mac 与 Windows 的十二项差异清单，以及 iOS / Android 上对应的方案。', tags: ['跨端', 'Electron', 'Tauri', 'Flutter', 'CI'], read: 14, url: './posts/cross-platform-desktop-build.html' },
-      { date: '2026-12-23', category: '工程化', title: '第三方授权登录：授权码 + PKCE 的完整落地', desc: '从「用 GitHub 登录」讲起：OAuth 2.0 四个角色、授权码六步、PKCE 为什么必须开、state / nonce / iss 各防什么、ID Token 校验清单，附 Node.js 实现。', tags: ['OAuth 2.0', 'PKCE', 'OpenID Connect', '安全'], read: 12, url: './posts/third-party-oauth-login.html' },
+      { date: '2026-12-23', category: '前端工程', title: '从输入 URL 到看见画面：互动演示页的导览与依据', desc: '演示页把渲染全流程拆成 12 站 Canvas 动画 + 12 道即时答题；这篇只做导览，说明页面里有什么、怎么用、依据在哪。', tags: ['浏览器', '渲染', '科普', '互动演示'], read: 5, url: './posts/url-to-rendered-pixels.html' },
+      { date: '2026-12-23', category: '工程化', title: '跨端构建：互动演示页的导览与依据', desc: '演示页把「一套代码出两端」拆成 6 站 Canvas 动画 + 五问选型自测 + 8 道即时答题；这篇只做导览，说明页面里有什么、怎么用、依据在哪。', tags: ['跨端', 'Electron', 'Tauri', '科普', '互动演示'], read: 5, url: './posts/cross-platform-desktop-build.html' },
+      { date: '2026-12-23', category: '工程化', title: '第三方授权登录：互动演示页的导览与依据', desc: '演示页把授权码流程拆成 6 站 Canvas 动画 + PKCE 校验器 + 8 道即时答题；这篇只做导览，说明页面里有什么、怎么用、依据在哪。', tags: ['OAuth 2.0', 'PKCE', '科普', '互动演示'], read: 5, url: './posts/third-party-oauth-login.html' },
       { date: '2026-12-23', category: 'AI 工程', title: '从 Prompt 到 Agent Runtime：WeClaw 复盘的导览与依据', desc: '把腾讯 WeClaw 一年工程复盘拆成 12 章 Canvas 动画 + 17 道选择题；这篇只做导览，说明页面里有什么、怎么用、依据在哪。', tags: ['Agent', 'Agent Runtime', '科普', '互动演示'], read: 5, url: './posts/weclaw-agent-runtime-guide.html' },
       { date: '2026-12-21', category: '前端工程', title: '前端框架的来时路：互动演示页的导览与依据', desc: '新做的互动演示页讲什么、怎么用、结论依据在哪；科普正文按规范放在演示页里，这篇只做导览。', tags: ['前端框架', '科普', '互动演示'], read: 4, url: './posts/frontend-frameworks-guide.html' },
       { date: '2026-12-21', category: 'AI 协作', title: '科普向文章怎么写：动画演示 + 答题，资料放进解读', desc: '科普向文章统一用「动画演示 + 答题」；资料型说明写进答题解读，配文字和可点开的来源，核对不到就不写。', tags: ['写作规范', '科普', 'AI 工作流'], read: 7, url: './posts/popular-science-writing-guide.html' },

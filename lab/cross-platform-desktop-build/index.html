@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>跨端构建：一套代码出 macOS 与 Windows · 6 站互动演示 · flymaxdev</title>
+<meta name="description" content="点「下一步」走完 6 站：三个问题拆分、三条路线的渲染层、CI 矩阵、mac 与 Windows 差异、安全基线、移动端方案；配 8 道即时答题与选型自测。">
+<link rel="canonical" href="https://flymaxdev.github.io/lab/cross-platform-desktop-build/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="飞翔的麦克斯">
+<meta property="og:title" content="跨端构建：一套代码出 macOS 与 Windows · 6 站互动演示 · flymaxdev">
+<meta property="og:description" content="6 站 Canvas 动画 + 8 道即时答题：Electron / Tauri / Flutter 的渲染层差异、CI 矩阵、平台差异清单、移动端方案。">
+<meta property="og:url" content="https://flymaxdev.github.io/lab/cross-platform-desktop-build/">
+<meta property="og:image" content="https://flymaxdev.github.io/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0d0c" id="themeColor">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0d0c'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23d4ff4f'/%3E%3C/svg%3E">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('homeTheme');
+      if (['dark', 'macaron', 'classic'].indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="../assets/lab.css">
+<style>
+  .stage { padding: 18px; }
+  .stage-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 12px; }
+  .stage-top h2 { margin: 0; }
+  .badge {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; color: var(--accent-ink);
+    background: var(--accent); border-radius: 999px; padding: 2px 10px; white-space: nowrap;
+  }
+  .step-kind { font-family: var(--mono); font-size: 12.5px; color: var(--sub); }
+  .canvas-box {
+    border: 1px solid var(--line); border-radius: var(--r-md); overflow-x: auto; overflow-y: hidden;
+    background: var(--bg-soft);
+  }
+  #stage { display: block; width: 100%; min-width: 720px; height: auto; aspect-ratio: 960 / 520; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 4px; }
+  .stepper { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  .dot-btn {
+    width: 26px; height: 26px; padding: 0; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line-strong); background: transparent; color: var(--faint);
+    font-family: var(--mono); font-size: 11px; transition: all .16s var(--ease);
+  }
+  .dot-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .dot-btn.is-done { color: var(--sub); }
+  .dot-btn[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .step-body { margin-top: 16px; }
+  .one { margin: 0 0 14px; font-size: 15.5px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .cols h3 {
+    margin: 0 0 6px; font-family: var(--mono); font-size: 11px; font-weight: 500;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--faint);
+  }
+  .cols ul { margin: 0; padding-left: 1.15em; }
+  .cols li { margin: 4px 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .tag { font-family: var(--mono); font-size: 11px; color: var(--sub); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+  .pick-grid { display: grid; gap: 10px; }
+  .pick {
+    display: grid; gap: 8px; border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px;
+  }
+  .pick-q { margin: 0; font-size: 14.5px; font-weight: 600; }
+  .pick-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pick-opt {
+    border: 1px solid var(--line-strong); border-radius: 999px; padding: 5px 12px;
+    background: transparent; cursor: pointer; font-size: 13px; transition: all .16s var(--ease);
+  }
+  .pick-opt:hover { border-color: var(--accent); color: var(--accent); }
+  .pick-opt[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .pick-out {
+    font-size: 13px; color: var(--sub); border-left: 2px solid var(--accent); padding-left: 12px; margin: 0;
+  }
+  .pick-out b { color: var(--text); }
+  .verdict { display: grid; gap: 12px; }
+  .verdict-item { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; }
+  .verdict-item h3 { margin: 0 0 6px; font-size: 15px; }
+  .verdict-item p { margin: 0; color: var(--sub); font-size: 14px; }
+  .quiz-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .q-list { display: grid; gap: 14px; }
+  .q { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; transition: border-color .16s var(--ease); }
+  .q.is-right { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .q.is-wrong { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+  .q-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .q-no { font-family: var(--mono); font-size: 11px; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 1px 8px; flex: 0 0 auto; }
+  .q-title { margin: 0; font-size: 14.5px; font-weight: 600; }
+  .opts { display: grid; gap: 6px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left;
+    border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px;
+    background: transparent; cursor: pointer; font-size: 13.5px; line-height: 1.55;
+    transition: all .16s var(--ease);
+  }
+  .opt:hover { border-color: var(--line-strong); background: var(--hover); }
+  .opt .k { font-family: var(--mono); font-size: 11.5px; color: var(--faint); flex: 0 0 auto; padding-top: 2px; }
+  .opt.is-correct { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .opt.is-picked-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+  .opt[disabled] { cursor: default; }
+  .exp { margin-top: 10px; display: grid; gap: 6px; font-size: 13px; }
+  .exp[hidden] { display: none; }
+  .exp-line { color: var(--sub); }
+  .exp-line b { color: var(--text); font-weight: 600; }
+  .exp-src { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+  .src-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .src-list li { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; font-size: 13px; color: var(--sub); }
+  .src-list b { color: var(--text); }
+  .src-list a { color: var(--accent); }
+  .section-gap { margin-top: 20px; }
+
+  /* 参考资料区：表格与代码块 */
+  .ref { margin-top: 4px; }
+  .ref h3 { margin: 24px 0 8px; font-size: 15px; font-weight: 600; }
+  .ref h3:first-child { margin-top: 0; }
+  .ref p { margin: 0 0 12px; color: var(--sub); font-size: 13.5px; }
+  .ref p b, .ref li b, .ref td b { color: var(--text); font-weight: 600; }
+  .ref ul, .ref ol { margin: 0 0 14px; padding-left: 1.25em; }
+  .ref li { margin: 5px 0; color: var(--sub); font-size: 13.5px; }
+  .ref code { font-family: var(--mono); font-size: .92em; }
+  .ref pre {
+    margin: 0 0 14px; padding: 12px 14px; overflow-x: auto;
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--r-sm);
+    font-family: var(--mono); font-size: 12px; line-height: 1.65; color: var(--text);
+  }
+  .ref pre code { font: inherit; }
+  .ref table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 0 0 14px; }
+  .ref th, .ref td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ref th { color: var(--sub); font-weight: 600; white-space: nowrap; }
+  .ref td { color: var(--sub); }
+  .ref .tbl { overflow-x: auto; }
+  @media (max-width: 720px) {
+    .cols { grid-template-columns: 1fr; gap: 12px; }
+    .stepper { margin-left: 0; }
+    #stage { min-width: 640px; }
+  }
+</style>
+</head>
+<body>
+<header class="lab-header">
+  <div class="inner">
+    <a class="back" href="../../prototypes.html">← 原型列表</a>
+    <a class="back" href="../../posts/cross-platform-desktop-build.html">导览与来源</a>
+    <span class="lab-title">跨端构建 · 互动演示</span>
+    <button class="theme-btn" id="themeToggle" type="button" aria-label="切换主题">夜</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <p class="eyebrow">Cross-platform · Desktop · Mobile</p>
+    <h1>跨端构建：一套代码出 macOS 与 Windows</h1>
+    <p>「一套代码，两端一致」听起来是一个选型问题，实际是三个问题叠在一起。点「下一步」走完 6 站，下面还有一个选型自测和 8 道即时答题。</p>
+  </div>
+
+  <section class="panel stage" aria-labelledby="stageTitle">
+    <div class="stage-top">
+      <h2 id="stageTitle">6 站交互演示</h2>
+      <span class="badge" id="stepBadge">01 / 06</span>
+      <span class="step-kind" id="stepKind"></span>
+    </div>
+    <div class="canvas-box">
+      <canvas id="stage" width="960" height="520" role="img" aria-label="第 1 站：三个问题">你的浏览器不支持 canvas，下面的文字说明同样完整。</canvas>
+    </div>
+    <div class="controls">
+      <button class="btn" id="prevBtn" type="button">← 上一步</button>
+      <button class="btn primary" id="nextBtn" type="button">下一步 →</button>
+      <button class="btn" id="replayBtn" type="button">重播本站</button>
+      <button class="btn" id="autoBtn" type="button" aria-pressed="false">自动播放</button>
+      <div class="stepper" id="stepper" role="group" aria-label="跳到某一站"></div>
+    </div>
+    <div class="step-body">
+      <p class="one" id="stepOne"></p>
+      <div class="cols">
+        <div>
+          <h3>这一站的要点</h3>
+          <ul id="stepOut"></ul>
+        </div>
+        <div>
+          <h3>代价是什么</h3>
+          <ul id="stepBlock"></ul>
+        </div>
+      </div>
+      <div class="tags" id="stepTags"></div>
+    </div>
+  </section>
+
+  <section class="panel section-gap" aria-labelledby="pickTitle">
+    <h2 id="pickTitle">选型自测：五问定方案</h2>
+    <p class="hint">按顺序回答，每选一项立刻给出结论。五题答完会给一个推荐组合。</p>
+    <div class="pick-grid" id="pickGrid"></div>
+    <p class="pick-out" id="pickFinal" hidden></p>
+  </section>
+
+  <section class="panel section-gap" aria-labelledby="verdictTitle">
+    <h2 id="verdictTitle">三句话结论</h2>
+    <p class="hint">三条路线在「能不能一套代码」上差别不大，分野在渲染一致性的代价。</p>
+    <div class="verdict">
+      <div class="verdict-item">
+        <h3>没有一条能「一台机器出两个包」</h3>
+        <p>Tauri 文档写明「无法进行有意义的交叉编译」。macOS 与 iOS 产物必须 macOS 主机 + Xcode，这是硬约束，不是框架缺陷。要提前准备的是构建机和签名凭据。</p>
+      </div>
+      <div class="verdict-item">
+        <h3>一致性是有代价的</h3>
+        <p>Electron 自带 Chromium，两端同一引擎同一版本，一致性最好，代价是体积和 8 周一次大版本、只支持最新 3 个 stable。Tauri 复用系统 WebView，Windows 是 Chromium 内核、macOS 是 WebKit 内核，两端引擎不同，换来几 MB 的体积。</p>
+      </div>
+      <div class="verdict-item">
+        <h3>平台差异要收进适配层</h3>
+        <p>快捷键修饰键、窗口装饰、路径分隔符、菜单位置——这四样抽出来，别散在业务代码里到处 <span class="mono">if (isMac)</span>。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel section-gap" aria-labelledby="quizTitle">
+    <h2 id="quizTitle">8 道即时答题</h2>
+    <p class="hint">点选项立刻判分并展开解析，每个选项都会说明错在哪。</p>
+    <div class="quiz-bar">
+      <span class="mono note" id="quizProgress">已答 0 / 8</span>
+      <span class="mono note" id="quizScore">答对 0</span>
+      <button class="btn" id="resetQuiz" type="button">重置答题</button>
+    </div>
+    <div class="q-list" id="quizList"></div>
+  </section>
+
+
+  <section class="panel section-gap ref" aria-labelledby="refTitle">
+    <h2 id="refTitle">完整参考资料</h2>
+    <p class="hint">演示页里放不下的对照表、代码与清单，完整保留在这里。</p>
+<h3>先分清三个问题</h3>
+      <p>「一套代码开发，mac 和 win 一致」这句话里其实混了三件事：</p>
+      <ol>
+        <li><strong>代码共享</strong>：业务逻辑和界面写一份，不写两遍。</li>
+        <li><strong>渲染一致</strong>：同一份界面代码在两个系统上看起来、动起来一样。</li>
+        <li><strong>产物构建</strong>：能在 CI 里分别产出 <code>.dmg</code> / <code>.exe</code>，并且都能签名。</li>
+      </ol>
+      <p>三条技术路线在第 1 点上差别不大（都能做到大部分共享），真正的分野在第 2 点——<strong>你愿意为渲染一致付多少代价</strong>。第 3 点则几乎所有方案都一样：<strong>必须有一台 Mac</strong>。</p>
+
+      <h3>三条桌面路线的一致性代价</h3>
+
+      <h4>Electron：自带 Chromium，一致性最好</h4>
+      <p>Electron 把 Chromium 和 Node.js 一起打进安装包，所以两个系统上是<strong>同一个渲染引擎的同一个版本</strong>。你在 Windows 上调好的 CSS 和 Canvas，在 macOS 上表现一致。这是它最大的优势，也是它体积大的原因。</p>
+      <p>版本节奏很快：Electron 官方文档写明「major 版本之间间隔 8 周」，「支持最新的 3 个 stable 版本」。Electron 45 用 Chromium 156、Node v24.22.0、V8 15.6。</p>
+      <p>后果是<strong>升级压力持续存在</strong>。Electron 官方安全文档第 16 条直接写「You should strive for always using the latest available version of Electron」，理由是旧版 Chromium 和 Node.js 的漏洞利用更容易拿到。三个 stable 版本意味着你最多落后约 24 周。</p>
+
+      <h4>Tauri：复用系统 WebView，一致性靠约束</h4>
+      <p>Tauri 不打包浏览器内核，前端跑在系统自带的 WebView 里。Tauri 官方文档的说明是：Windows 上用 WebView2（基于 Edge，因此是 Chromium 内核），macOS 上用 WKWebView（WebKit 内核），Linux 上用 webkit2gtk。</p>
+      <p><strong>这意味着同一份前端代码在两个系统上跑的是两套不同的引擎</strong>。Tauri 文档自己给了版本对照表：macOS Sonoma 14.0 对应 WebKit 616.1.14.11.11（Safari 17.0），Ventura 13.4.1 对应 615.2.9.11.7（Safari 16.5.1）。而且文档明确写「unsupported macOS versions <strong>do not</strong> receive WebKit updates」——用户不升级系统，WebKit 就永远停在那一版。</p>
+      <p>Windows 侧好一些，文档说 WebView2「can update itself, you are guaranteed a relatively recent chromium build on all Windows targets」，Windows 11 预装，旧版本由 Tauri 生成的安装器负责装上。</p>
+      <p>换来的是体积和内存。Tauri 官方文档的说法是「by default provides very small binaries」，并给了一组 Cargo 优化项（<code>lto</code>、<code>opt-level = "s"</code>、<code>strip</code>、<code>panic = "abort"</code>）。</p>
+      <blockquote>
+        <p>结论：<strong>选 Tauri 就要接受「两端引擎不同」这个前提，并把差异收敛写进开发规范</strong>。选 Electron 则是把一致性风险换成升级与体积成本。</p>
+      </blockquote>
+
+      <h4>Flutter：自绘引擎，像素级一致</h4>
+      <p>Flutter 用 Dart 写界面，渲染交给自己的引擎（Impeller），<strong>不依赖平台原生控件</strong>。所以 Android、iOS、桌面、Web 的外观按像素统一——这是三条路线里一致性最强的。</p>
+      <p>代价是它跟平台原生控件完全脱钩：系统级的侧滑返回、导航转场、原生文本选择手柄，都得自己模拟或走嵌入层。另外 Flutter 的 iOS 与 macOS 构建<strong>必须</strong>在装有 Xcode 的 Mac 上完成。</p>
+
+      <h3>为什么跨平台构建绕不开 CI</h3>
+      <p>这是最容易被低估的一环。三条路线在这一点上结论一致：<strong>没有有意义的交叉编译</strong>。</p>
+      <p>Tauri 的跨平台编译文档写得很直接：「Tauri 严重依赖于本机库和工具链，因此目前<strong>无法</strong>进行有意义的交叉编译」，官方推荐用 GitHub Actions / Azure Pipelines / GitLab 这类 CI 管道，让每个平台各跑一次编译。</p>
+      <p>Electron 的签名要求也是平台绑定的：官方打包文档写「On macOS, code signing is done at the app packaging level. On Windows, distributable installers are signed instead」，macOS 侧还要走 <code>notarytool</code> 公证。</p>
+      <p>Tauri 文档同样写明：「Most platforms requires code signing」，macOS 的 App Store 与 DMG 两种分发方式都要签名，App Store 之外还要公证。</p>
+      <p>所以「一套代码」是成立的，但<strong>「一台机器出两个包」不成立</strong>。工程上要提前准备的是：</p>
+      <ul>
+        <li>一个 macOS 构建机（或 macOS CI runner），负责 macOS 与 iOS 产物。</li>
+        <li>Windows 与 Linux runner 各自负责自己的产物。</li>
+        <li>各平台的签名凭据：Apple Developer ID 与公证凭据、Windows 代码签名证书。</li>
+      </ul>
+
+      <h4>一份可用的 CI 矩阵</h4>
+      <p>下面是 GitHub Actions 的骨架，思路是：前端只构建一次，各平台各自打包，产物汇总到一个 release。</p>
+      <pre><code>name: release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build          # 前端产物只构建一次
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist }
+
+  package:
+    needs: build-web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: macos
+          - os: windows-latest
+            target: windows
+          - os: ubuntu-latest
+            target: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      # macOS 侧在这里注入签名与公证凭据
+      # 各平台产物各自上传，失败不互相阻塞
+      - run: npm run package -- --target ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with: { name: out-${{ matrix.target }} }</code></pre>
+      <p>两个细节值得固定下来：<code>fail-fast: false</code>（Windows 挂了不要取消 macOS 的构建，否则你拿不到能对比的产物），以及前端产物单独一个 job（避免在三个 runner 上重复跑同一份构建）。</p>
+
+      <h3>mac 与 Windows 一致性到底难在哪</h3>
+      <p>即使选了 Electron，<strong>渲染一致也不等于体验一致</strong>。下面这些差异是跨端开发里真实会踩的：</p>
+      <div class="tbl"><table>
+        <thead>
+          <tr><th>维度</th><th>macOS</th><th>Windows</th><th>收敛做法</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>窗口装饰</td><td>红绿灯按钮在左上</td><td>最小化/最大化/关闭在右上</td><td>自绘标题栏，或保留原生并把布局留出安全区</td></tr>
+          <tr><td>菜单栏</td><td>应用级菜单在屏幕顶部</td><td>菜单在窗口内</td><td>菜单项走同一份数据，位置交给平台适配层</td></tr>
+          <tr><td>快捷键修饰键</td><td><code>Cmd</code></td><td><code>Ctrl</code></td><td>用 <code>CmdOrCtrl</code> 这类抽象，别硬编码</td></tr>
+          <tr><td>字体渲染</td><td>默认更细，字重观感不同</td><td>ClearType 亚像素抗锯齿</td><td>显式指定字体与字重，截图回归对比</td></tr>
+          <tr><td>滚动条</td><td>默认隐藏，滚动时浮现</td><td>常驻</td><td>用 <code>::-webkit-scrollbar</code> 统一或明确接受差异</td></tr>
+          <tr><td>文件路径分隔符</td><td><code>/</code></td><td><code>\</code></td><td>用 <code>path.join</code>，禁止字符串拼接</td></tr>
+          <tr><td>路径大小写</td><td>默认大小写不敏感</td><td>大小写不敏感</td><td>Linux 上是敏感的，CI 里加一个 Linux 任务能提前暴露问题</td></tr>
+          <tr><td>换行符</td><td>LF</td><td>CRLF</td><td><code>.gitattributes</code> 统一，prettier 设 <code>endOfLine: 'lf'</code></td></tr>
+          <tr><td>可执行文件扩展名</td><td>无</td><td><code>.exe</code></td><td>拼路径时用平台变量，不写死</td></tr>
+          <tr><td>系统托盘 / 菜单栏</td><td>菜单栏图标（Menu Bar）</td><td>系统托盘（System Tray）</td><td>抽象成同一个「常驻入口」接口</td></tr>
+          <tr><td>安装包</td><td><code>.dmg</code> / <code>.app</code></td><td><code>.exe</code> / <code>.msi</code></td><td>各自 maker，产物命名统一带上平台与架构</td></tr>
+          <tr><td>签名与分发</td><td>Developer ID + 公证</td><td>代码签名证书</td><td>凭据走 CI secrets，不进仓库</td></tr>
+        </tbody>
+      </table></div>
+      <p>其中<strong>快捷键修饰键</strong>和<strong>窗口装饰</strong>是最影响用户感知的两项。做跨端时把它们抽到一层平台适配里，比在业务代码里到处 <code>if (isMac)</code> 要好维护得多。</p>
+
+      <h3>安全基线：别把一致性问题变成安全问题</h3>
+      <p>跨端框架把 Web 内容和系统能力接在了一起，安全边界必须显式划出来。Electron 官方给了一份 20 条的安全清单，最关键的几条：</p>
+      <ul>
+        <li><strong>不要为远程内容开启 Node.js 集成</strong>（第 2 条）。这是自 Electron 5.0.0 起的默认行为。官方措辞是「Under no circumstances should you load and execute remote code with Node.js integration enabled」。</li>
+        <li><strong>所有渲染进程开启上下文隔离</strong>（第 3 条，Electron 12.0.0 起的默认）。文档强调：即使 <code>nodeIntegration: false</code>，要真正强制隔离也<strong>必须</strong>用 <code>contextIsolation</code>。而且关闭上下文隔离会<strong>连带关闭进程沙箱</strong>。</li>
+        <li><strong>开启进程沙箱</strong>（第 4 条，Electron 20.0.0 起的默认）。</li>
+        <li><strong>不要关 <code>webSecurity</code></strong>（第 6 条）。关掉它等于同时关掉同源策略并把 <code>allowRunningInsecureContent</code> 设为 true。</li>
+        <li><strong>定义 CSP</strong>（第 7 条），推荐 <code>script-src 'self'</code> 这种收敛写法。</li>
+        <li><strong>校验所有 IPC 消息的 <code>sender</code></strong>（第 17 条）。文档特别提醒用 <code>frame.origin</code> 而不是 URL——<code>about:blank</code>、<code>blob:</code> 和沙箱文档的 URL 不能标识控制方。</li>
+        <li><strong>别用 <code>file://</code>，改用自定义协议</strong>（第 18 条）。文档说 <code>file://</code> 页面「have unilateral access to every file on your machine」，XSS 能被用来读任意本地文件。</li>
+        <li><strong>不要把 Electron API 直接暴露给不可信内容</strong>（第 20 条）。<code>contextBridge</code> 里别直接传 <code>ipcRenderer.on</code>，也别直接透传回调。</li>
+      </ul>
+      <p>Tauri 的模型不一样：默认走基于能力的权限（capability），前端不能直接接触系统 API，每个命令和插件调用都要显式授权。<code>removeUnusedCommands</code> 选项（需要 tauri 2.4+）还能把 ACL 里没允许的命令从产物里剔掉。</p>
+
+      <h3>iOS / Android 上对应的方案</h3>
+      <p>移动端和桌面端的技术选择<strong>不一定要一样</strong>，但共享代码的思路可以复用。下面是当前主流的几条路线：</p>
+      <div class="tbl"><table>
+        <thead>
+          <tr><th>方案</th><th>语言</th><th>渲染方式</th><th>桌面端能否复用</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Flutter</td><td>Dart</td><td>自绘（Impeller）</td><td>可以，同一套代码</td></tr>
+          <tr><td>React Native</td><td>JS / TS</td><td>映射到平台原生 View</td><td>不直接，需 react-native-windows / macos</td></tr>
+          <tr><td>Kotlin Multiplatform（只共享逻辑）</td><td>Kotlin</td><td>各端原生 UI</td><td>可以，逻辑层共享</td></tr>
+          <tr><td>Compose Multiplatform</td><td>Kotlin</td><td>Android 原生；iOS / 桌面走 Skia</td><td>可以，同一套代码</td></tr>
+          <tr><td>Tauri 2</td><td>JS / Rust</td><td>系统 WebView</td><td>可以，同一套代码</td></tr>
+          <tr><td>uni-app / Taro</td><td>Vue / React</td><td>编译到小程序与 App</td><td>不适用</td></tr>
+        </tbody>
+      </table></div>
+
+      <h4>React Native</h4>
+      <p>RN 的定位是「JS 描述 UI 树，映射到平台原生控件」，所以<strong>观感天然贴近原生</strong>，代价是跨端一致性不如自绘方案。旧 Bridge 时代跨 Bridge 通信是性能瓶颈，新架构（Fabric + JSI + TurboModules）已经解决。</p>
+      <p>官方博客的版本演进：0.82（2025-10-08）是「the first React Native that runs entirely on the New Architecture」，0.84（2026-02-11）把 Hermes V1 设为默认引擎并继续移除 Legacy Architecture 组件，0.89（2026-12-09）把 Swift Package Manager 设为新项目默认。</p>
+      <p>RN 的桌面端不是官方一等公民：Windows 和 macOS 走 <code>react-native-windows</code> / <code>react-native-macos</code>，与移动端共享逻辑但不是同一套产物。</p>
+
+      <h4>Kotlin Multiplatform + Compose Multiplatform</h4>
+      <p>KMP 提供两个选项，<strong>不逼你做全有全无的选择</strong>：</p>
+      <ul>
+        <li><strong>只共享逻辑</strong>：网络层、数据模型、业务规则、状态机共用一份 Kotlin；Android 用 Jetpack Compose，iOS 用 SwiftUI。这是目前最稳的路线，两端体验都是真原生。</li>
+        <li><strong>连 UI 一起共享</strong>：用 Compose Multiplatform。JetBrains 官网写明「Android, iOS, and desktop are Stable and ready for production」，「Web support is in Beta – ready to try and build with, but still evolving」。</li>
+      </ul>
+      <p>Compose Multiplatform 的官方数据：Top 10K 应用里使用 KMP 的数量比一年前翻了一倍，81% 的 KMP 开发者使用 Compose Multiplatform，93% 的开发者报告 iOS 上体验接近原生。案例里有 Wrike、Sony、Booking.com、B 站、腾讯视频、支付宝。</p>
+      <p>它的差异化优势是<strong>对 Kotlin / Android 团队几乎零学习成本</strong>——官方的说法是「On Android, Compose Multiplatform runs on Jetpack Compose directly」，你在 Android 上学的 Compose 知识直接能用。渐进采用也做得很好：一个 Compose 页面可以嵌进 UIKit、SwiftUI、Android Views 或 Swing 里，不必重写现有代码。</p>
+      <p>要注意的点：iOS 端走 Skia 渲染，<strong>不是 UIKit / SwiftUI 控件</strong>，系统级手势和导航转场要自己模拟或走互操作；iOS 与 macOS 构建仍然必须用 Mac。</p>
+
+      <h4>Flutter</h4>
+      <p>Flutter 是「共享一切」：逻辑、UI、渲染全共享，一套 Dart 代码编译到 Android、iOS、Web、Windows、macOS、Linux。Impeller 在构建期预编译着色器，避免运行时编译造成的掉帧。</p>
+      <p>当前稳定版 3.50.4（2026-12-21 发布，Dart 3.14.4）。SDK 与引擎按 BSD-3-Clause 发布，闭源商用不收授权费。</p>
+      <p>限制很明确：iOS 与 macOS 出包必须 macOS 主机 + Xcode；Web 端仍用 Skia 渲染，首屏要加载引擎与运行时；国内需要自设镜像环境变量。</p>
+
+      <h4>如果已经有 Web 前端</h4>
+      <p>团队已经有 Vue / React 前端、想加桌面与移动端的情况下，Tauri 2 是路径最短的：官方文档写「Tauri supports any frontend framework so you don't need to change your stack」，并且同一套 Rust + Web 代码覆盖 Linux、macOS、Windows、Android、iOS 五个平台。</p>
+      <p>但要清楚代价：Tauri 的移动端是<strong>能力子集</strong>，插件与签名流程不如原生方案成熟；而且移动端跑的是系统 WebView（Android WebView / WKWebView），跟桌面端是同一个一致性问题。</p>
+
+      <h3>怎么选：一份决策清单</h3>
+      <p>按顺序回答这五个问题，答案基本就唯一了：</p>
+      <ol>
+        <li><strong>界面是不是已有 Web 前端？</strong>是 → 优先 Tauri（要体积）或 Electron（要一致）。否 → 看第 2 题。</li>
+        <li><strong>团队主力语言是什么？</strong>Kotlin / Android → KMP + Compose Multiplatform；JS / TS → React Native 或 Tauri；Dart 或愿意学 → Flutter。</li>
+        <li><strong>两端外观必须像素级一致吗？</strong>必须 → Flutter（自绘）或 Electron（自带 Chromium）。可以接受差异 → Tauri / RN / KMP 原生 UI。</li>
+        <li><strong>要不要覆盖移动端？</strong>要 → Flutter / KMP / RN / Tauri 2；只要桌面 → Electron / Tauri 都行。</li>
+        <li><strong>安装包体积和内存敏感吗？</strong>敏感 → Tauri（几 MB 到十几 MB）明显优于 Electron（几十到上百 MB）。</li>
+      </ol>
+      <p>三个不管选哪条都要做的事：</p>
+      <ul>
+        <li><strong>准备 macOS 构建机</strong>。macOS 与 iOS 产物只能在 Mac 上出，这是硬约束，不是框架缺陷。</li>
+        <li><strong>把平台差异收进适配层</strong>。快捷键修饰键、窗口装饰、路径分隔符、菜单位置，这四样抽出来，别散在业务代码里。</li>
+        <li><strong>CI 里跑三端</strong>。至少 macOS + Windows + Linux 各一个任务。Linux 那一个最容易提前暴露路径大小写和分隔符问题。</li>
+      </ul>
+  </section>
+  <section class="panel section-gap" aria-labelledby="srcTitle">
+    <h2 id="srcTitle">核对过的来源</h2>
+    <p class="hint">2026-12-24 逐个打开确认标题与页面给出的日期。</p>
+    <ul class="src-list">
+      <li><b>Electron 发布节奏</b>　<a href="https://www.electronjs.org/docs/latest/tutorial/electron-timelines" target="_blank" rel="noopener">Electron Releases</a>：major 版本间隔 8 周、支持最新 3 个 stable、Chromium 偶数版本策略。</li>
+      <li><b>Electron 安全清单</b>　<a href="https://www.electronjs.org/docs/latest/tutorial/security" target="_blank" rel="noopener">Security</a>：20 条建议，含 Node 集成、上下文隔离、进程沙箱、webSecurity、CSP、IPC sender 校验、避免 file://。</li>
+      <li><b>Electron 打包签名</b>　<a href="https://www.electronjs.org/docs/latest/tutorial/tutorial-packaging" target="_blank" rel="noopener">Packaging Your Application</a>：macOS 在 app 打包层签名，Windows 签安装器，macOS 走 notarytool 公证。</li>
+      <li><b>Electron 45</b>　<a href="https://electronjs.cc/blog/electron-45-0" target="_blank" rel="noopener">发布博客</a>，2026-10-21：Chromium 156.0.8078.48、V8 15.6、Node v24.22.0。</li>
+      <li><b>Tauri WebView 版本</b>　<a href="https://v2.tauri.app/reference/webview-versions/" target="_blank" rel="noopener">Webview Versions</a>：WebView2 / WKWebView / webkit2gtk 各平台版本对照，含 macOS 与 WebKit 版本映射。</li>
+      <li><b>Tauri 体积</b>　<a href="https://v2.tauri.app/concept/size/" target="_blank" rel="noopener">App Size</a>：小体积说明与 Cargo 优化项、removeUnusedCommands（tauri 2.4+）。</li>
+      <li><b>Tauri 分发</b>　<a href="https://v2.tauri.app/distribute/" target="_blank" rel="noopener">Distribute</a>：五平台分发格式、签名要求、macOS 需公证。</li>
+      <li><b>Tauri 2.0</b>　<a href="https://v2.tauri.app/" target="_blank" rel="noopener">官网首页</a>：单代码库覆盖 Linux、macOS、Windows、Android、iOS。</li>
+      <li><b>Flutter</b>　<a href="https://docs.flutter.dev/install/archive" target="_blank" rel="noopener">SDK archive</a>：3.50.4 于 2026-12-21 发布，Dart 3.14.4。</li>
+      <li><b>React Native</b>　<a href="https://reactnative.dev/blog" target="_blank" rel="noopener">Blog</a>：0.82（2025-10-08）全面转向新架构、0.84（2026-02-11）Hermes V1 默认、0.89（2026-12-09）SwiftPM 默认。</li>
+      <li><b>Compose Multiplatform</b>　<a href="https://www.jetbrains.com/compose-multiplatform/" target="_blank" rel="noopener">JetBrains 官网</a>：Android / iOS / 桌面 Stable、Web Beta，81% KMP 开发者使用、93% 报告 iOS 接近原生。</li>
+    </ul>
+  </section>
+
+  <footer class="site-footer">
+    6 站 Canvas 演示 + 选型自测 + 8 道即时答题 · 进度存在本机 · <a href="../../posts/cross-platform-desktop-build.html">导览与来源</a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 工具 ================= */
+  var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+  var MONO = '"SF Mono","Cascadia Code","JetBrains Mono",Consolas,monospace';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (v) {
+    return String(v).replace(/[&<>"']/g, function (s) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s];
+    });
+  };
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var ease = function (x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+  var seg = function (p, i, n) { return clamp((p - i / n) * n, 0, 1); };
+
+  /* ================= 主题 ================= */
+  var THEME_LABELS = { dark: '夜', macaron: '糖', classic: '纸' };
+  var THEME_COLORS = { dark: '#0b0d0c', macaron: '#fdf4ef', classic: '#ece0c6' };
+  var C = {};
+  function readTheme() {
+    var cs = getComputedStyle(document.documentElement);
+    var g = function (n) { return cs.getPropertyValue(n).trim(); };
+    C = {
+      bg: g('--bg'), soft: g('--bg-soft'), text: g('--text'), sub: g('--sub'),
+      faint: g('--faint'), line: g('--line-strong'), accent: g('--accent'), danger: g('--danger')
+    };
+  }
+
+  /* ================= 画布基础 ================= */
+  var cv = $('stage');
+  var ctx = cv.getContext('2d');
+  var W = 960, H = 520;
+
+  function box(x, y, w, h, fill, stroke, lw, r) {
+    r = r === undefined ? 8 : r;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+  }
+  function txt(s, x, y, color, size, align, mono, weight) {
+    ctx.fillStyle = color;
+    ctx.font = (weight ? weight + ' ' : '') + (size || 13) + 'px ' + (mono ? MONO : FONT);
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s, x, y);
+  }
+  function arrow(x1, y1, x2, y2, color, lw, head) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 1.5;
+    var a = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    if (head === false) return;
+    var h = 7;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - h * Math.cos(a - .45), y2 - h * Math.sin(a - .45));
+    ctx.lineTo(x2 - h * Math.cos(a + .45), y2 - h * Math.sin(a + .45));
+    ctx.closePath(); ctx.fill();
+  }
+  function dot(x, y, r, color) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); }
+  function clear() { ctx.clearRect(0, 0, W, H); }
+  function heading(kicker, title) {
+    txt(kicker, 40, 34, C.faint, 11, 'left', true);
+    txt(title, 40, 62, C.text, 19, 'left', false, '600');
+  }
+  /* 窗口示意：mac 左上红绿灯，win 右上三按钮 */
+  function win(x, y, w, h, title, os, color) {
+    box(x, y, w, h, C.soft, color || C.line, 1.3);
+    box(x, y, w, 22, C.bg, null, 0, 8);
+    if (os === 'mac') {
+      ['#f87171', '#fbbf24', '#34d399'].forEach(function (c, i) { dot(x + 12 + i * 11, y + 11, 3.5, c); });
+      txt(title, x + w / 2, y + 11, C.faint, 10, 'center');
+    } else {
+      txt(title, x + 10, y + 11, C.faint, 10, 'left');
+      ['—', '□', '✕'].forEach(function (c, i) { txt(c, x + w - 14 - i * 14, y + 11, C.faint, 10, 'center'); });
+    }
+  }
+
+  /* ================= 6 站 ================= */
+  var STEPS = [
+    {
+      kick: 'STEP 01 · 拆问题', title: '「一套代码两端一致」其实是三个问题',
+      one: '代码共享、渲染一致、产物构建——三件事得分开看。三条路线在第一点上差别不大，分野在第二点，第三点则几乎所有方案都一样。',
+      out: ['代码共享：业务逻辑和界面写一份', '渲染一致：同一份代码在两个系统上看起来、动起来一样', '产物构建：CI 里分别产出 .dmg / .exe 并签名'],
+      block: ['只解决「代码共享」不等于「体验一致」', '只解决「渲染一致」也不等于「能出两个包」'],
+      tags: ['代码共享', '渲染一致', '产物构建'],
+      draw: function (t, p) {
+        heading('STEP 01', '三个问题：共享 / 一致 / 构建');
+        var qs = [
+          { n: '代码共享', d: '业务逻辑和界面写一份', a: '三条路线都能做到', c: C.accent },
+          { n: '渲染一致', d: '两端看起来、动起来一样', a: '分野在这里', c: C.danger },
+          { n: '产物构建', d: 'CI 分别产出并签名', a: '几乎所有方案都一样', c: C.sub }
+        ];
+        qs.forEach(function (q, i) {
+          var e = ease(seg(p, i, 4));
+          if (e <= 0) return;
+          ctx.globalAlpha = e;
+          var y = 110 + i * 112;
+          box(60, y, 840, 92, C.soft, q.c, 1.4);
+          txt('0' + (i + 1), 88, y + 46, q.c, 22, 'left', true, '600');
+          txt(q.n, 140, y + 32, C.text, 16, 'left', false, '600');
+          txt(q.d, 140, y + 60, C.sub, 13);
+          txt(q.a, 872, y + 46, q.c, 13, 'right', false, '600');
+          ctx.globalAlpha = 1;
+        });
+        var e2 = ease(seg(p, 3, 4));
+        if (e2 > 0) {
+          ctx.globalAlpha = e2;
+          box(60, 450, 840, 40, null, C.accent, 1.2);
+          txt('第三点结论一致：必须有一台 Mac —— macOS 与 iOS 产物只能在 macOS 主机上出', 480, 470, C.accent, 13, 'center');
+          ctx.globalAlpha = 1;
+        }
+      }
+    },
+    {
+      kick: 'STEP 02 · 渲染层', title: '三条路线的渲染层：谁在画像素',
+      one: '一致性差异的根源在这一层。Electron 自带 Chromium；Tauri 复用系统 WebView，两端引擎不同；Flutter 自绘，不依赖原生控件。',
+      out: ['Electron：捆绑 Chromium，两端同一引擎同一版本', 'Tauri：Windows 用 WebView2（Chromium 内核），macOS 用 WKWebView（WebKit 内核）', 'Flutter：Impeller 自绘，不依赖平台原生控件'],
+      block: ['Electron 体积大，且 8 周一个大版本、只支持最新 3 个 stable', 'Tauri 两端引擎不同，同一份 CSS 可能有细微差异', 'Flutter 与原生控件脱钩，系统手势要自己模拟'],
+      tags: ['Chromium', 'WebView2', 'WKWebView', 'Impeller'],
+      draw: function (t, p) {
+        heading('STEP 02', '三条路线的渲染层');
+        var rows = [
+          { n: 'Electron', eng: '捆绑 Chromium', mac: 'Chromium 156', win: 'Chromium 156', c: C.accent, note: '两端同一引擎同一版本' },
+          { n: 'Tauri', eng: '系统 WebView', mac: 'WKWebView · WebKit', win: 'WebView2 · Chromium', c: C.danger, note: '两端引擎不同' },
+          { n: 'Flutter', eng: 'Impeller 自绘', mac: 'Metal', win: 'Vulkan', c: C.sub, note: '不依赖原生控件' }
+        ];
+        rows.forEach(function (r, i) {
+          var e = ease(seg(p, i, 4));
+          if (e <= 0) return;
+          ctx.globalAlpha = e;
+          var y = 108 + i * 112;
+          box(60, y, 840, 96, C.soft, r.c, 1.4);
+          txt(r.n, 84, y + 28, r.c, 15, 'left', false, '600');
+          txt(r.eng, 84, y + 54, C.sub, 12.5);
+          txt(r.note, 84, y + 76, C.faint, 11.5);
+          win(400, y + 16, 200, 64, 'macOS', 'mac', r.c);
+          txt(r.mac, 500, y + 54, C.text, 11.5, 'center', true);
+          win(640, y + 16, 200, 64, 'Windows', 'win', r.c);
+          txt(r.win, 740, y + 54, C.text, 11.5, 'center', true);
+          ctx.globalAlpha = 1;
+        });
+        var e2 = ease(seg(p, 3, 4));
+        if (e2 > 0) {
+          ctx.globalAlpha = e2;
+          box(60, 448, 840, 42, null, C.danger, 1.2);
+          txt('选 Tauri 就要接受「两端引擎不同」，并把差异收敛写进开发规范', 480, 469, C.danger, 13, 'center');
+          ctx.globalAlpha = 1;
+        }
+      }
+    },
+    {
+      kick: 'STEP 03 · 构建', title: '跨平台构建为什么绕不开 CI',
+      one: '三条路线结论一致：没有有意义的交叉编译。Tauri 文档写明要靠 CI 管道让每个平台各跑一次编译。',
+      out: ['一个 macOS 构建机，负责 macOS 与 iOS 产物', 'Windows 与 Linux runner 各管自己的产物', '各平台签名凭据：Apple Developer ID 与公证、Windows 代码签名证书'],
+      block: ['「一台机器出两个包」不成立', '签名是平台绑定的：macOS 签 app，Windows 签安装器'],
+      tags: ['CI 矩阵', '签名', '公证', 'macOS runner'],
+      draw: function (t, p) {
+        heading('STEP 03', 'CI 矩阵：每个平台各跑一次');
+        box(60, 100, 240, 60, C.soft, C.accent, 1.4);
+        txt('前端构建', 180, 122, C.text, 13.5, 'center', false, '600');
+        txt('只跑一次', 180, 144, C.accent, 12, 'center');
+        var runners = [
+          { os: 'macos-latest', out: '.dmg / .app', extra: '签名 + 公证', c: C.accent },
+          { os: 'windows-latest', out: '.exe / .msi', extra: '代码签名证书', c: C.sub },
+          { os: 'ubuntu-latest', out: 'AppImage / deb', extra: '最容易暴露路径问题', c: C.sub }
+        ];
+        runners.forEach(function (r, i) {
+          var e = ease(seg(p, i + 1, 5));
+          if (e <= 0) return;
+          ctx.globalAlpha = e;
+          var x = 340 + i * 200;
+          arrow(304, 130, 304 + (x - 304) * e, 130, C.faint, 1.2);
+          box(x, 100, 180, 60, C.soft, r.c, 1.3);
+          txt(r.os, x + 90, 122, C.text, 11.5, 'center', true);
+          txt(r.out, x + 90, 144, r.c, 11.5, 'center', true);
+          ctx.globalAlpha = 1;
+        });
+        var e2 = ease(seg(p, 4, 5));
+        if (e2 > 0) {
+          ctx.globalAlpha = e2;
+          box(60, 200, 840, 150, C.soft, C.line, 1);
+          txt('两个要固定下来的细节', 84, 228, C.faint, 11.5, 'left', true);
+          txt('fail-fast: false', 84, 262, C.accent, 14, 'left', true, '600');
+          txt('Windows 挂了不要取消 macOS 的构建，否则拿不到能对比的产物', 250, 262, C.sub, 13);
+          txt('前端产物单独一个 job', 84, 302, C.accent, 14, 'left', true, '600');
+          txt('避免在三个 runner 上重复跑同一份构建', 250, 302, C.sub, 13);
+          ctx.globalAlpha = 1;
+        }
+        var e3 = ease(seg(p, 4, 5));
+        if (e3 > 0) {
+          ctx.globalAlpha = e3;
+          box(60, 380, 840, 90, C.soft, C.danger, 1.2);
+          txt('macOS 与 iOS 产物必须 macOS 主机 + Xcode', 84, 410, C.danger, 14, 'left', false, '600');
+          txt('这是硬约束，不是框架缺陷 —— 提前准备构建机和签名凭据', 84, 440, C.sub, 13);
+          ctx.globalAlpha = 1;
+        }
+      }
+    },
+    {
+      kick: 'STEP 04 · 平台差异', title: 'mac 与 Windows 的十二项差异',
+      one: '即使选了 Electron，渲染一致也不等于体验一致。下面这些是跨端开发里真实会踩的。',
+      out: ['最影响感知的两项：快捷键修饰键、窗口装饰', '路径分隔符与大小写要靠 path.join 和 Linux CI 任务', '换行符用 .gitattributes 统一，prettier 设 endOfLine: lf'],
+      block: ['业务代码里到处 if (isMac) 会很难维护', '路径大小写问题在 mac 和 win 上都不暴露，只有 Linux 会'],
+      tags: ['CmdOrCtrl', '窗口装饰', 'path.join', 'CRLF'],
+      draw: function (t, p) {
+        heading('STEP 04', 'mac 与 Windows：最影响感知的两项');
+        win(60, 104, 380, 150, 'macOS', 'mac', C.accent);
+        win(520, 104, 380, 150, 'Windows', 'win', C.accent);
+        txt('红绿灯在左上', 250, 200, C.accent, 13, 'center');
+        txt('菜单在屏幕顶部', 250, 224, C.sub, 12.5, 'center');
+        txt('最小化 / 最大化 / 关闭在右上', 710, 200, C.accent, 13, 'center');
+        txt('菜单在窗口内', 710, 224, C.sub, 12.5, 'center');
+        var e = ease(seg(p, 1, 3));
+        if (e > 0) {
+          ctx.globalAlpha = e;
+          box(60, 280, 840, 76, C.soft, C.danger, 1.3);
+          txt('快捷键修饰键', 84, 306, C.danger, 13.5, 'left', false, '600');
+          txt('macOS 用 Cmd，Windows 用 Ctrl', 84, 334, C.sub, 13);
+          txt('用 CmdOrCtrl 这类抽象，别硬编码', 876, 320, C.text, 12.5, 'right');
+          ctx.globalAlpha = 1;
+        }
+        var e2 = ease(seg(p, 2, 3));
+        if (e2 > 0) {
+          ctx.globalAlpha = e2;
+          box(60, 372, 840, 98, C.soft, C.line, 1);
+          txt('其余十项', 84, 398, C.faint, 11.5, 'left', true);
+          var rest = ['字体渲染', '滚动条', '路径分隔符', '路径大小写', '换行符', '可执行扩展名', '托盘 / 菜单栏', '安装包', '签名分发'];
+          rest.forEach(function (r, i) {
+            var col = i % 5, row = Math.floor(i / 5);
+            txt('· ' + r, 84 + col * 170, 426 + row * 26, C.sub, 12.5);
+          });
+          ctx.globalAlpha = 1;
+        }
+      }
+    },
+    {
+      kick: 'STEP 05 · 安全', title: '安全基线：别把一致性问题变成安全问题',
+      one: '跨端框架把 Web 内容和系统能力接在一起，安全边界必须显式划出来。Electron 官方给了 20 条清单。',
+      out: ['不为远程内容开 Node 集成（Electron 5.0.0 起默认关闭）', '开启上下文隔离（12.0.0 起默认）与进程沙箱（20.0.0 起默认）', '不关 webSecurity、定义 CSP、校验所有 IPC 的 sender'],
+      block: ['关闭上下文隔离会连带关闭进程沙箱', 'file:// 页面能读任意本地文件，XSS 会被放大'],
+      tags: ['nodeIntegration', 'contextIsolation', 'sandbox', 'CSP', 'IPC sender'],
+      draw: function (t, p) {
+        heading('STEP 05', '安全基线：六条不能省');
+        var items = [
+          { n: 'Node 集成', v: '不为远程内容开启', d: 'Electron 5.0.0 起默认关闭', c: C.accent },
+          { n: '上下文隔离', v: '所有渲染进程开启', d: 'Electron 12.0.0 起默认', c: C.accent },
+          { n: '进程沙箱', v: '开启', d: 'Electron 20.0.0 起默认', c: C.accent },
+          { n: 'webSecurity', v: '不要关', d: '关掉等于关同源策略', c: C.danger },
+          { n: 'CSP', v: "script-src 'self'", d: '收敛写法', c: C.sub },
+          { n: 'IPC sender', v: '校验 frame.origin', d: '不要用 URL 判断', c: C.sub }
+        ];
+        items.forEach(function (it, i) {
+          var e = ease(seg(p, i, 7));
+          if (e <= 0) return;
+          ctx.globalAlpha = e;
+          var col = i % 2, row = Math.floor(i / 2);
+          var x = 60 + col * 430, y = 104 + row * 92;
+          box(x, y, 410, 78, C.soft, it.c, 1.3);
+          txt(it.n, x + 18, y + 26, it.c, 13, 'left', true, '600');
+          txt(it.v, x + 18, y + 50, C.text, 12.5);
+          txt(it.d, x + 392, y + 26, C.faint, 11, 'right');
+          ctx.globalAlpha = 1;
+        });
+        var e2 = ease(seg(p, 6, 7));
+        if (e2 > 0) {
+          ctx.globalAlpha = e2;
+          box(60, 386, 840, 84, C.soft, C.danger, 1.2);
+          txt('两个容易忽略的连锁反应', 84, 412, C.danger, 13.5, 'left', false, '600');
+          txt('关闭上下文隔离会连带关闭进程沙箱 —— 无论默认值如何', 84, 438, C.sub, 13);
+          txt('file:// 页面能读任意本地文件，XSS 会被放大成任意文件读取', 84, 458, C.faint, 12.5);
+          ctx.globalAlpha = 1;
+        }
+      }
+    },
+    {
+      kick: 'STEP 06 · 移动端', title: 'iOS / Android 上对应的方案',
+      one: '移动端和桌面端的技术选择不一定要一样，但共享代码的思路可以复用。关键差别在渲染方式与能否覆盖桌面。',
+      out: ['Flutter：自绘，同一套代码覆盖桌面与移动', 'KMP 只共享逻辑 + 原生 UI：两端体验都是真原生，最稳', 'Compose Multiplatform：连 UI 一起共享，Android / iOS / 桌面 Stable，Web Beta'],
+      block: ['RN 的桌面端不是官方一等公民', 'KMP 的 iOS 端走 Skia，不是 UIKit / SwiftUI 控件', 'iOS 与 macOS 构建仍然必须用 Mac'],
+      tags: ['Flutter', 'React Native', 'KMP', 'Compose Multiplatform'],
+      draw: function (t, p) {
+        heading('STEP 06', '移动端方案：共享什么、渲染什么');
+        var rows = [
+          { n: 'Flutter', lang: 'Dart', render: '自绘 Impeller', desk: '可以', c: C.accent },
+          { n: 'React Native', lang: 'JS / TS', render: '平台原生 View', desk: '需 react-native-windows', c: C.sub },
+          { n: 'KMP 只共享逻辑', lang: 'Kotlin', render: '各端原生 UI', desk: '可以（逻辑层）', c: C.accent },
+          { n: 'Compose Multiplatform', lang: 'Kotlin', render: 'Android 原生 / 其他 Skia', desk: '可以', c: C.accent },
+          { n: 'Tauri 2', lang: 'JS / Rust', render: '系统 WebView', desk: '可以', c: C.danger }
+        ];
+        txt('方案', 84, 112, C.faint, 11.5, 'left', true);
+        txt('语言', 290, 112, C.faint, 11.5, 'left', true);
+        txt('渲染方式', 420, 112, C.faint, 11.5, 'left', true);
+        txt('桌面端复用', 700, 112, C.faint, 11.5, 'left', true);
+        rows.forEach(function (r, i) {
+          var e = ease(seg(p, i, 6));
+          if (e <= 0) return;
+          ctx.globalAlpha = e;
+          var y = 128 + i * 56;
+          box(60, y, 840, 46, C.soft, r.c, 1.2);
+          txt(r.n, 84, y + 23, r.c, 13, 'left', false, '600');
+          txt(r.lang, 290, y + 23, C.text, 12.5, 'left', true);
+          txt(r.render, 420, y + 23, C.sub, 12.5);
+          txt(r.desk, 700, y + 23, r.desk.indexOf('可以') === 0 ? C.accent : C.danger, 12.5);
+          ctx.globalAlpha = 1;
+        });
+        var e2 = ease(seg(p, 5, 6));
+        if (e2 > 0) {
+          ctx.globalAlpha = e2;
+          box(60, 418, 840, 52, null, C.danger, 1.2);
+          txt('KMP 的 iOS 端走 Skia 渲染，不是 UIKit / SwiftUI 控件 —— 系统手势与导航转场要自己模拟', 480, 444, C.danger, 12.5, 'center');
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+  ];
+
+  /* ================= 选型自测 ================= */
+  var PICKS = [
+    {
+      q: '1. 界面是不是已有 Web 前端？',
+      opts: [
+        { t: '是', out: '优先 Tauri（要体积）或 Electron（要一致）。' },
+        { t: '否', out: '看下一题，按团队主力语言选。' }
+      ]
+    },
+    {
+      q: '2. 团队主力语言是什么？',
+      opts: [
+        { t: 'Kotlin / Android', out: 'KMP + Compose Multiplatform，Android 团队几乎零学习成本。' },
+        { t: 'JS / TS', out: 'React Native 或 Tauri 2，Web 技能直接复用。' },
+        { t: 'Dart 或愿意学', out: 'Flutter，一套代码覆盖六个目标。' }
+      ]
+    },
+    {
+      q: '3. 两端外观必须像素级一致吗？',
+      opts: [
+        { t: '必须', out: 'Flutter（自绘）或 Electron（自带 Chromium）。' },
+        { t: '可以接受差异', out: 'Tauri / React Native / KMP 原生 UI 都可以。' }
+      ]
+    },
+    {
+      q: '4. 要不要覆盖移动端？',
+      opts: [
+        { t: '要', out: 'Flutter / KMP / React Native / Tauri 2。' },
+        { t: '只要桌面', out: 'Electron 或 Tauri 都行。' }
+      ]
+    },
+    {
+      q: '5. 安装包体积和内存敏感吗？',
+      opts: [
+        { t: '敏感', out: 'Tauri（几 MB 到十几 MB）明显优于 Electron（几十到上百 MB）。' },
+        { t: '不敏感', out: 'Electron 的一致性收益更值得。' }
+      ]
+    }
+  ];
+
+  /* ================= 8 道即时答题 ================= */
+  var QUIZ = [
+    {
+      q: '「一套代码开发，mac 和 win 一致」这句话里混了几件事？',
+      opts: [
+        { t: '三件：代码共享、渲染一致、产物构建', ok: true, why: '对。三条路线在第一点上差别不大，分野在第二点，第三点几乎所有方案都一样。' },
+        { t: '一件：选对框架就行', ok: false, why: '错在哪：框架只解决代码共享，渲染一致和产物构建是另外两个问题。' },
+        { t: '两件：代码共享与产物构建', ok: false, why: '错在哪：漏了渲染一致，而这恰恰是三条路线差异最大的地方。' }
+      ],
+      src: '本篇第 1 站'
+    },
+    {
+      q: 'Tauri 在 Windows 和 macOS 上分别用什么渲染内核？',
+      opts: [
+        { t: 'Windows 用 WebView2（Chromium 内核），macOS 用 WKWebView（WebKit 内核）', ok: true, why: '对。Tauri 官方文档写明 WebView2 基于 Edge 因此是 Chromium，macOS 用 WKWebView，两端引擎不同。' },
+        { t: '两端都用 Chromium', ok: false, why: '错在哪：那是 Electron 的做法，Tauri 不捆绑浏览器内核。' },
+        { t: '两端都用 WebKit', ok: false, why: '错在哪：Windows 上是 WebView2，Chromium 内核。' }
+      ],
+      src: 'Tauri · Webview Versions'
+    },
+    {
+      q: 'Tauri 文档对交叉编译的结论是什么？',
+      opts: [
+        { t: '无法进行有意义的交叉编译，推荐用 CI 管道', ok: true, why: '对。文档原话是 Tauri 严重依赖于本机库和工具链，因此目前无法进行有意义的交叉编译，推荐用 GitHub Actions 等管道让每个平台各跑一次。' },
+        { t: '可以在 Windows 上构建 macOS 应用', ok: false, why: '错在哪：.app 和 .dmg 只能在 macOS 上创建。' },
+        { t: '用 cargo-xwin 就能跨平台签名', ok: false, why: '错在哪：官方明确说目前不支持跨平台构建的签名。' }
+      ],
+      src: 'Tauri · 跨平台编译'
+    },
+    {
+      q: 'Electron 官方支持政策是什么？',
+      opts: [
+        { t: '支持最新的 3 个 stable 版本，major 版本间隔 8 周', ok: true, why: '对。官方文档写明支持最新 3 个 stable major 版本，major 之间间隔 8 周。' },
+        { t: '长期支持一个 LTS 版本', ok: false, why: '错在哪：Electron 没有 LTS 概念，只维护最新 3 个 stable。' },
+        { t: '所有历史版本都维护', ok: false, why: '错在哪：落后超过 3 个大版本就不再获得修复。' }
+      ],
+      src: 'Electron · Releases'
+    },
+    {
+      q: 'Electron 安全清单里，关闭上下文隔离会有什么连锁反应？',
+      opts: [
+        { t: '连带关闭进程沙箱', ok: true, why: '对。官方文档写明关闭 context isolation 也会禁用该进程的 process sandboxing，无论默认值如何。' },
+        { t: '没有任何影响', ok: false, why: '错在哪：影响很大，沙箱是限制渲染进程权限的关键机制。' },
+        { t: '会自动开启 Node 集成', ok: false, why: '错在哪：这两者是独立开关，但关隔离会连带关沙箱。' }
+      ],
+      src: 'Electron · Security 第 3、4 条'
+    },
+    {
+      q: 'macOS 与 Windows 的快捷键修饰键分别是什么？',
+      opts: [
+        { t: 'macOS 用 Cmd，Windows 用 Ctrl', ok: true, why: '对。跨端时应该用 CmdOrCtrl 这类抽象，不要硬编码，否则一端快捷键全废。' },
+        { t: '两端都用 Ctrl', ok: false, why: '错在哪：macOS 的惯例是 Cmd，硬编码 Ctrl 会让 mac 用户觉得快捷键不生效。' },
+        { t: 'macOS 用 Alt，Windows 用 Ctrl', ok: false, why: '错在哪：macOS 的 Option 键在菜单快捷键里通常显示为 ⌥，主修饰键是 Cmd。' }
+      ],
+      src: '本篇第 4 站 · 平台差异'
+    },
+    {
+      q: 'Compose Multiplatform 目前各平台的支持等级是？',
+      opts: [
+        { t: 'Android / iOS / 桌面 Stable，Web Beta', ok: true, why: '对。JetBrains 官网写明 Android、iOS、desktop 为 Stable 且可用于生产，Web 支持处于 Beta。' },
+        { t: '全部 Stable', ok: false, why: '错在哪：Web 仍是 Beta，接口在版本间可能变动。' },
+        { t: '只有 Android Stable', ok: false, why: '错在哪：iOS 与桌面也已 Stable，官网明确说 production-ready for mobile and desktop。' }
+      ],
+      src: 'JetBrains · Compose Multiplatform 官网'
+    },
+    {
+      q: 'KMP 只共享逻辑、UI 各写各的方案，最大的优势是什么？',
+      opts: [
+        { t: '两端体验都是真原生，是目前最稳的路线', ok: true, why: '对。Android 用 Jetpack Compose、iOS 用 SwiftUI，共享的是网络层、数据模型、业务规则与状态机。' },
+        { t: '完全不用写 UI 代码', ok: false, why: '错在哪：只共享逻辑意味着 UI 仍要各写一遍，这正是它的取舍。' },
+        { t: 'iOS 端不需要 Mac 构建', ok: false, why: '错在哪：iOS 构建需要 macOS 主机是苹果生态的通用限制，与选哪条路线无关。' }
+      ],
+      src: 'JetBrains · Compose Multiplatform / KMP'
+    }
+  ];
+
+  /* ================= 状态 ================= */
+  var KEY = 'xplat-demo-state-v1';
+  var state = { step: 0, answers: {}, picks: {} };
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          if (Number.isInteger(o.step) && o.step >= 0 && o.step < STEPS.length) state.step = o.step;
+          if (o.answers && typeof o.answers === 'object') state.answers = o.answers;
+          if (o.picks && typeof o.picks === 'object') state.picks = o.picks;
+        }
+      }
+    } catch (e) {}
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  /* ================= 渲染一站 ================= */
+  var stepT = 0, paused = false, auto = false, last = 0, visible = true;
+  var DUR = 2.6, HOLD = 1.8;
+
+  function buildStepper() {
+    var html = '';
+    STEPS.forEach(function (s, i) {
+      html += '<button class="dot-btn" type="button" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 站">' + (i + 1) + '</button>';
+    });
+    $('stepper').innerHTML = html;
+  }
+  function syncStepper() {
+    var btns = $('stepper').querySelectorAll('.dot-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-current', String(i === state.step));
+      btns[i].classList.toggle('is-done', i < state.step);
+    }
+  }
+  function renderStep() {
+    var s = STEPS[state.step];
+    $('stepBadge').textContent = String(state.step + 1).padStart(2, '0') + ' / ' + STEPS.length;
+    $('stepKind').textContent = s.kick;
+    $('stepOne').textContent = s.one;
+    $('stepOut').innerHTML = s.out.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('');
+    $('stepBlock').innerHTML = s.block.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('');
+    $('stepTags').innerHTML = s.tags.map(function (v) { return '<span class="tag">' + esc(v) + '</span>'; }).join('');
+    cv.setAttribute('aria-label', '第 ' + (state.step + 1) + ' 站：' + s.title);
+    $('prevBtn').disabled = state.step === 0;
+    $('nextBtn').disabled = state.step === STEPS.length - 1;
+    syncStepper();
+  }
+  function go(i) {
+    state.step = clamp(i, 0, STEPS.length - 1);
+    stepT = 0;
+    renderStep();
+    save();
+  }
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!paused) stepT += dt;
+    if (auto && !paused && stepT > DUR + HOLD) {
+      if (state.step < STEPS.length - 1) go(state.step + 1);
+      else { auto = false; syncAuto(); }
+    }
+    if (visible) {
+      clear();
+      STEPS[state.step].draw(stepT, clamp(stepT / DUR, 0, 1));
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ================= 选型自测 ================= */
+  function buildPicks() {
+    var html = '';
+    PICKS.forEach(function (item, pi) {
+      html += '<div class="pick" data-p="' + pi + '">';
+      html += '<p class="pick-q">' + esc(item.q) + '</p>';
+      html += '<div class="pick-opts">';
+      item.opts.forEach(function (o, oi) {
+        html += '<button class="pick-opt" type="button" data-p="' + pi + '" data-o="' + oi + '" aria-pressed="false">' + esc(o.t) + '</button>';
+      });
+      html += '</div><p class="pick-out" hidden></p></div>';
+    });
+    $('pickGrid').innerHTML = html;
+  }
+  function renderPicks() {
+    var done = 0;
+    PICKS.forEach(function (item, pi) {
+      var picked = state.picks[pi];
+      var pbox = $('pickGrid').querySelector('.pick[data-p="' + pi + '"]');
+      var opts = pbox.querySelectorAll('.pick-opt');
+      var out = pbox.querySelector('.pick-out');
+      for (var i = 0; i < opts.length; i++) {
+        opts[i].setAttribute('aria-pressed', String(i === picked));
+      }
+      if (Number.isInteger(picked) && item.opts[picked]) {
+        done++;
+        out.innerHTML = esc(item.opts[picked].out);
+        out.hidden = false;
+      } else {
+        out.hidden = true;
+        out.innerHTML = '';
+      }
+    });
+    var fin = $('pickFinal');
+    if (done === PICKS.length) {
+      fin.innerHTML = '<b>五题答完。</b>不管选了哪条路线，三件事都要做：准备 macOS 构建机、把平台差异收进适配层、CI 里跑三端（macOS + Windows + Linux）。Linux 那一个最容易提前暴露路径大小写和分隔符问题。';
+      fin.hidden = false;
+    } else {
+      fin.hidden = true;
+      fin.innerHTML = '';
+    }
+  }
+
+  /* ================= 答题 ================= */
+  function buildQuiz() {
+    var html = '';
+    QUIZ.forEach(function (item, qi) {
+      html += '<div class="q" data-q="' + qi + '">';
+      html += '<div class="q-head"><span class="q-no">' + String(qi + 1).padStart(2, '0') + '</span><p class="q-title">' + esc(item.q) + '</p></div>';
+      html += '<div class="opts">';
+      item.opts.forEach(function (o, oi) {
+        html += '<button class="opt" type="button" data-q="' + qi + '" data-o="' + oi + '"><span class="k">' + 'ABC'.charAt(oi) + '</span><span>' + esc(o.t) + '</span></button>';
+      });
+      html += '</div><div class="exp" hidden></div></div>';
+    });
+    $('quizList').innerHTML = html;
+  }
+  function renderQuiz() {
+    var answered = 0, right = 0;
+    QUIZ.forEach(function (item, qi) {
+      var picked = state.answers[qi];
+      var qbox = $('quizList').querySelector('.q[data-q="' + qi + '"]');
+      var opts = qbox.querySelectorAll('.opt');
+      var exp = qbox.querySelector('.exp');
+      qbox.classList.remove('is-right', 'is-wrong');
+      for (var i = 0; i < opts.length; i++) {
+        opts[i].classList.remove('is-correct', 'is-picked-wrong');
+        opts[i].disabled = false;
+      }
+      if (!Number.isInteger(picked)) { exp.hidden = true; exp.innerHTML = ''; return; }
+      answered++;
+      var ok = item.opts[picked].ok;
+      if (ok) right++;
+      qbox.classList.add(ok ? 'is-right' : 'is-wrong');
+      for (var j = 0; j < opts.length; j++) {
+        opts[j].disabled = true;
+        if (item.opts[j].ok) opts[j].classList.add('is-correct');
+        else if (j === picked) opts[j].classList.add('is-picked-wrong');
+      }
+      var lines = item.opts.map(function (o, k) {
+        return '<p class="exp-line"><b>' + 'ABC'.charAt(k) + '.</b> ' + esc(o.why) + '</p>';
+      }).join('');
+      lines += '<p class="exp-src">来源：' + esc(item.src) + '</p>';
+      exp.innerHTML = lines;
+      exp.hidden = false;
+    });
+    $('quizProgress').textContent = '已答 ' + answered + ' / ' + QUIZ.length;
+    $('quizScore').textContent = '答对 ' + right;
+  }
+
+  /* ================= 主题 ================= */
+  function applyTheme(name) {
+    var theme = THEME_LABELS[name] ? name : 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    $('themeColor').setAttribute('content', THEME_COLORS[theme]);
+    $('themeToggle').textContent = THEME_LABELS[theme];
+    readTheme();
+    try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+  }
+  $('themeToggle').addEventListener('click', function () {
+    var order = ['dark', 'macaron', 'classic'];
+    var cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(order[(order.indexOf(cur) + 1) % order.length]);
+  });
+
+  /* ================= 事件 ================= */
+  $('prevBtn').addEventListener('click', function () { go(state.step - 1); });
+  $('nextBtn').addEventListener('click', function () { go(state.step + 1); });
+  $('replayBtn').addEventListener('click', function () {
+    if (paused) { paused = false; $('replayBtn').textContent = '重播本站'; }
+    stepT = 0;
+  });
+  function syncAuto() {
+    $('autoBtn').setAttribute('aria-pressed', String(auto));
+    $('autoBtn').textContent = auto ? '停止自动' : '自动播放';
+  }
+  $('autoBtn').addEventListener('click', function () {
+    auto = !auto;
+    if (auto && state.step === STEPS.length - 1) go(0);
+    syncAuto();
+  });
+  $('stepper').addEventListener('click', function (e) {
+    var b = e.target.closest('.dot-btn');
+    if (b) go(Number(b.dataset.i));
+  });
+  $('quizList').addEventListener('click', function (e) {
+    var b = e.target.closest('.opt');
+    if (!b || b.disabled) return;
+    state.answers[Number(b.dataset.q)] = Number(b.dataset.o);
+    save();
+    renderQuiz();
+  });
+  $('resetQuiz').addEventListener('click', function () {
+    state.answers = {};
+    save();
+    renderQuiz();
+  });
+  $('pickGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('.pick-opt');
+    if (!b) return;
+    state.picks[Number(b.dataset.p)] = Number(b.dataset.o);
+    save();
+    renderPicks();
+  });
+  window.addEventListener('resize', resize);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.05 }).observe(cv);
+  }
+
+  /* ================= 启动 ================= */
+  load();
+  (function applyDeepLink() {
+    var m = /^#(\d{1,2})$/.exec(location.hash || '') || /[?&]step=(\d{1,2})/.exec(location.search || '');
+    if (m) {
+      var n = Number(m[1]) - 1;
+      if (n >= 0 && n < STEPS.length) state.step = n;
+    }
+  })();
+  buildStepper();
+  buildPicks();
+  buildQuiz();
+  applyTheme(document.documentElement.getAttribute('data-theme'));
+  renderStep();
+  renderPicks();
+  renderQuiz();
+  resize();
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    paused = true;
+    $('replayBtn').textContent = '▶ 播放本站';
+  }
+
+  syncAuto();
+  last = performance.now();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -514,6 +514,33 @@
         problem: '「Agent 做不好是因为模型不行」这个结论太顺手，原文万字复盘讲的是 Harness、Runtime、状态与评测，但长文很难让人记住每层到底解决什么。',
         approach: '按原文 12 章拆成一章一张 Canvas 动画，能交互的留给控件（框架耗时、崩溃恢复、四层治理、数据泄漏、六维雷达）；每章配 1–2 道选择题，选完立刻判分并展开解析。',
         result: '12 章演示 + 12 行能力对照表 + 三阶段本地路径 + 17 道题；单文件无外部依赖，动画与答题进度都存在本机。'
+      },
+      {
+        title: '从输入 URL 到看见画面', category: '实验', glyph: 'URL', year: '2026', status: '已上线',
+        description: '点「下一步」走完 12 站：导航与抓取 6 步、从字节到像素 6 步；每站一张 Canvas 动画加一道即时答题，选完立刻判分并展开解析。',
+        tags: ['Canvas', 'JavaScript', '浏览器渲染'],
+        demo: './lab/url-to-rendered-pixels/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/url-to-rendered-pixels',
+        problem: '「按下回车到看见画面」常被讲成一张流程图，读者记住了步骤名字，却不知道每步的产物是什么、谁阻塞谁、什么时候才能真正画出来。',
+        approach: '按时间顺序拆成两段共 12 站，每站一张 Canvas 动画：导航段画时间戳与缓存查找，渲染段画 DOM / CSSOM / 渲染树 / 布局 / 绘制 / 合成；每站配一道即时答题，解析里写清每个选项错在哪。',
+        result: '12 站演示 + 12 道题；导航段覆盖 URL 解析、导航类型、缓存与 DNS、连接与 TLS、请求响应、流式解析，渲染段覆盖阻塞关系与重排重绘合成的区别，进度存在本机。'
+      },
+      {
+        title: '第三方授权登录：授权码 + PKCE', category: '实验', glyph: 'OA', year: '2026', status: '已上线',
+        description: '点「下一步」走完授权码流程 6 步；配一个能亲手改 verifier 的 PKCE 校验器和 8 道即时答题。',
+        tags: ['Canvas', 'JavaScript', 'OAuth 2.0'],
+        demo: './lab/third-party-oauth-login/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/third-party-oauth-login',
+        problem: '授权码流程的每一步都在防不同的攻击，但 state、nonce、iss 经常被混着讲；PKCE 的 S256 派生只看公式很难有体感。',
+        approach: '用泳道图走完 6 步（生成随机值、跳转授权、回调校验、换 token、校验 ID Token、建立会话），每步标出「不校验会怎样」；另做一个 PKCE 校验器，改一个字符就能看到 challenge 完全变样。',
+        result: '6 站演示 + PKCE 校验器 + 8 道题；校验器用 RFC 7636 附录 B 的示例值，手写 SHA-256 已与 Node 原生实现对拍 3000 组一致。'
+      },
+      {
+        title: '跨端构建：一套代码出 macOS 与 Windows', category: '实验', glyph: 'XP', year: '2026', status: '已上线',
+        description: '点「下一步」走完 6 站：三个问题拆分、三条路线的渲染层、CI 矩阵、平台差异、安全基线、移动端方案；配选型自测与 8 道即时答题。',
+        tags: ['Canvas', 'JavaScript', '跨端'],
+        demo: './lab/cross-platform-desktop-build/', repo: 'https://github.com/flymaxdev/flymaxdev.github.io/tree/master/lab/cross-platform-desktop-build',
+        problem: '「一套代码两端一致」听起来是一个选型问题，实际是三个问题叠在一起；框架对比表往往只列体积和语言，看不出取舍在哪。',
+        approach: '先拆成代码共享 / 渲染一致 / 产物构建三个问题，再逐条看 Electron、Tauri、Flutter 的渲染层与代价；用 CI 矩阵说明为什么绕不开 Mac，用窗口示意讲清平台差异；最后给五问选型自测。',
+        result: '6 站演示 + 五问选型自测 + 8 道题；自测按顺序回答，每选一项立刻给出结论，五题答完给推荐组合与三条必做事项。'
       }
     ];
 
